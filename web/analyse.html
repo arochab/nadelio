@@ -2,25 +2,35 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nadelio | Relevé Google et IA</title>
-<link rel="stylesheet" href="/assets/presse.css?v=2"><link rel="stylesheet" href="/assets/releve-presse.css?v=2">
-<script defer src="/assets/evidence-text.js"></script><script defer src="/assets/organic-reading.js?v=3"></script><script defer src="/assets/live-reading.js?v=7"></script>
+<link rel="stylesheet" href="/assets/presse.css?v=2"><link rel="stylesheet" href="/assets/releve-presse.css?v=3">
+<script defer src="/assets/evidence-text.js"></script><script defer src="/assets/organic-reading.js?v=3"></script><script defer src="/assets/question-sources.js"></script><script defer src="/assets/live-reading.js?v=8"></script>
 </head><body class="report"><a class="skip" href="#report-title" data-en="Skip to the question">Aller à la question</a>
 <header class="rail"><a class="word" href="/" aria-label="Nadelio"><i aria-hidden="true"></i>nadelio.</a><nav><a id="back-home" href="/" data-en="← New search">← Nouvelle recherche</a></nav></header>
 <main class="report-body">
 <header class="report-head">
 <div class="report-id"><h1 id="live-brand" dir="auto">Nadelio</h1><span id="report-type" data-en="Live search">Recherche en direct</span></div>
 <h2 id="report-title" tabindex="-1" data-en="Preparing the question…">Préparation de la question…</h2>
+<div id="question-credit" hidden></div>
+<button id="back-questions" class="link-button" hidden data-en="Other questions">Autres questions</button>
 <button id="edit-question" class="link-button" type="button" aria-controls="ask" aria-expanded="false" hidden data-en="Edit the question">Modifier la question</button>
 <form id="ask" hidden><label for="live-question" class="sr-only" data-en="Your customer’s question">La question de votre client</label><textarea id="live-question" rows="2" maxlength="400" required></textarea>
 <button id="run" type="submit" class="action" disabled data-en="Run search">Lancer la recherche</button></form>
 <p id="progress" role="status" aria-live="polite"></p>
 </header>
+<section id="picker" hidden aria-labelledby="report-title">
+<p id="brand-evidence"></p>
+<p data-en="Pick a question. Nadelio will send the same wording to Google and Tavily.">Choisissez une question. Nadelio enverra exactement ce texte à Google et à Tavily.</p>
+<div id="question-list"></div>
+<button id="write-question" type="button" class="link-button" data-en="Write my own question">Écrire ma propre question</button>
+</section>
 <div id="observation" hidden>
 <div class="pair">
-<section aria-labelledby="google-title"><h3 id="google-title" data-en="Google · Organic rank">Google · Rang naturel</h3><strong class="metric" id="rank" aria-live="polite"></strong><p id="rank-detail"></p></section>
+<section aria-labelledby="google-title"><h3 id="google-title" data-en="Google · Organic rank">Google · Rang naturel</h3><strong class="metric" id="rank" aria-live="polite"></strong><p id="rank-detail"></p>
+<span id="google-clock" aria-hidden="true" hidden></span><button id="google-action" class="link-button" type="button" hidden></button></section>
 <section aria-labelledby="ai-title"><h3 id="ai-title" data-en="AI answer · Tavily">Réponse IA · Tavily</h3><strong class="metric" id="verdict" aria-live="polite"></strong><p id="meaning"></p></section>
 </div>
 <section class="extract"><h3 id="answer-label" data-en="Tavily’s answer">Réponse de Tavily</h3><blockquote id="excerpt"></blockquote></section>
+<div id="source-insight" hidden></div>
 <div class="reading-actions">
 <button id="open-proof" class="action" aria-haspopup="dialog" type="button" data-en="Read answer and sources">Lire la réponse et les sources</button>
 <button id="save-live" class="link-button" disabled data-en="Download">Télécharger</button><a id="replay" data-en="Rerun the question">Rejouer la question</a>

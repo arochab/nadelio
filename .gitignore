@@ -37,6 +37,8 @@ Thumbs.db
 !web/demo-nadelio.gif
 !render.yaml
 !requirements.txt
+!web/assets/questions-outdoors.json
+!web/assets/brand-evidence.json
 
 # Démo lourde, servie depuis web/ pour og:image
 # (web/demo-nadelio.gif is whitelisted above)

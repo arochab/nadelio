@@ -1,0 +1,50 @@
+{
+  "source": "https://api.stackexchange.com/2.3/questions/5695;22108;11619;101?site=outdoors",
+  "retrieved": "2026-12-04T17:02:34+00:00",
+  "items": [
+    {
+      "id": 5695,
+      "original": "What is the point of hiking boots, versus any comfortable walking shoes?",
+      "fr": "À quoi servent les chaussures de randonnée par rapport à des chaussures de marche confortables ?",
+      "url": "https://outdoors.stackexchange.com/questions/5695/what-is-the-point-of-hiking-boots-versus-any-comfortable-walking-shoes",
+      "author": "J. Musser",
+      "authorUrl": "https://outdoors.stackexchange.com/users/432/j-musser",
+      "license": "CC BY-SA 3.0",
+      "views": 39607,
+      "answers": 12
+    },
+    {
+      "id": 22108,
+      "original": "How stiff of a sole should I look for in hiking boots?",
+      "fr": "Quelle rigidité de semelle choisir pour des chaussures de randonnée ?",
+      "url": "https://outdoors.stackexchange.com/questions/22108/how-stiff-of-a-sole-should-i-look-for-in-hiking-boots",
+      "author": "Charlie Brumbaugh",
+      "authorUrl": "https://outdoors.stackexchange.com/users/8794/charlie-brumbaugh",
+      "license": "CC BY-SA 4.0",
+      "views": 7693,
+      "answers": 8
+    },
+    {
+      "id": 101,
+      "original": "What do I need to look for in good, quality hiking boots?",
+      "fr": "À quels critères reconnaît-on de bonnes chaussures de randonnée ?",
+      "url": "https://outdoors.stackexchange.com/questions/101/what-do-i-need-to-look-for-in-good-quality-hiking-boots",
+      "author": "Justin Self",
+      "authorUrl": "https://outdoors.stackexchange.com/users/76/justin-self",
+      "license": "CC BY-SA 3.0",
+      "views": 3393,
+      "answers": 3
+    },
+    {
+      "id": 11619,
+      "original": "How can I tell a “trail shoe” from a regular sport shoe?",
+      "fr": "Comment distinguer une chaussure de trail d’une chaussure de sport classique ?",
+      "url": "https://outdoors.stackexchange.com/questions/11619/how-can-i-tell-a-trail-shoe-from-a-regular-sport-shoe",
+      "author": "gerrit",
+      "authorUrl": "https://outdoors.stackexchange.com/users/566/gerrit",
+      "license": "CC BY-SA 3.0",
+      "views": 2296,
+      "answers": 5
+    }
+  ]
+}

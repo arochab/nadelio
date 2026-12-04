@@ -59,26 +59,22 @@ python app.py
 
 Without API keys, the app runs in **sample mode** with precomputed data.
 
-Enter a brand on the [public homepage](https://www.nadelio.com/?lang=en) to run a
-new reading. The browser uses [Tavily keyless search](https://docs.tavily.com/documentation/keyless)
-to identify the brand and propose a buyer's question. It sends exactly that question
-to Tavily for a sourced AI answer and to [Litescrape's keyless Google Search](https://github.com/litescrape/litescrape-mcp-server#what-you-get-without-a-key)
-for desktop organic positions (French/France or English/US). The visitor sees the
-actual answer and ranked pages together. The site domain is suggested when a
-brand-matching hostname is found. If needed, a separate keyless lookup asks for the brand’s website and checks the proposed domain against the returned pages. An unresolved brand gets one exact-name Wikidata lookup for its official website (P856). Other matching brand names on national domains appear with their own observed positions. Correct the selected domain to recalculate the rank
-from the same results. The first matching domain or subdomain counts. A missing
-response is reported separately from a site absent from the returned positions.
-Export includes the question, timestamps, provider IDs, positions, URLs and answer.
-Anonymous limits apply per provider; Litescrape lists 25 Google calls per network
-per UTC day. Requests send no account credentials and have no paid fallback.
-Tavily produces one answer per question; ChatGPT, Claude and Gemini are separate services.
+Enter a brand on the [public homepage](https://www.nadelio.com/?lang=en) and choose a published question. This first step does not run a Google ranking check or request an AI answer to a buyer question. You can also enter your own wording.
+
+Each reader question links to the original discussion. Nadelio shows the author, per-post license, thread views, answer count and observation date. Outdoor footwear uses four selected [The Great Outdoors questions](web/assets/questions-outdoors.json), with credited French translations under the original per-post CC BY-SA license. Counts describe readership on that forum. They do not measure Google search volume. Salomon’s [dated product page and two guide titles](web/assets/brand-evidence.json) establish the connection to footwear without a discovery API call. No live rank or AI verdict is stored in this catalog.
+
+For other brands, the browser checks a candidate website with [keyless Tavily](https://docs.tavily.com/documentation/keyless) and, when needed, Wikidata. It looks for question titles on the selected domain. A footwear product page can match the same outdoor corpus. Otherwise, Nadelio searches for discussions that name the brand, then checks their titles and counters via the [Stack Exchange API](https://api.stackexchange.com/docs/questions-by-ids). Coverage varies. An empty result offers a custom question. Guide titles come from the publisher and carry no readership estimate.
+
+Selecting a question sends the displayed wording to Tavily and [Litescrape’s keyless Google Search](https://github.com/litescrape/litescrape-mcp-server#what-you-get-without-a-key) for French/France or English/US desktop results. A site gets its first observed organic position, including subdomains. A completed list, a missing domain, a failed request and a stopped request have separate outcomes. Readers can inspect or download a partial reading while the second source is pending. After eight seconds they can stop waiting for Google. A Google-only retry keeps the original Tavily answer.
+
+The report links the first returned Google page and Tavily source, counts source pages on the selected domain and exports the question, attribution, timestamps, provider IDs, ranked pages and AI text. Anonymous quotas apply. Requests carry no account credentials and have no paid fallback. One Tavily answer describes that one observation.
 
 The homepage also opens a [saved BlaBlaCar reading](https://www.nadelio.com/analyse.html?lang=fr&exemple=blablacar)
 from 4 December 2026 at 15:00 UTC. Opening it makes no provider request. It contains nine
 Google positions and the full Tavily answer with five source pages. Google redirect URLs
 with opaque session parameters are omitted from this public archive. The titles, domains
 and positions are retained. The question explicitly names the brand. Visitors can also
-enter their own question on the homepage or edit the suggested one on a live report.
+enter their own question on the homepage or edit the selected question on a live report.
 
 The [Notion example](https://www.nadelio.com/exemple/) preserves two searches with
 recorded Google positions and Claude mention order. It has no collection date or full

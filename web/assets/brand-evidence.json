@@ -1,0 +1,20 @@
+{
+  "salomon": {
+    "site": "salomon.com",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Chaussures de randonnée",
+      "url": "https://www.salomon.com/fr-fr/c/sports/hiking/shoes"
+    },
+    "guides": [
+      {
+        "original": "Comment choisir ses chaussures de randonnée ?",
+        "url": "https://www.salomon.com/fr-fr/sg/a/how-to-choose-your-hiking-shoes"
+      },
+      {
+        "original": "Chaussures de randonnée à tige haute, mid ou basse : comment choisir ?",
+        "url": "https://www.salomon.com/fr-fr/sg/a/low-vs-mid-vs-high-hiking-boots"
+      }
+    ]
+  }
+}

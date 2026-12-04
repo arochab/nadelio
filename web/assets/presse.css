@@ -54,6 +54,30 @@ input,button,textarea { font:inherit; }
 .type-field.painted .type-fallback { position:absolute; }
 .type-field canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .type-field.painted .type-fallback { visibility:hidden; }
+.poster { display:grid; grid-template-columns:1fr; min-height:0; }
+.poster:has(#cover-question:not([hidden])) { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); border-top:1px solid var(--ink); }
+#cover-question { align-self:center; padding:14px var(--gutter); }
+#cover-question p,#cover-source { font:400 clamp(11px,.95vw,14px)/1.4 Plex,monospace; }
+#cover-title { display:block; font:600 clamp(24px,3.8vw,70px)/1.04 Archivo,Arial,sans-serif; letter-spacing:-.055em; text-decoration:none; }
+#cover-title:hover { text-decoration:underline; text-decoration-thickness:1px; }
+#cover-source { display:block; margin-top:14px; max-width:48ch; }
+.poster:has(#cover-question:not([hidden])) canvas { visibility:hidden; }
+.poster:has(#cover-question:not([hidden])) .type-fallback {
+  position:absolute; visibility:visible; font:400 clamp(56px,min(36vw,44vh),560px)/1 ArchivoBlack,Arial,sans-serif;
+  letter-spacing:0; color:var(--paper); text-shadow:2px 2px var(--ink),4px 4px var(--paper),6px 6px var(--ink);
+}
+@media(max-width:700px) {
+  .poster:has(#cover-question:not([hidden])) { grid-template-columns:minmax(0,1fr) minmax(52px,19%); }
+  #cover-question { padding-right:0; }
+  #cover-title { font-size:clamp(20px,5.9vw,31px); }
+  .poster:has(#cover-question:not([hidden])) .type-fallback { font-size:clamp(48px,12vw,80px); }
+}
+@media(max-height:500px) and (min-width:560px) {
+  .poster:has(#cover-question:not([hidden])) { grid-template-columns:2fr 1fr; }
+  #cover-question { padding-block:4px; }
+  #cover-title { font-size:clamp(19px,2.7vw,29px); }
+  #cover-source,#cover-question p { margin-block:4px; }
+}
 footer { background:var(--ink); color:var(--paper); }
 .sample { min-height:clamp(52px,7.8vh,78px); display:flex; align-items:center; gap:clamp(12px,2.2vw,40px); padding:0 var(--gutter); text-decoration:none; }
 .sample:focus-visible { outline-offset:-4px; }

@@ -7,7 +7,7 @@
   const field = document.getElementById('brand');
   const fallback = plate.querySelector('.type-fallback');
   function displayName() {
-    const characters = Array.from(field.value.trim() || 'nadelio.');
+    const characters = Array.from(field.value.trim() || '?');
     return characters.length > 22 ? characters.slice(0, 21).join('') + '…' : characters.join('');
   }
   function syncText() { fallback.textContent = displayName(); }
@@ -41,7 +41,8 @@
     const ratio = Math.min(devicePixelRatio || 1, 1.65, 2000/w);
     paper.width = Math.round(w*ratio); paper.height = Math.round(h*ratio);
     // Each strip follows the curved baseline; counterforms stay cut through every sheet.
-    const gw = Math.max(12,Math.round(w*.90*ratio));
+    const width = Array.from(name).length === 1 ? Math.min(w * .68, h * .53) : w * .90;
+    const gw = Math.max(12,Math.round(width*ratio));
     const heightToWidth = Array.from(name).length > 10 ? .30 : .48;
     const gh = Math.max(12, Math.round(Math.min(h * .60, w * heightToWidth) * ratio));
     mask.width=gw; mask.height=gh;
