@@ -73,6 +73,13 @@ Anonymous limits apply per provider; Litescrape lists 25 Google calls per networ
 per UTC day. Requests send no account credentials and have no paid fallback.
 Tavily produces one answer per question; ChatGPT, Claude and Gemini are separate services.
 
+The homepage also opens a [saved BlaBlaCar reading](https://www.nadelio.com/analyse.html?lang=fr&exemple=blablacar)
+from 4 December 2026 at 15:00 UTC. Opening it makes no provider request. It contains nine
+Google positions and the full Tavily answer with five source pages. Google redirect URLs
+with opaque session parameters are omitted from this public archive. The titles, domains
+and positions are retained. The question explicitly names the brand. Visitors can also
+enter their own question on the homepage or edit the suggested one on a live report.
+
 The [Notion example](https://www.nadelio.com/exemple/) preserves two searches with
 recorded Google positions and Claude mention order. It has no collection date or full
 transcript. The [manual comparison](https://www.nadelio.com/releve.html?lang=en) still

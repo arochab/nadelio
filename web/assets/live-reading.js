@@ -3,7 +3,8 @@ const el = id => document.getElementById(id);
 const english = (new URLSearchParams(location.search).get('lang') || navigator.language).toLowerCase().startsWith('en');
 const t = (fr, en) => english ? en : fr;
 const params = new URLSearchParams(location.hash.slice(1));
-const brand = (params.get('marque') || '').trim().slice(0,160);
+const archive = new URLSearchParams(location.search).get('exemple') === 'blablacar';
+const brand = archive ? 'BlaBlaCar' : (params.get('marque') || '').trim().slice(0,160);
 let revision = 0;
 const tavilyRequests = new Set();
 const cancelTavily = () => tavilyRequests.forEach(request => request.abort());
@@ -19,7 +20,7 @@ if (english) {
 el('back-home').href = '/?lang=' + (english ? 'en' : 'fr');
 document.querySelector('.skip').addEventListener('click', event => {
   event.preventDefault();
-  el('live-question').focus();
+  el('report-title').focus();
 });
 window.addEventListener('hashchange', () => {
   if (new URLSearchParams(location.hash.slice(1)).toString() !== params.toString()) location.reload();
@@ -30,6 +31,8 @@ function clearReading() {
   el('save-live').disabled = true;
   el('observation').hidden = true;
   el('list-details').open = false;
+  el('full-reading').open = false;
+  el('ai-sources').open = false;
   el('live-sources').replaceChildren();
   el('source-hint').textContent = t('Les pages apparaîtront ici avec la réponse.', 'Sources appear here with the answer.');
   el('record-meta').textContent = '';
@@ -119,16 +122,22 @@ function renderRank() {
     (siteEdited ? t('Site choisi','Selected site') : siteSource ? t('Site selon Wikidata','Website on Wikidata') : t('Site repéré','Suggested site'))+' · '+site :
     t('Choisir le site de la marque','Choose the brand’s website');
   if (document.activeElement !== el('site')) el('site').value = site;
-  const market = english ? 'US · English' : 'France · français';
+  const market = archive || !english ? 'France · FR' : 'US · EN';
   const context = market+' · '+t('ordinateur','desktop');
   el('rank-detail').textContent = googleError ? (googleError.message === 'quota' ?
     t('Quota gratuit atteint. Réessayez après minuit UTC.','Free quota reached. Try again after midnight UTC.') :
     t('Aucune liste Google vérifiable reçue.','No verifiable Google list was received.')) : !google ? context :
     !site ? t('Les positions sont disponibles. Indiquez le domaine de la marque pour retrouver sa page.','The positions are available. Choose the brand’s domain to locate its page.') :
-    site+' · '+rows.length+t(' positions observées · ',' observed positions · ')+context;
+    site+' · '+rows.length+t(' résultats observés',' observed results');
   if (google && unresolved) el('rank-detail').textContent += t(' · Destinations non identifiées : ',' · Unidentified destinations: ')+unresolved;
   el('rank-link').replaceChildren();
-  if (hit) el('rank-link').append(sourceLink(hit));
+  const page = hit || rows.find(row=>row.position === 1);
+  el('page-label').textContent = hit ? t('Page classée de la marque','Ranked brand page') : page ? t('Premier résultat Google','First Google result') : t('Pages sur Google','Pages on Google');
+  if (page) {
+    const host = document.createElement('small');
+    host.textContent = page.domain;
+    el('rank-link').append(sourceLink(page),host);
+  }
   const others = new Map();
   for (const row of rows) {
     const domain = namedDomain(brand,row.domain);
@@ -144,6 +153,7 @@ function renderRank() {
     return item;
   }));
   const replay = new URL(location.pathname+location.search, location.origin);
+  replay.searchParams.delete('exemple');
   const fields = new URLSearchParams({marque:brand,question:snapshot.question});
   if (site) fields.set('site',site);
   replay.hash = fields;
@@ -164,6 +174,11 @@ function renderRank() {
 }
 
 function sourceLink(row) {
+  if (!row.url) {
+    const title = document.createElement('span');
+    title.textContent = row.title;
+    return title;
+  }
   const link = document.createElement('a');
   link.href = row.url; link.textContent = row.title; link.target = '_blank'; link.rel = 'noopener noreferrer';
   return link;
@@ -176,6 +191,16 @@ function renderAnswer() {
   el('verdict').textContent = aiError || (ai && !answer) ? t('Indisponible','Unavailable') :
     !ai ? t('Recherche…','Searching…') : matches.length ? t('Marque citée','Brand mentioned') : t('Nom absent','Name absent');
   showAnswer(el('response'),answer,matches);
+  const sentences = answer && typeof Intl.Segmenter === 'function' ?
+    Array.from(new Intl.Segmenter(english?'en':'fr',{granularity:'sentence'}).segment(answer),s=>s.segment.trim()) : [];
+  const passage = answer.length <= 260 ? answer :
+    sentences.find(s=>brandMatches(brand,s).length) || sentences[0] || answer;
+  const excerpt = passage.length > 420 ? passage.slice(0,400).replace(/\s+\S*$/,'')+'…' : passage;
+  showAnswer(el('excerpt'),excerpt,brandMatches(brand,excerpt));
+  el('answer-label').textContent = excerpt === answer ? t('Réponse de Tavily','Tavily’s answer') : t('Extrait de la réponse','From the answer');
+  el('full-reading').hidden = !answer || excerpt === answer;
+  el('ai-sources').hidden = !ai?.pages.length;
+  el('ai-source-label').textContent = t('Pages sources','Source pages')+' ('+(ai?.pages.length || 0)+')';
   displayPages(ai?.pages || []);
   el('meaning').textContent = aiError ? failure(aiError) : !ai ? '' :
     !answer ? t('Tavily n’a fourni aucun texte.','Tavily returned no answer text.') :
@@ -184,13 +209,24 @@ function renderAnswer() {
       t('Le nom de la marque ne figurait pas dans la question.','The question did not name this brand.');
 }
 
+function updateProgress() {
+  const {google,googleError,ai,aiError} = snapshot;
+  if ((ai || aiError) && !(google || googleError)) {
+    el('progress').textContent = t('En attente des résultats Google…','Waiting for Google results…');
+  } else if ((google || googleError) && !(ai || aiError)) {
+    el('progress').textContent = t('En attente de la réponse de Tavily…','Waiting for Tavily’s answer…');
+  } else if ((google || googleError) && (ai || aiError) && !site) {
+    el('progress').textContent = t('Vérification du site de la marque…','Checking the brand’s website…');
+  }
+}
+
 function noteText() {
   const {question,ai,google} = snapshot;
   return [brand,question,el('record-meta').textContent,'',
     'Google · Litescrape',el('rank').textContent,el('domain-label').textContent,el('rank-detail').textContent,
     siteSource,
     ...(el('other-sites').hidden ? [] : [el('other-label').textContent,...Array.from(el('other-domains').children,li=>li.textContent)]),
-    google?.time || '',google?.id || '',...(google?.rows || []).map(r => r.position+'. '+r.title+' ['+(r.domain || '?')+']\n'+r.url),'',
+    google?.time || '',google?.id || '',...(google?.rows || []).map(r => r.position+'. '+r.title+' ['+(r.domain || '?')+']'+(r.url ? '\n'+r.url : '')),'',
     'Tavily',el('verdict').textContent, ai?.answer || '',el('meaning').textContent,ai?.id || '',
     ...(ai?.pages || []).map(p=>p.title+'\n'+p.url),'',siteSearch,...sitePages.map(p=>p.title+'\n'+p.url),'',discoveryQuery,...discoveryPages.map(p=>p.title+'\n'+p.url)].join('\n');
 }
@@ -198,6 +234,9 @@ function noteText() {
 async function measure(question, version, discoveryError) {
   clearReading();
   snapshot = {question};
+  showQuestion(question);
+  el('edit-question').hidden = true;
+  el('report-type').textContent = t('Recherche en direct','Live search');
   const region = english ? 'us' : 'fr', language = english ? 'en' : 'fr';
   const request = new AbortController();
   activeGoogle = request;
@@ -241,18 +280,20 @@ async function measure(question, version, discoveryError) {
     .finally(() => {
       clearTimeout(timer);
       if (request === activeGoogle) activeGoogle = null;
-      if (revision === version) renderRank();
+      if (revision === version) { renderRank(); updateProgress(); }
     });
   const ai = (discoveryError ? Promise.reject(discoveryError) : searchTavily(question)).then(result => {
     if (revision === version) snapshot.ai = result;
   }, error => { if (revision === version) snapshot.aiError = error; })
-    .finally(() => { if (revision === version) renderAnswer(); });
+    .finally(() => { if (revision === version) { renderAnswer(); updateProgress(); } });
   await Promise.all([google,ai,identity]);
   if (version !== revision) return;
   const now = new Date();
-  el('progress').textContent = t('Relevé du ','Observed ')+now.toLocaleString(english?'en-GB':'fr-FR');
+  el('report-type').textContent = t('Relevé du ','Observed ')+now.toLocaleString(english?'en-GB':'fr-FR',{dateStyle:'short',timeStyle:'short'});
+  el('progress').textContent = '';
   el('record-meta').textContent = [now.toISOString(), 'Google / Litescrape · '+region.toUpperCase()+' · '+language+' · desktop', 'Tavily Search'].join(' | ');
   el('save-live').disabled = false;
+  el('edit-question').hidden = false;
 }
 
 el('site-form').addEventListener('submit', event => {
@@ -307,6 +348,9 @@ async function discover() {
     el('discovery-log').hidden = !discoveryPages.length;
     if (!discovery.pages.some(p => brandMatches(brand, p.title+' '+p.snippet).length)) {
       el('progress').textContent = t('Les pages trouvées ne permettent pas d’identifier cette marque. Précisez le produit dans la question ci-dessus.', 'The sources did not identify this brand. Add its product or sector to the question above.');
+      showQuestion(fallback);
+      editQuestion(true);
+      el('edit-question').hidden = true;
       displayPages(discovery.pages);
       el('source-hint').textContent = t('Pages de la recherche d’identification.', 'Pages from the brand identification search.');
       return;
@@ -318,11 +362,37 @@ async function discover() {
   finally { finish(version); }
 }
 
+function editQuestion(open) {
+  el('ask').hidden = !open;
+  el('edit-question').setAttribute('aria-expanded',String(open));
+  el('edit-question').textContent = open ? t('Annuler','Cancel') : t('Modifier la question','Edit the question');
+  if (open) el('live-question').focus();
+}
+function showQuestion(question) {
+  const ending = question.match(/(?:^|\s)(\S{1,20}\s+[?!])$/u);
+  if (ending) {
+    const tail = document.createElement('span');
+    tail.className = 'question-ending'; tail.textContent = ending[1];
+    el('report-title').replaceChildren(document.createTextNode(question.slice(0,-ending[1].length)),tail);
+  } else el('report-title').textContent = question;
+  el('edit-question').hidden = archive;
+  editQuestion(false);
+}
+el('edit-question').addEventListener('click',()=>{
+  if (!el('ask').hidden && snapshot && !el('save-live').disabled) {
+    el('live-question').value = snapshot.question;
+    el('run').disabled = false;
+    el('observation').hidden = false;
+    el('progress').textContent = '';
+  }
+  editQuestion(el('ask').hidden);
+});
 el('ask').addEventListener('submit',async event => {
   event.preventDefault();
   const question = el('live-question').value.trim();
   if (!question || !brand) return;
   const version = begin();
+  el('report-title').focus({preventScroll:true});
   try { await measure(question,version); }
   catch (error) { if (version === revision) el('progress').textContent = failure(error); }
   finally { finish(version); }
@@ -331,10 +401,10 @@ el('live-question').addEventListener('input', () => {
   revision++;
   activeGoogle?.abort();
   cancelTavily();
-  clearReading();
+  el('observation').hidden = true;
   el('ask').removeAttribute('aria-busy');
   el('run').disabled = !el('live-question').value.trim() || !brand;
-  el('progress').textContent = t('Question modifiée. Lancez-la pour obtenir un nouveau relevé.', 'Question edited. Submit it to obtain a new reading.');
+  el('progress').textContent = t('Question modifiée. Lancez la recherche pour la tester.', 'Question edited. Run the search to test it.');
 });
 el('save-live').addEventListener('click', () => {
   if (!snapshot || el('save-live').disabled) return;
@@ -344,7 +414,31 @@ el('save-live').addEventListener('click', () => {
   link.href=url; link.download='nadelio-observation.txt'; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
-if (brand) {
+async function openArchive() {
+  el('live-brand').textContent = brand;
+  document.title = 'Nadelio | '+brand;
+  el('report-type').textContent = t('Relevé enregistré · 4 déc. 2026','Saved reading · 4 Dec 2026');
+  try {
+    const res = await fetch('/exemple/blablacar-20261204.json');
+    if (!res.ok) throw Error();
+    const data = await res.json();
+    site = data.site;
+    siteEdited = true;
+    snapshot = data;
+    showQuestion(data.question);
+    el('live-question').value = data.question;
+    el('observation').hidden = false;
+    el('site-editor').hidden = true;
+    renderRank(); renderAnswer();
+    el('record-meta').textContent = [data.observed,'Google / Litescrape · FR · fr · desktop','Tavily Search'].join(' | ');
+    el('save-live').disabled = false;
+  } catch {
+    el('report-title').textContent = t('Relevé indisponible','Reading unavailable');
+    el('progress').textContent = t('Rechargez la page ou lancez une nouvelle recherche.','Reload the page or start a new search.');
+  }
+}
+if (archive) openArchive();
+else if (brand) {
   el('live-brand').textContent = brand;
   document.title = 'Nadelio | '+brand;
   const sharedQuestion = (params.get('question') || '').trim().slice(0,400);
@@ -358,4 +452,5 @@ if (brand) {
 } else {
   el('progress').textContent = t('Saisissez une marque sur l’accueil pour lancer la recherche.', 'Enter a brand on the homepage to start.');
   el('live-question').disabled = true;
+  el('report-title').textContent = t('Quelle marque voulez-vous tester ?','Which brand would you like to test?');
 }

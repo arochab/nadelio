@@ -1,32 +1,30 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nadelio | Google et IA en direct</title>
-<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/dossier.css?v=3">
-<script defer src="/assets/evidence-text.js"></script><script defer src="/assets/organic-reading.js?v=3"></script><script defer src="/assets/live-reading.js?v=3"></script>
-</head><body class="atlas dossier live">
-<a class="skip" href="#live-question" data-en="Skip to the question">Aller à la question</a>
-<header class="wrap mast"><a class="word" href="/"><i aria-hidden="true"></i>nadelio.</a><nav><a id="back-home" href="/" data-en="Test another brand">Tester une autre marque</a></nav></header>
-<main class="sheet">
-<header class="sheet-head"><p data-en="Brand visibility · Live search">Visibilité de marque · Recherche en direct</p><h1 id="live-brand" dir="auto">Recherche</h1></header>
-<form id="ask"><label for="live-question" data-en="Your customer’s question">La question de votre client</label>
-<textarea id="live-question" rows="2" maxlength="400" required></textarea>
-<button id="run" type="submit" class="action" disabled data-en="Compare answers">Comparer les résultats</button></form>
-<p id="progress" role="status" aria-live="polite"></p>
+<title>Nadelio | Relevé Google et IA</title>
+<link rel="stylesheet" href="/assets/atelier.css?v=1">
+<script defer src="/assets/evidence-text.js"></script><script defer src="/assets/organic-reading.js?v=3"></script><script defer src="/assets/live-reading.js?v=4"></script>
+</head><body class="report"><a class="skip" href="#report-title" data-en="Skip to the question">Aller à la question</a>
+<div class="frame"><header class="mast"><a class="word" href="/" aria-label="Nadelio"><i aria-hidden="true"></i>nadelio.</a><nav><a id="back-home" href="/" data-en="New search">Nouvelle recherche</a></nav></header>
+<main class="report-body"><header class="report-head"><div class="report-id"><h1 id="live-brand" dir="auto">Nadelio</h1><span id="report-type" data-en="Live search">Recherche en direct</span></div>
+<h2 id="report-title" tabindex="-1" data-en="Preparing the question…">Préparation de la question…</h2>
+<button id="edit-question" class="under" type="button" aria-controls="ask" aria-expanded="false" hidden data-en="Edit the question">Modifier la question</button>
+<form id="ask" hidden><label for="live-question" class="sr-only" data-en="Your customer’s question">La question de votre client</label><textarea id="live-question" rows="2" maxlength="400" required></textarea>
+<button id="run" type="submit" class="primary" disabled data-en="Run search">Lancer la recherche</button></form>
+<p id="progress" role="status" aria-live="polite"></p></header>
 <div id="observation" hidden>
-<div class="pair">
-<section class="google-reading" aria-labelledby="google-title"><h2 id="google-title" data-en="Google results">Résultats Google</h2>
-<strong class="finding" id="rank" aria-live="polite"></strong><p id="rank-detail"></p><div id="rank-link"></div>
+<div class="pair"><section aria-labelledby="google-title"><h3 id="google-title">Google</h3><strong class="metric" id="rank" aria-live="polite"></strong><p id="rank-detail"></p></section>
+<section aria-labelledby="ai-title"><h3 id="ai-title" data-en="AI answer · Tavily">Réponse IA · Tavily</h3><strong class="metric" id="verdict" aria-live="polite"></strong><p id="meaning"></p></section></div>
+<div class="evidence-grid"><section class="quote-column"><h3 id="answer-label" data-en="Tavily’s answer">Réponse de Tavily</h3>
+<blockquote id="excerpt"></blockquote><details id="full-reading"><summary data-en="Read the full answer">Lire la réponse intégrale</summary><blockquote id="response"></blockquote></details>
+<details id="ai-sources"><summary id="ai-source-label" data-en="Source pages">Pages sources</summary><p id="source-hint"></p><ol id="live-sources"></ol></details></section>
+<section class="links-column"><h3 id="page-label" data-en="Page on Google">Page sur Google</h3><div id="rank-link"></div>
 <div id="other-sites" hidden><p id="other-label"></p><ul id="other-domains"></ul></div>
-<details id="site-editor"><summary id="domain-label" data-en="Choose the brand’s website">Choisir le site de la marque</summary>
-<form id="site-form"><label for="site" data-en="Domain to find in these results">Domaine à retrouver dans ces résultats</label><input id="site" type="text" inputmode="url" autocomplete="off" placeholder="exemple.fr" required maxlength="253"><button class="action" type="submit" data-en="Apply">Appliquer</button></form></details>
-<details id="list-details" hidden><summary id="list-label"></summary><ol id="google-links" class="positions"></ol></details></section>
-<section class="ai-reading" aria-labelledby="ai-title"><h2 id="ai-title" data-en="Tavily’s AI answer">Réponse IA de Tavily</h2>
-<strong class="finding" id="verdict" aria-live="polite"></strong><blockquote id="response"></blockquote><p id="meaning" class="fine"></p>
-<details><summary data-en="Sources for the answer">Sources de la réponse</summary><p id="source-hint" class="fine"></p><ol id="live-sources"></ol></details></section>
-</div>
-<button id="save-live" class="action" type="button" disabled data-en="Download this reading">Télécharger le relevé</button> <a id="replay" data-en="Link to rerun this question">Lien pour rejouer la question</a></div>
-<details id="protocol"><summary data-en="How this reading was produced">Comment ce relevé a été obtenu</summary>
-<p id="record-meta"></p><p data-en="Nadelio prepares a question from pages about the brand. Litescrape retrieves Google’s organic results. Tavily receives the same question and writes an answer. The suggested domain comes from the pages found. You can change it without repeating the search.">Nadelio prépare une question à partir des pages trouvées sur la marque. Litescrape relève les positions dans les résultats naturels de Google. Tavily reçoit la même question et rédige sa réponse. Vous pouvez corriger le domaine repéré dans les pages sans relancer la recherche.</p>
-<div id="discovery-log" hidden><h3 data-en="Pages used to prepare the question">Pages utilisées pour préparer la question</h3><ul id="discovery-links"></ul></div>
-<a href="https://github.com/litescrape/litescrape-mcp-server#what-you-get-without-a-key" data-en="Google search allowance">Quota des recherches Google</a> · <a href="https://docs.tavily.com/documentation/keyless" data-en="Tavily’s free access terms">Accès gratuit de Tavily</a></details>
-</main></body></html>
+<details id="list-details" hidden><summary id="list-label"></summary><ol id="google-links" class="positions"></ol></details>
+<details id="site-editor"><summary id="domain-label" data-en="Choose website">Choisir le site</summary><form id="site-form"><label for="site" data-en="Website domain">Domaine du site</label><input id="site" type="text" inputmode="url" autocomplete="off" placeholder="exemple.fr" required maxlength="253"><button class="primary" type="submit" data-en="Apply">Appliquer</button></form></details>
+</section></div>
+<div class="tools"><button id="save-live" class="primary" disabled data-en="Download the reading">Télécharger le relevé</button><a id="replay" data-en="Rerun this question">Rejouer cette question</a></div></div>
+<details id="protocol"><summary data-en="Method and date">Méthode et date du relevé</summary>
+<p id="record-meta"></p><p data-en="Litescrape returns Google’s organic results. Tavily receives the same question. The rank covers only the returned positions. The AI verdict concerns one answer.">Litescrape relève les positions naturelles de Google. Tavily reçoit la même question. Le rang porte sur les positions observées et la mention sur une seule réponse.</p>
+<div id="discovery-log" hidden><h3 data-en="Pages used to identify the brand">Pages utilisées pour identifier la marque</h3><ul id="discovery-links"></ul></div>
+<a href="https://github.com/litescrape/litescrape-mcp-server#what-you-get-without-a-key" data-en="Google search allowance">Quota Google</a> · <a href="https://docs.tavily.com/documentation/keyless" data-en="Tavily’s free access terms">Accès gratuit de Tavily</a></details>
+</main></div></body></html>

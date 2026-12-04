@@ -30,13 +30,10 @@ def exercise(base, output, executable):
                 page.evaluate("document.fonts.ready")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
                 if path == "/?lang=fr":
-                    weave = page.locator("#proof-weave").bounding_box()
-                    names = page.locator("#proof-ai").bounding_box()
-                    assert weave and names and weave["x"] + weave["width"] <= names["x"] + 1
-                    for selector in ("#brand", "#continue", "#try-example"):
+                    for selector in ("#brand", "#continue"):
                         box = page.locator(selector).bounding_box()
                         assert box and 0 <= box["y"] and box["y"]+box["height"] <= page.viewport_size["height"], (width, selector, box)
-                    assert page.locator("#work").is_hidden()
+                    assert page.locator("#try-example").get_attribute("href").endswith("exemple=blablacar")
                 if path == "/atlas.html?lang=fr":
                     page.locator("#query:enabled").wait_for()
                     assert page.locator("#a").inner_text() == "1"
@@ -44,6 +41,19 @@ def exercise(base, output, executable):
                         assert page.locator("#instrument-note").bounding_box()["y"] < page.viewport_size["height"]-18
         page.set_viewport_size({"width":390,"height":844})
         page.goto(base+"/?lang=fr")
+        page.locator("#try-example").click()
+        page.locator("#save-live:enabled").wait_for()
+        assert page.locator("#rank").inner_text() == "Nº 4"
+        assert page.locator("#verdict").inner_text() == "Marque citée"
+        assert page.locator("#meaning").bounding_box()["y"] < 844
+        page.locator("#full-reading summary").click()
+        answer = page.locator("#response").inner_text()
+        page.locator("#list-label").click()
+        assert page.locator("#google-links li").count() == 9
+        with page.expect_download() as downloaded:
+            page.locator("#save-live").click()
+        assert answer and answer in downloaded.value.path().read_text(encoding="utf-8")
+        page.goto(base+"/releve.html?lang=fr")
         page.locator("#proof-query").wait_for()
         assert page.locator("#proof-google .focused .place").inner_text() == "3"
         assert page.locator("#proof-ai .focused .place").inner_text() == "1"
@@ -125,11 +135,11 @@ def exercise(base, output, executable):
         assert page.locator("#g").inner_text()=="?" and page.locator("#query").is_disabled()
         assert not errors and not unexpected, (errors,unexpected)
         browser.close()
-    result={"site":base,"widths":widths,"surfaces":6,"brand_input_submit_and_example_visible_at":widths,
+    result={"site":base,"widths":widths,"surfaces":6,"brand_input_and_submit_visible_at":widths,
             "keyboard_report_export":True,"question_survives_reload":True,"sncf_export":True,
             "print_drag":True,"view_and_query_survive_reload":True,"different_pngs_1440x1120":2,
             "paired_images":10,"references":11,"archive_failure_in_browser":True,
-            "homepage_compares_two_questions_from_sample":True,
+            "homepage_opens_dated_reading":True,"manual_page_compares_two_archived_questions":True,
             "unexpected_requests":unexpected,"js_errors":errors}
     output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result))

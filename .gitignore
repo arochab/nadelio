@@ -14,6 +14,7 @@ results.csv
 resultats.json
 resultats.csv
 *.json
+!web/exemple/blablacar-20261204.json
 *.csv
 
 # Python

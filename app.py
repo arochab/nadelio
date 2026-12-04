@@ -2285,7 +2285,7 @@ def index():
     paused = auto_setting == "0" or (auto_setting is None and request.host.split(":")[0] in public_hosts)
     if paused and not {"paid", "sub", "brand"}.intersection(request.args):
         # Links shared from the lenticular print retain their selected face and question.
-        page = "atlas.html" if {"vue", "q"}.intersection(request.args) else "releve.html"
+        page = "atlas.html" if {"vue", "q"}.intersection(request.args) else "accueil.html"
         response = send_from_directory("web", page)
         response.headers["Cache-Control"] = "no-cache, must-revalidate"
         return response

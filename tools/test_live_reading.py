@@ -110,6 +110,7 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             print(json.dumps({k:rec[k] for k in ("brand","question","google","domain","ai")}, ensure_ascii=False), flush=True)
 
         def submit(q):
+            p.locator("#edit-question").click()
             p.locator("#live-question").fill(q)
             expect(p.locator("#observation")).to_be_hidden()
             p.locator("#run").click()
@@ -165,6 +166,22 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             p.goto(records[0]["replay"])
             expect(p.locator("#rank")).to_have_text("Nº 7")
             assert requests["google"][-1] == requests["tavily"][-1] == records[0]["question"]
+            expect(p.locator("#edit-question")).to_be_visible()
+            counts = {k:len(v) for k,v in requests.items()}
+            p.locator("#edit-question").click()
+            p.locator("#live-question").fill("Une autre question ?")
+            p.locator("#edit-question").click()
+            expect(p.locator("#observation")).to_be_visible()
+            assert p.locator("#live-question").input_value() == records[0]["question"]
+            assert counts == {k:len(v) for k,v in requests.items()}
+            p.goto(base+"/?lang=fr")
+            q = "Quelle marque de vélo choisir ?"
+            p.locator("#brand").fill("Solenia")
+            p.locator("#own-question summary").click()
+            p.locator("#entry-question").fill(q)
+            p.locator("#own-question button").click()
+            expect(p.locator("#rank")).to_have_text("Nº 7")
+            assert requests["google"][-1] == requests["tavily"][-1] == q
         assert not errors, errors
         (output/"recu.json").write_text(json.dumps({"base":base,"live":live,"readings":records,
             "requests":requests,"errors":errors}, ensure_ascii=False, indent=2), encoding="utf-8")

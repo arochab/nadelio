@@ -1,0 +1,90 @@
+{
+  "brand": "BlaBlaCar",
+  "question": "Comment proposer une place dans ma voiture sur BlaBlaCar ?",
+  "site": "blablacar.com",
+  "observed": "2026-12-04T15:00:33.433Z",
+  "google": {
+    "time": "2026-12-04 15:00:26 UTC",
+    "rows": [
+      {
+        "position": 1,
+        "title": "Cómo compartir coche en BlaBlaCar - Cosas de Viajes",
+        "domain": "cosasdeviajes.com",
+        "url": null
+      },
+      {
+        "position": 2,
+        "title": "Covoiturage en voiture : astuces pratiques pour partager les ...",
+        "domain": "autonov.fr",
+        "url": null
+      },
+      {
+        "position": 3,
+        "title": "Comment on Prend Une Voiture Covoiturage Sur Blablacar",
+        "domain": "tiktok.com",
+        "url": null
+      },
+      {
+        "position": 4,
+        "title": "Conditions pour les Conducteurs",
+        "domain": "support.blablacar.com",
+        "url": "https://support.blablacar.com/fr-fr/collections/Conditions-pour-les-Conducteurs-7Lq1n60m"
+      },
+      {
+        "position": 5,
+        "title": "Blablacar: Share your car ride and save #TechPrincessTV",
+        "domain": "youtube.com",
+        "url": "https://www.youtube.com/watch?v=4BU9rIH8XPg"
+      },
+      {
+        "position": 6,
+        "title": "La plaque, indispensable en covoiturage et autopartage",
+        "domain": "plaqueandgo.com",
+        "url": null
+      },
+      {
+        "position": 7,
+        "title": "Blablacar : c'est quoi",
+        "domain": "philasine.com",
+        "url": null
+      },
+      {
+        "position": 8,
+        "title": "Come pubblicare un viaggio in Carpooling",
+        "domain": "support.blablacar.com",
+        "url": null
+      },
+      {
+        "position": 9,
+        "title": "Autopartage et Covoiturage : Guides Complets 2025 | Blog ...",
+        "domain": "cartage.club",
+        "url": null
+      }
+    ]
+  },
+  "ai": {
+    "answer": "Pour proposer une place dans votre voiture sur BlaBlaCar, vous devez créer un compte, vérifier votre identité, puis publier un trajet en indiquant votre itinéraire, la date, l’heure et le nombre de places disponibles. Vous pouvez ajuster le prix suggéré par BlaBlaCar dans la fourchette autorisée. Vous devrez également indiquer si vous acceptez les réservations automatiquement ou manuellement, et ajouter des détails importants au sujet de votre trajet. Une fois publié, le trajet sera visible pour les passagers intéressés qui pourront réserver une place et payer en ligne via carte bancaire ou PayPal.",
+    "pages": [
+      {
+        "title": "Partagez des trajets, économisez avec le covoiturage | BlaBlaCar",
+        "url": "https://www.blablacar.ma/"
+      },
+      {
+        "title": "Trouver un trajet sur BlaBlaCar : étapes et astuces pratiques - Le Voyageur Solidaire",
+        "url": "https://levoyageursolidaire.fr/trouver-un-trajet-sur-blablacar-etapes-et-astuces-pratiques"
+      },
+      {
+        "title": "Comment créer son compte Blablacar",
+        "url": "https://www.youtube.com/watch?v=LPbUFXkWZMQ"
+      },
+      {
+        "title": "Paiement BlaBlaCar : comment ça marche et ce qu'il faut savoir ? - Motor X Club",
+        "url": "https://www.motor-xclub.com/paiement-blablacar-comment-ca-marche-et-ce-quil-faut-savoir"
+      },
+      {
+        "title": "BlaBlaCar voiture : fonctionnement, prix et astuces 2026",
+        "url": "https://parrainduweb.fr/blog/blablacar-voiture"
+      }
+    ]
+  }
+}
