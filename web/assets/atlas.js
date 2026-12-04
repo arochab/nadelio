@@ -4,6 +4,7 @@ const params = new URLSearchParams(location.search);
 const en = (params.get('lang') || navigator.language).toLowerCase().startsWith('en');
 if (en) {
   document.documentElement.lang = 'en';
+  document.querySelectorAll('[data-en-label]').forEach(node => node.setAttribute('aria-label',node.dataset.enLabel));
   document.title = 'Nadelio | Your brand on Google and in AI answers';
   document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en; });
 }
@@ -19,112 +20,136 @@ ui('entry').addEventListener('submit', event => {
   location.assign(address);
 });
 
-const canvas = ui('ranks');
-const ctx = canvas.getContext('2d');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let previous = [3, 1], target = [3, 1], start = 0, frame;
-function draw(now) {
-  if (!ctx) return;
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
-    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
-  }
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  const progress = reduced.matches || !start ? 1 : Math.min((now-start)/420, 1);
-  const ease = 1 - (1-progress) ** 3;
-  const rank = i => ease === 1 ? target[i] : previous[i] + (target[i] - previous[i])*ease;
-  // One sheet per recorded place. Each stack has its own origin and ink.
-  function sheet(cx, cy, width, height, ink, alpha) {
-    ctx.save(); ctx.globalAlpha=alpha;
-    function project(u,v) {
-      const curve=Math.sin(Math.PI*(u+.5));
-      const fold=curve*(.37*Math.sin(2.6*(u+.5)+v*1.1)-.10);
-      return [cx+width*(.79*u+.33*v),cy+height*(-.30*u+.57*v+fold)];
-    }
-    function edge(path) {
-      path.forEach(([u,v],i)=>{const [x,y]=project(u,v); if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
-    }
-    const grid=Array.from({length:51},(_,i)=>i/50-.5);
-    ctx.beginPath();
-    edge([...grid.map(u=>[u,-.5]),...grid.map(v=>[.5,v]),...grid.slice().reverse().map(u=>[u,.5]),...grid.slice().reverse().map(v=>[-.5,v])]);
-    ctx.closePath();ctx.fillStyle='#322940';ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=1.3;ctx.stroke();
-    for(let i=0;i<64;i++){
-      const v=i/63-.5;ctx.beginPath();
-      grid.forEach((u,j)=>{
-        const texture=.105*Math.sin(Math.PI*(u+.5))*Math.cos((u+.5)*5.5+v*5)*Math.cos(v*Math.PI);
-        const [x,y]=project(u,v+texture); if(!j)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      });
-      ctx.strokeStyle=ink;ctx.lineWidth=i%8===0?1.15:.57;ctx.stroke();
-    }
-    ctx.restore();
-  }
-  ctx.strokeStyle='#51465e';ctx.lineWidth=.8;ctx.beginPath();
-  ctx.moveTo(w/2,h*.14);ctx.lineTo(w/2,h*.86);ctx.stroke();
-  [0,1].forEach(side=>{
-    if(!Number.isFinite(target[side]))return;
-    const count=rank(side),cx=w*(side===0?.243:.757), step=h*.113;
-    if(count>8) return;
-    const n=Math.ceil(count);
-    for(let layer=0;layer<n;layer++){
-      const alpha=Math.min(1,Math.max(0,count-layer));
-      const center=h*.48+(count-1)*step*.46-layer*step;
-      sheet(cx,center,w*.39,h*.62,side===0?'#d9bcef':'#ffb99c',alpha);
-    }
+const select = ui('query');
+const viewButtons = [ui('view-google'), ui('view-claude')];
+const viewNames = ['Google','Claude'];
+let archive, brand, selectedView = 0;
+const lenticular = window.createLenticularPrint(ui('ranks'), view => chooseView(view));
+const valid = n => Number.isInteger(n) && n > 0;
+
+function chooseView(view) {
+  if (!archive) return;
+  selectedView = view;
+  const question = archive.queries[select.selectedIndex];
+  const site = brand.cells?.[question];
+  const positions = [site?.rank, brand.ai_cells?.[question]?.rank];
+  const labels = positions.map(n => valid(n) ? String(n) : '?');
+  ui('g').textContent = labels[0];
+  ui('a').textContent = labels[1];
+  ui('view-name').textContent = viewNames[view] + '.';
+  document.body.dataset.view = viewNames[view].toLowerCase();
+  viewButtons.forEach((button, index) => {
+    button.disabled = false;
+    button.setAttribute('aria-pressed',String(index === view));
   });
-  if(progress<1) frame=requestAnimationFrame(draw);
-}
-function repaint(){ cancelAnimationFrame(frame); frame=requestAnimationFrame(draw); }
-new ResizeObserver(repaint).observe(canvas);
-reduced.addEventListener('change', repaint);
-const select=ui('query');
-async function loadReport() {
-  const response=await fetch('/exemple/example.json');
-  if(!response.ok) throw new Error('archive');
-  const data=await response.json();
-  const brand=data.ranking.find(row=>row.brand===data.brand);
-  if(!brand || !data.queries.length) throw new Error('archive');
-  select.replaceChildren(...data.queries.map((q,i)=>new Option(q,String(i))));
-  function selectQuestion(animate) {
-    const index=select.selectedIndex, question=data.queries[index];
-    const g=brand.cells?.[question]?.rank, a=brand.ai_cells?.[question]?.rank;
-    const valid = value => Number.isInteger(value) && value>0;
-    previous=target; target=[g,a].map(value=>valid(value)?value:NaN);
-    start=animate && previous.every(Number.isFinite) ? performance.now() : 0;
-    ui('g').textContent=valid(g) ? g : (en?'Unknown':'Inconnu');
-    ui('a').textContent=valid(a) ? a : (en?'Unknown':'Inconnu');
-    const preceding=new Map();
-    for (const row of data.serp_landscape?.queries?.[question] || []) {
-      if(valid(row.rank) && row.rank < g) preceding.set(row.rank,row.host);
+  ui('flat-rank').textContent = labels[view];
+  lenticular.update(labels, view, archive.brand, question);
+  const evidence = ui('evidence-items');
+  evidence.replaceChildren();
+  const name = archive.brand;
+  if (view === 0) {
+    const preceding = new Map();
+    for (const result of archive.serp_landscape?.queries?.[question] || []) {
+      if (valid(result.rank) && result.rank < site?.rank) preceding.set(result.rank, result.host);
     }
-    for (const row of data.ranking) {
-      const position=row.cells?.[question]?.rank;
-      if(valid(position) && position < g) preceding.set(position,row.brand);
+    for (const row of archive.ranking) {
+      const position = row.cells?.[question]?.rank;
+      if (valid(position) && position < site?.rank) preceding.set(position, row.brand);
     }
-    const names=[...preceding].sort((a,b)=>a[0]-b[0]).map(entry=>entry[1]);
-    const joined=new Intl.ListFormat(en?'en':'fr').format(names);
-    const name=data.brand;
-    const googleReading=g===1
-      ? (en?'In this example, '+name+' ranks first on Google.':'Dans cet exemple, '+name+' arrive en tête sur Google.')
-      : (names.length ? (en?'In this example, '+joined+' rank ahead of '+name+' on Google.':'Dans cet exemple, '+joined+' précèdent '+name+' sur Google.') : '');
-    const claudeReading=a===1
-      ? (en?'Claude names '+name+' first.':'Claude cite '+name+' en premier.')
-      : (valid(a) ? (en?'Its place in Claude’s list is ':'Sa place dans la liste de Claude est ')+a+'.' : '');
-    ui('reading').textContent=[googleReading,claudeReading].filter(Boolean).join(' ') || (en?'No rankings were saved for this search.':'Aucun classement conservé pour cette recherche.');
-    ui('instrument-note').textContent=Math.max(g||0,a||0)>8
-      ? (en?'Stacks shown up to eight places. Collection date unknown.':'Piles dessinées jusqu’à huit places. Date de collecte inconnue.')
-      : (en?'One sheet for each place. Collection date unknown.':'Une feuille par place. Date de collecte inconnue.');
-    ui('ndl-demo-link').href='/exemple/?q='+index;
-    repaint();
+    const names = [...preceding].sort((a,b) => a[0]-b[0]).map(entry => entry[1]);
+    const joined = new Intl.ListFormat(en ? 'en' : 'fr').format(names);
+    ui('reading').textContent = names.length
+      ? (en ? joined+' appear ahead of '+name+' in the saved Google results.' : 'Dans les résultats enregistrés, '+joined+' passent devant '+name+'.')
+      : (site?.rank === 1 ? (en ? name+' is the first site in the saved results.' : name+' arrive en tête des résultats enregistrés.') : (en ? 'See the recorded position for this site.' : 'Consultez la position conservée pour ce site.'));
+    ui('detail-heading').textContent = en ? 'The ranked page.' : 'La page classée.';
+    if (site?.link && /^https?:\/\//i.test(site.link)) {
+      const link = document.createElement('a');
+      link.href = site.link;
+      link.textContent = site.title || site.link;
+      evidence.append(link);
+      ui('evidence-note').textContent = site.link;
+    } else {
+      ui('evidence-note').textContent = en ? 'No page URL in this archive.' : 'Adresse de la page absente de l’archive.';
+    }
+  } else {
+    const mentioned = archive.ranking.filter(row => valid(row.ai_cells?.[question]?.rank))
+      .sort((a,b) => a.ai_cells[question].rank-b.ai_cells[question].rank);
+    ui('reading').textContent = positions[1] === 1
+      ? (en ? 'Claude names '+name+' first in this archived answer.' : 'Dans cette réponse archivée, Claude cite '+name+' en premier.')
+      : (en ? 'The archive preserves the order of the names.' : 'L’archive conserve l’ordre dans lequel apparaissent les marques.');
+    ui('detail-heading').textContent = en ? 'The names cited.' : 'Les marques citées.';
+    const list = document.createElement('ol');
+    for (const row of mentioned) {
+      const item = document.createElement('li');
+      item.value = row.ai_cells[question].rank;
+      item.textContent = row.brand;
+      list.append(item);
+    }
+    evidence.append(list);
+    ui('evidence-note').textContent = en ? 'Order saved. Full answer unavailable.' : 'L’ordre est conservé. Le texte intégral de la réponse manque.';
   }
-  select.disabled=false;
-  select.addEventListener('change',()=>selectQuestion(true));
-  selectQuestion(false);
+  ui('turn').disabled = false;
+  ui('turn').querySelector('span').textContent = view === 0
+    ? (en ? 'Turn to Claude' : 'Tourner vers Claude')
+    : (en ? 'Turn to Google' : 'Tourner vers Google');
+  ui('ndl-demo-link').href = '/exemple/?q='+select.selectedIndex;
+  const url = new URL(location.href);
+  if(select.selectedIndex) url.searchParams.set('q',String(select.selectedIndex));
+  else url.searchParams.delete('q');
+  if(view) url.searchParams.set('vue','claude');
+  else url.searchParams.delete('vue');
+  history.replaceState(null,'',url);
+  url.searchParams.set('lang',en?'fr':'en');ui('language').href=url.href;
+  ui('save-print').disabled = typeof lenticular.texture !== 'function';
+  ui('print-status').textContent = '';
 }
-loadReport().catch(()=>{
-  target=[NaN,NaN]; ui('g').textContent=ui('a').textContent='?';
-  ui('instrument-note').textContent=en?'Archive unavailable. Open the report to check its source.':'Archive indisponible. Ouvrez le rapport pour consulter la source.';
-  repaint();
+viewButtons.forEach((button,index) => button.addEventListener('click', () => chooseView(index)));
+ui('turn').addEventListener('click', () => chooseView(1-selectedView));
+select.addEventListener('change', () => chooseView(selectedView));
+async function loadReport() {
+  const response = await fetch('/exemple/example.json');
+  if (!response.ok) throw new Error('archive');
+  const data = await response.json();
+  brand = data.ranking.find(row => row.brand === data.brand);
+  if (!brand || !data.queries?.length) throw new Error('archive');
+  archive = data;
+  select.replaceChildren(...data.queries.map((q,i) => new Option(q,String(i))));
+  select.disabled = false;
+  const requested=Number(params.get('q'));
+  select.selectedIndex=Number.isInteger(requested) && requested >= 0 && requested < data.queries.length ? requested : 0;
+  chooseView(params.get('vue') === 'claude' ? 1 : 0);
+}
+loadReport().catch(() => {
+  ui('flat-rank').textContent = ui('g').textContent = ui('a').textContent = '?';
+  ui('reading').textContent = en ? 'The saved report could not be loaded.' : 'Le rapport enregistré n’a pas pu être chargé.';
+  ui('instrument-note').textContent = en ? 'Archive unavailable. Open the source report.' : 'Archive indisponible. Ouvrez le rapport source.';
+  ui('evidence-note').textContent = ui('reading').textContent;
+});
+
+ui('save-print').addEventListener('click', () => {
+  if (!archive || !lenticular.texture) return;
+  const side=selectedView, index=select.selectedIndex;
+  const image=document.createElement('canvas');
+  image.width=1440;image.height=1120;
+  const ink=image.getContext('2d');
+  if(!ink)return;
+  ink.fillStyle='#1c1e19';ink.fillRect(0,0,image.width,image.height);
+  ink.fillStyle='#f8f6e8';ink.font='40px ArchivoBlack, sans-serif';ink.fillText('nadelio.',80,74);
+  ink.textAlign='right';ink.font='28px Archivo, sans-serif';
+  ink.fillText(en?'Notion archive':'Archive Notion',1360,74);
+  ink.drawImage(lenticular.texture(side),80,106,1280,760);
+  ink.textAlign='left';ink.font='600 33px Archivo,sans-serif';
+  const caption=side ? (en?'Mention order in Claude’s answer':'Ordre de citation dans la réponse de Claude') : (en?'Website rank on Google':'Rang du site dans les résultats Google');
+  ink.fillText(caption,80,926);
+  ink.font='26px Archivo,sans-serif';ink.fillStyle='#d5d7ca';
+  ink.fillText(en?'Preloaded example. Collection date unknown.':'Exemple préchargé. Date de collecte inconnue.',80,974);
+  if(side) ink.fillText(en?'Full transcript unavailable.':'Texte intégral de la réponse indisponible.',80,1013);
+  ink.fillText('https://www.nadelio.com/exemple/?q='+index,80,1072);
+  image.toBlob(blob=>{
+    if(!blob){ui('print-status').textContent=en?'Image unavailable.':'Image indisponible.';return;}
+    const url=URL.createObjectURL(blob), link=document.createElement('a');
+    link.href=url;link.download='nadelio-notion-'+viewNames[side].toLowerCase()+'-'+(index+1)+'.png';
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    ui('print-status').textContent=en?'Image ready.':'Image préparée.';
+  },'image/png');
 });

@@ -1,6 +1,7 @@
 """Exercise the public design without sending observations to a provider."""
 import argparse
 import json
+import struct
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -34,6 +35,33 @@ def exercise(base, output, executable):
                     if width in (390,1366):
                         assert page.locator("#instrument-note").bounding_box()["y"] < page.viewport_size["height"]-18
         page.set_viewport_size({"width":390,"height":844})
+        page.goto(base+"/?lang=fr")
+        page.locator("#query:enabled").wait_for()
+        plate = page.locator("#plate").bounding_box()
+        x, y = plate["x"]+plate["width"]*.7, plate["y"]+plate["height"]*.5
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x-plate["width"]*.45, y, steps=8)
+        page.mouse.up()
+        assert page.locator("#view-claude").get_attribute("aria-pressed") == "true"
+        assert page.locator("#evidence-items li").all_inner_texts() == ["Notion","Asana","ClickUp"]
+        page.locator("#query").select_option("1")
+        page.reload()
+        assert page.locator("#query:enabled").input_value() == "1"
+        assert page.locator("#view-name").inner_text() == "Claude."
+        assert "Obsidian" in page.locator("#evidence-items li").all_inner_texts()
+        images = []
+        for side in ["claude", "google"]:
+            page.locator("#view-" + side).press("Enter")
+            with page.expect_download() as downloaded_image:
+                page.locator("#save-print").click()
+            image = downloaded_image.value
+            assert image.suggested_filename == "nadelio-notion-"+side+"-2.png"
+            data = image.path().read_bytes()
+            assert data[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", data[16:24]) == (1440,1120)
+            images.append(data)
+        assert images[0] != images[1]
+        assert page.locator("#evidence-items a").get_attribute("href") == "https://notion.so/compare"
         page.goto(base+"/?lang=fr")
         for _ in range(12):
             page.keyboard.press("Tab")
@@ -77,6 +105,7 @@ def exercise(base, output, executable):
         browser.close()
     result={"site":base,"widths":widths,"surfaces":5,"visible_first_screen":[390,1366],
             "keyboard_report_export":True,"question_survives_reload":True,"sncf_export":True,
+            "print_drag":True,"view_and_query_survive_reload":True,"different_pngs_1440x1120":2,
             "paired_images":10,"references":11,"archive_failure_in_browser":True,
             "unexpected_requests":unexpected,"js_errors":errors}
     output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")

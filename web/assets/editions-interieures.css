@@ -1,0 +1,35 @@
+@font-face{font-family:Instrument;src:url(/assets/typographie/instrument-serif-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+.archive-edition,.desk-edition,.cases-edition{--ink:#21221e;--paper:#eceadf;--muted:#56584e;--line:#bcbdb1;--iris:#7f3b2a}
+.archive-edition .word i,.desk-edition .word i{background:repeating-linear-gradient(104deg,#bb4429 0 2px,transparent 2.5px 4.5px)}
+.archive-edition .report-heading{border-bottom:4px solid var(--ink);padding:26px 0 22px}
+.archive-edition .report-heading h1{font:italic 400 clamp(88px,11vw,172px)/.86 Instrument,Georgia,serif;letter-spacing:-.047em}
+.archive-edition .report-heading p:first-child{margin-bottom:8px}
+.archive-edition .report-layout{gap:clamp(20px,3vw,52px);grid-template-columns:1.55fr 1fr}
+.archive-edition .cards{gap:0;border:1px solid #22231f}.archive-edition .cards article{position:relative;background:#ff704b;padding:clamp(14px,1.35vw,25px);border:0}
+.archive-edition .cards article+article{background:#b8e4de;border-left:1px solid #22231f}
+.archive-edition .cards .rank{font:600 clamp(32px,3.8vw,64px)/1 Archivo,sans-serif;letter-spacing:-.08em}
+.archive-edition .cards small{color:#384c49}
+.archive-edition .cloud{background:#22251f;border-radius:0;padding:24px}
+.archive-edition .figure-head h2{font:italic 400 clamp(28px,3vw,46px)/.95 Instrument,Georgia,serif}
+.archive-edition .cloud figcaption{color:#ffb59d}.archive-edition .cloud p{color:#d7dacd}
+.archive-edition #questions input:checked+span{background:#24251f;border-color:#24251f}
+.archive-edition .primary,.desk-edition .submit{border-radius:1px}
+.desk-edition .desk-heading{border-bottom:4px solid var(--ink);padding-block:35px 28px}
+.desk-edition .desk-heading h1{font:italic 400 clamp(67px,9vw,138px)/.94 Instrument,Georgia,serif;letter-spacing:-.047em}
+.desk-edition .sources,.desk-edition .results{gap:0;border:1px solid #30322c}
+.desk-edition .sources section,.desk-edition .results article{border:0;border-radius:0;background:#ffe4d5}
+.desk-edition .sources section+section,.desk-edition .results article+article{background:#d7eeea;border-left:1px solid #777b70}
+.desk-edition .sources h2,.desk-edition .results h3{display:flex;align-items:center;gap:12px}
+.desk-edition .sources h2:before,.desk-edition .results h3:before{content:"";flex:none;width:12px;height:20px;transform:skewX(-12deg);background:#c44724}
+.desk-edition .sources section+section h2:before,.desk-edition .results article+article h3:before{background:#20766c}
+.desk-edition input,.desk-edition textarea{border-radius:1px}.desk-edition #quote{border-color:#297a70}
+.cases-edition .spread{background:#20231f;color:#f5f2e7}
+.cases-edition .lead{grid-template-columns:1fr .85fr}.cases-edition .lead h1{font:italic 400 clamp(62px,7vw,114px)/.86 Instrument,Georgia,serif;letter-spacing:-.05em}
+.cases-edition .lead h1 span{display:block;color:#ff754e;font:600 clamp(106px,13vw,205px)/.80 Archivo,sans-serif;letter-spacing:-.115em}
+.cases-edition .spread .dek,.cases-edition .spread .byline{color:#cfcec2}
+.cases-edition .spread .cta{background:#f4f2e7;color:#22231e}
+.cases-edition .case-plate{background:#e5e0d1;color:#23251e;border-radius:0;border-top:8px solid #a8c4ba;box-shadow:6px 6px 0 #070907;transform:rotate(-1.5deg)}
+.cases-edition .case-plate h2{color:#22231e}.cases-edition .case-plate figcaption,.cases-edition .case-plate p{color:#404339}
+.cases-edition .case-plate figcaption{border-bottom:1px dashed #807d70;padding-bottom:12px}.cases-edition .case-plate a{color:#282a24}
+@media(max-width:780px){.archive-edition .report-layout,.cases-edition .lead{grid-template-columns:1fr}.desk-edition .sources section+section,.desk-edition .results article+article{border-left:0;border-top:1px solid #777b70}.cases-edition .lead h1 span{display:inline;font-size:1.15em;margin-right:.05em}.cases-edition .case-plate{transform:none}}
+@media(max-width:540px){.archive-edition .report-heading h1{font-size:76px}.archive-edition .report-heading{padding:20px 0}.desk-edition .desk-heading{padding:24px 0}.archive-edition .cards article{padding:12px}.cases-edition .lead h1{font-size:57px}}

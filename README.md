@@ -64,7 +64,7 @@ in order, starting at rank one, and the exact AI answer to the same question.
 The note includes the observed rank, the quoted answer and the URLs you supplied.
 The historical Notion report is available at `/exemple/`. Select either search
 on the [public homepage](https://www.nadelio.com/?lang=en) and follow it into the
-report. Each sheet represents one position in its own ranking. The report retains
+report. Turn the lenticular print between Google and Claude to inspect the recorded page or mention order. Either face can be exported as a PNG with the search and provenance. The report retains
 the recorded links and mention order. The original AI transcript and collection
 date are unknown. [Before and after, with design references](https://www.nadelio.com/avant-apres.html).
 
