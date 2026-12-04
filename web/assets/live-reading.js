@@ -2,10 +2,12 @@
 const el = id => document.getElementById(id);
 const english = (new URLSearchParams(location.search).get('lang') || navigator.language).toLowerCase().startsWith('en');
 const t = (fr, en) => english ? en : fr;
-const brand = (new URLSearchParams(location.hash.slice(1)).get('marque') || '').trim().slice(0,160);
+const params = new URLSearchParams(location.hash.slice(1));
+const brand = (params.get('marque') || '').trim().slice(0,160);
 let revision = 0;
-let activeRequest;
-let exportText = '';
+const tavilyRequests = new Set();
+const cancelTavily = () => tavilyRequests.forEach(request => request.abort());
+
 let suggestion = '';
 let discoveryQuery = '';
 let discoveryPages = [];
@@ -20,14 +22,14 @@ document.querySelector('.skip').addEventListener('click', event => {
   el('live-question').focus();
 });
 window.addEventListener('hashchange', () => {
-  const next = new URLSearchParams(location.hash.slice(1)).get('marque')?.trim().slice(0,160);
-  if (next && next !== brand) location.reload();
+  if (new URLSearchParams(location.hash.slice(1)).toString() !== params.toString()) location.reload();
 });
 
 function clearReading() {
-  exportText = '';
+  snapshot = null;
+  el('save-live').disabled = true;
   el('observation').hidden = true;
-  el('check-google').hidden = true;
+  el('list-details').open = false;
   el('live-sources').replaceChildren();
   el('source-hint').textContent = t('Les pages apparaîtront ici avec la réponse.', 'Sources appear here with the answer.');
   el('record-meta').textContent = '';
@@ -35,7 +37,7 @@ function clearReading() {
 
 async function searchTavily(question) {
   const request = new AbortController();
-  activeRequest = request;
+  tavilyRequests.add(request);
   const timer = setTimeout(() => request.abort(), 22000);
   try {
     const response = await fetch('https://api.tavily.com/search', {
@@ -58,7 +60,7 @@ async function searchTavily(question) {
     return {answer:typeof data.answer === 'string' ? data.answer.trim() : '', pages, id:String(data.request_id || '')};
   } finally {
     clearTimeout(timer);
-    if (activeRequest === request) activeRequest = null;
+    tavilyRequests.delete(request);
   }
 }
 
@@ -96,37 +98,149 @@ function displayPages(pages) {
     : t('Aucune page exploitable renvoyée.', 'No usable source pages returned.');
 }
 
-async function measure(question, version) {
-  clearReading();
-  el('progress').textContent = t('Tavily cherche les pages et rédige sa réponse…', 'Tavily is finding sources and composing its answer…');
-  const reading = await searchTavily(question);
-  if (version !== revision) return;
-  const observed = new Date();
-  const search = new URLSearchParams({endpoint:'search',q:question,country:english?'us':'fr',language:english?'en':'fr'});
-  const googleCheck = 'https://serpkite.com/playground?' + search;
-  el('check-google').href = googleCheck;
-  el('check-google').hidden = false;
-  const matches = brandMatches(brand,reading.answer);
-  const verdict = !reading.answer ? t('Réponse indisponible','Answer unavailable') :
-    (matches.length ? t('Nom cité','Name mentioned') : t('Nom absent','Name absent'));
-  const seeded = brandMatches(brand,question).length > 0;
-  displayPages(reading.pages);
-  showAnswer(el('response'),reading.answer,matches);
-  el('verdict').textContent = verdict;
-  const explanation = seeded
-    ? t('Le nom figure déjà dans la question. Essayez une question qui ne le contient pas pour tester une citation spontanée.', 'The question already names the brand. Try a question without its name to test for an unprompted mention.')
-    : t('Le nom de la marque ne figure pas dans la question envoyée. Ce relevé porte sur cette seule réponse.', 'The question sent does not name the brand. This reading covers one answer.');
-  el('meaning').textContent = explanation;
-  el('progress').textContent = t('Relevé du ', 'Observed ') + observed.toLocaleString(english ? 'en-GB':'fr-FR');
-  el('record-meta').textContent = [t('Fournisseur : Tavily Search, accès sans clé.', 'Provider: Tavily Search, keyless access.'), observed.toISOString(), reading.id].filter(Boolean).join(' · ');
-  exportText = [brand,el('record-meta').textContent,'',question,verdict,reading.answer,explanation,'',
-    t('Pages trouvées par Tavily', 'Pages found by Tavily'),...reading.pages.map(p=>p.title+'\n'+p.url),'',
-    t('Rang organique Google : non mesuré.', 'Google organic rank: unmeasured.'), googleCheck,
-    discoveryQuery ? t('Préparation : ','Discovery: ')+discoveryQuery : '',
-    ...discoveryPages.map(p=>p.title+'\n'+p.url),
-    suggestion ? t('Question proposée : ','Suggested question: ')+suggestion : ''].join('\n');
-  el('observation').hidden = false;
+let site = '';
+let siteEdited = false;
+let siteSearch = '';
+let sitePages = [];
+let lookupCompleted = false;
+let snapshot = null;
+let activeGoogle;
+
+function renderRank() {
+  const {google,googleError} = snapshot;
+  const rows = google?.rows || [];
+  const hit = domainRank(rows,site);
+  const unresolved = rows.filter(row => !row.domain).length;
+  el('rank').textContent = googleError ? t('Indisponible','Unavailable') :
+    !google ? t('Recherche…','Searching…') : !site ? t('Site à préciser','Choose a site') :
+    hit ? t('Nº ','No. ')+hit.position : unresolved ? t('Position incertaine','Rank uncertain') : t('Site absent','Site absent');
+  el('domain-label').textContent = site ?
+    (siteEdited ? t('Site choisi','Selected site') : t('Site repéré','Suggested site'))+' · '+site :
+    t('Choisir le site de la marque','Choose the brand’s website');
+  if (document.activeElement !== el('site')) el('site').value = site;
+  const market = english ? 'US · English' : 'France · français';
+  const context = market+' · '+t('ordinateur','desktop');
+  el('rank-detail').textContent = googleError ? (googleError.message === 'quota' ?
+    t('Quota gratuit atteint. Réessayez après minuit UTC.','Free quota reached. Try again after midnight UTC.') :
+    t('Aucune liste Google vérifiable reçue.','No verifiable Google list was received.')) : !google ? context :
+    !site ? t('Les positions sont disponibles. Indiquez le domaine de la marque pour retrouver sa page.','The positions are available. Choose the brand’s domain to locate its page.') :
+    site+' · '+rows.length+t(' positions observées · ',' observed positions · ')+context;
+  if (google && unresolved) el('rank-detail').textContent += t(' · Destinations non identifiées : ',' · Unidentified destinations: ')+unresolved;
+  el('rank-link').replaceChildren();
+  if (hit) el('rank-link').append(sourceLink(hit));
+  const replay = new URL(location.pathname+location.search, location.origin);
+  const fields = new URLSearchParams({marque:brand,question:snapshot.question});
+  if (site) fields.set('site',site);
+  replay.hash = fields;
+  el('replay').href = replay.href;
+  el('list-details').hidden = !rows.length;
+  el('list-label').textContent = t('Voir les ','See all ')+rows.length+t(' résultats Google',' Google results');
+  el('google-links').replaceChildren(...rows.map(row => {
+    const item = document.createElement('li');
+    item.value = row.position;
+    if (row === hit) item.className = 'chosen';
+    const entry = document.createElement('span');
+    const host = document.createElement('small');
+    host.textContent = row.domain || t('Destination non identifiée','Unidentified destination');
+    entry.append(sourceLink(row),host);
+    item.append(entry);
+    return item;
+  }));
 }
+
+function sourceLink(row) {
+  const link = document.createElement('a');
+  link.href = row.url; link.textContent = row.title; link.target = '_blank'; link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function renderAnswer() {
+  const {ai,aiError,question} = snapshot;
+  const answer = ai?.answer || '';
+  const matches = brandMatches(brand,answer);
+  el('verdict').textContent = aiError || (ai && !answer) ? t('Indisponible','Unavailable') :
+    !ai ? t('Recherche…','Searching…') : matches.length ? t('Marque citée','Brand mentioned') : t('Nom absent','Name absent');
+  showAnswer(el('response'),answer,matches);
+  displayPages(ai?.pages || []);
+  el('meaning').textContent = aiError ? failure(aiError) : !ai ? '' :
+    !answer ? t('Tavily n’a fourni aucun texte.','Tavily returned no answer text.') :
+    brandMatches(brand,question).length ?
+      t('La question contient le nom de la marque.','The question names the brand.') :
+      t('Le nom de la marque ne figurait pas dans la question.','The question did not name this brand.');
+}
+
+function noteText() {
+  const {question,ai,google} = snapshot;
+  return [brand,question,el('record-meta').textContent,'',
+    'Google · Litescrape',el('rank').textContent,el('domain-label').textContent,el('rank-detail').textContent,
+    google?.time || '',google?.id || '',...(google?.rows || []).map(r => r.position+'. '+r.title+' ['+(r.domain || '?')+']\n'+r.url),'',
+    'Tavily',el('verdict').textContent, ai?.answer || '',el('meaning').textContent,ai?.id || '',
+    ...(ai?.pages || []).map(p=>p.title+'\n'+p.url),'',siteSearch,...sitePages.map(p=>p.title+'\n'+p.url),'',discoveryQuery,...discoveryPages.map(p=>p.title+'\n'+p.url)].join('\n');
+}
+
+async function measure(question, version, discoveryError) {
+  clearReading();
+  snapshot = {question};
+  const region = english ? 'us' : 'fr', language = english ? 'en' : 'fr';
+  const request = new AbortController();
+  activeGoogle = request;
+  const timer = setTimeout(()=>request.abort(), 95000);
+  el('observation').hidden = false;
+  el('progress').textContent = t('La même question est envoyée à Google et à Tavily…','Sending the same question to Google and Tavily…');
+  renderRank(); renderAnswer();
+  const identity = site || lookupCompleted || discoveryError ? Promise.resolve() : (async () => {
+    siteSearch = t('Quel est le site officiel de la marque '+brand+' ? Donnez l’URL de sa page d’accueil.',
+      'What is the official website of '+brand+'? Give its homepage URL.');
+    try {
+      const result = await searchTavily(siteSearch);
+      if (revision !== version || siteEdited) return;
+      lookupCompleted = true;
+      sitePages = result.pages;
+      const named = result.answer.match(/(?:https?:\/\/|www\.)[^\s<>"()[\]]+/giu) || [];
+      const cited = named.map(s => domainOf(s.replace(/[.,]+$/,''))).find(host =>
+        host && result.pages.some(p => domainOf(p.url) === host) &&
+        (suggestedDomain(brand,[{url:'https://'+host}]) ||
+         result.pages.some(p => domainOf(p.url) === host && new URL(p.url).pathname === '/' && brandMatches(brand,p.title).length)));
+      site = cited || suggestedDomain(brand,result.pages,region) || site;
+      renderRank();
+    } catch { /* The organic results remain available if the domain lookup fails. */ }
+  })();
+  const google = searchGoogle(question, region, language, request.signal).then(result => {
+    if (revision !== version) return;
+    snapshot.google = result;
+    if (!site && !siteEdited) site = suggestedDomain(brand,result.rows,region);
+  }, error => { if (revision === version) snapshot.googleError = error; })
+    .finally(() => {
+      clearTimeout(timer);
+      if (request === activeGoogle) activeGoogle = null;
+      if (revision === version) renderRank();
+    });
+  const ai = (discoveryError ? Promise.reject(discoveryError) : searchTavily(question)).then(result => {
+    if (revision === version) snapshot.ai = result;
+  }, error => { if (revision === version) snapshot.aiError = error; })
+    .finally(() => { if (revision === version) renderAnswer(); });
+  await Promise.all([google,ai,identity]);
+  if (version !== revision) return;
+  const now = new Date();
+  el('progress').textContent = t('Relevé du ','Observed ')+now.toLocaleString(english?'en-GB':'fr-FR');
+  el('record-meta').textContent = [now.toISOString(), 'Google / Litescrape · '+region.toUpperCase()+' · '+language+' · desktop', 'Tavily Search'].join(' | ');
+  el('save-live').disabled = false;
+}
+
+el('site-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = domainOf(el('site').value.trim());
+  if (!value) {
+    el('site').setCustomValidity(t('Saisissez un domaine, par exemple exemple.fr.','Enter a domain, for example example.com.'));
+    el('site').reportValidity();
+    return;
+  }
+  site = value; siteEdited = true;
+  renderRank();
+  el('site-editor').open = false;
+  el('domain-label').focus();
+});
+el('site').addEventListener('input', () => el('site').setCustomValidity(''));
 
 function finish(version) {
   if (revision === version) {
@@ -135,7 +249,8 @@ function finish(version) {
   }
 }
 function begin() {
-  if (activeRequest) activeRequest.abort();
+  activeGoogle?.abort();
+  cancelTavily();
   clearReading();
   el('run').disabled = true;
   el('ask').setAttribute('aria-busy','true');
@@ -153,6 +268,7 @@ async function discover() {
     const discovery = await searchTavily(discoveryQuery);
     if (version !== revision) return;
     discoveryPages = discovery.pages;
+    site = suggestedDomain(brand, discoveryPages, english ? 'us' : 'fr');
     el('discovery-links').replaceChildren(...discoveryPages.map(page => {
       const item=document.createElement('li');
       const link=document.createElement('a');
@@ -170,7 +286,7 @@ async function discover() {
     suggestion = buyerQuestion(discovery.answer);
     el('live-question').value = suggestion || fallback;
     await measure(el('live-question').value, version);
-  } catch (error) { if (version === revision) el('progress').textContent = failure(error); }
+  } catch (error) { if (version === revision) await measure(fallback, version, error); }
   finally { finish(version); }
 }
 
@@ -185,14 +301,16 @@ el('ask').addEventListener('submit',async event => {
 });
 el('live-question').addEventListener('input', () => {
   revision++;
-  activeRequest?.abort();
+  activeGoogle?.abort();
+  cancelTavily();
   clearReading();
   el('ask').removeAttribute('aria-busy');
   el('run').disabled = !el('live-question').value.trim() || !brand;
   el('progress').textContent = t('Question modifiée. Lancez-la pour obtenir un nouveau relevé.', 'Question edited. Submit it to obtain a new reading.');
 });
 el('save-live').addEventListener('click', () => {
-  if (!exportText) return;
+  if (!snapshot || el('save-live').disabled) return;
+  const exportText = noteText();
   const url=URL.createObjectURL(new Blob([exportText],{type:'text/plain;charset=utf-8'}));
   const link=document.createElement('a');
   link.href=url; link.download='nadelio-observation.txt'; link.click();
@@ -201,7 +319,14 @@ el('save-live').addEventListener('click', () => {
 if (brand) {
   el('live-brand').textContent = brand;
   document.title = 'Nadelio | '+brand;
-  discover();
+  const sharedQuestion = (params.get('question') || '').trim().slice(0,400);
+  if (sharedQuestion) {
+    site = domainOf(params.get('site') || '');
+    siteEdited = Boolean(site);
+    el('live-question').value = sharedQuestion;
+    const version = begin();
+    measure(sharedQuestion,version).finally(()=>finish(version));
+  } else discover();
 } else {
   el('progress').textContent = t('Saisissez une marque sur l’accueil pour lancer la recherche.', 'Enter a brand on the homepage to start.');
   el('live-question').disabled = true;

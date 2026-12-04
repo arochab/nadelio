@@ -61,12 +61,17 @@ Without API keys, the app runs in **sample mode** with precomputed data.
 
 Enter a brand on the [public homepage](https://www.nadelio.com/?lang=en) to run a
 new reading. The browser uses [Tavily keyless search](https://docs.tavily.com/documentation/keyless)
-to identify the brand's offering and propose a buyer's question. A second request
-sends the displayed question alone and retrieves an AI answer and its source list.
-You can edit that question, run it again and export the text, URLs, timestamp and
-preparation sources. The public flow sends no API key and has no paid fallback.
-The service can rate-limit anonymous traffic. This does not measure organic Google
-positions, ChatGPT, Claude or Gemini. A single answer can change between runs.
+to identify the brand and propose a buyer's question. It sends exactly that question
+to Tavily for a sourced AI answer and to [Litescrape's keyless Google Search](https://github.com/litescrape/litescrape-mcp-server#what-you-get-without-a-key)
+for desktop organic positions (French/France or English/US). The visitor sees the
+actual answer and ranked pages together. The site domain is suggested when a
+brand-matching hostname is found. If needed, a separate keyless lookup asks for the brand’s website and checks the proposed domain against the returned pages. Correct it on the report to recalculate the rank
+from the same results. The first matching domain or subdomain counts. A missing
+response is reported separately from a site absent from the returned positions.
+Export includes the question, timestamps, provider IDs, positions, URLs and answer.
+Anonymous limits apply per provider; Litescrape lists 25 Google calls per network
+per UTC day. Requests send no account credentials and have no paid fallback.
+Tavily produces one answer per question; ChatGPT, Claude and Gemini are separate services.
 
 The [Notion example](https://www.nadelio.com/exemple/) preserves two searches with
 recorded Google positions and Claude mention order. It has no collection date or full

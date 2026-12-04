@@ -31,6 +31,32 @@ body.dossier { --paper: #f7f6ef; --ink: #1d2722; --muted: #505b54; --line: #c4c9
 #protocol p { max-width: 76ch; overflow-wrap: anywhere; }
 #protocol a { display: inline-block; margin-bottom: 16px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
+.live #ask { max-width: 860px; margin-top: 20px; }
+.live #ask label,.live #site-form label { display:block; font-size:15px; font-weight:600; }
+.live #ask textarea { min-height:56px; margin:7px 0 9px; }
+.live .pair { display:grid; grid-template-columns:minmax(0,0.82fr) minmax(0,1.18fr); border-block:2px solid var(--ink); }
+.live .pair section { min-width:0; padding:20px 26px 22px 0; }
+.live .pair .ai-reading { padding-left:28px; border-left:1px solid var(--line); }
+.live .pair h2 { font-size:17px; }
+.live .finding { display:block; margin:9px 0 12px; font:600 clamp(28px,3.8vw,52px)/1.08 Archivo,Arial,sans-serif; letter-spacing:-.05em; }
+.live #rank { color:#1e5146; }
+.live #verdict { color:#8d3b20; font-size:clamp(26px,3vw,42px); }
+.live #replay { display:inline-block; margin:10px 0 0 12px; }
+.live #rank-detail { font-size:15px; margin:6px 0; color:var(--muted); line-height:1.45; }
+.live #rank-link, .live .positions li, .live #domain-label { overflow-wrap:anywhere; }
+.live #response { font-size:clamp(17px,1.4vw,21px); }
+.live details { margin-top:12px; }
+.live #save-live { margin-top:16px; }
+.live #site-form { padding-bottom:12px; }
+.live #site { max-width:95%; margin:8px 4px 0 0; padding:10px; font:inherit; }
+.live .positions small { display:block; font-size:12px; color:var(--muted); }
+.live .positions li::before { content:attr(value) "."; }
+@media(max-width:680px) {
+  .live .pair { grid-template-columns:1fr; }
+  .live .pair section,.live .pair .ai-reading { border-left:0; padding:16px 0; }
+  .live .pair .ai-reading { border-top:1px solid var(--line); }
+  .live .finding { margin:5px 0; }
+}
 .archive #questions { margin: 18px 0; }
 .archive #questions legend { color: var(--muted); font-size: 14px; }
 .archive #questions label span { border-radius: 2px; min-height: 44px; display: flex; align-items: center; }

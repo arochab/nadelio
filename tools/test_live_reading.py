@@ -1,17 +1,18 @@
-"""Exercise the free public brand flow. Real requests require --live."""
+"""Exercise the browser's two independent, credential-free providers. Real requests require --live."""
 import argparse
 import json
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 
 def exercise(base, output, browser_path, brand, live, counter_question):
     output.mkdir(parents=True, exist_ok=True)
+    records, errors, requests = [], [], {"tavily": [], "google": []}
+    mode = {"google": "ok", "tavily": "ok"}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=browser_path)
-        p = browser.new_page(locale="fr-FR", viewport={"width": 1366,"height": 900}, reduced_motion="reduce")
-        sent, errors, forbidden = [], [], []
+        p = browser.new_page(locale="fr-FR", viewport={"width": 1366, "height": 900}, reduced_motion="reduce")
         p.on("pageerror", lambda exc: errors.append(str(exc)))
 
         def protect(route):
@@ -19,91 +20,148 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             url = urlparse(request.url)
             if url.netloc == urlparse(base).netloc and request.method == "GET" and not url.path.startswith("/api/"):
                 return route.continue_()
-            if url.hostname == "api.tavily.com" and url.path == "/search" and request.method == "POST":
-                headers = request.all_headers()
+            hosts = {"api.tavily.com": ("/search", "tavily"), "mcp.litescrape.com": ("/mcp", "google")}
+            if url.hostname not in hosts or request.method != "POST" or url.path != hosts[url.hostname][0]:
+                errors.append((request.method, url.netloc, url.path))
+                return route.abort()
+            provider = hosts[url.hostname][1]
+            headers = request.all_headers()
+            assert not any(key in headers for key in ("authorization", "cookie"))
+            body = request.post_data_json
+            if provider == "tavily":
                 assert headers.get("x-tavily-access-mode") == "keyless"
-                assert not any(key in headers for key in ("authorization","cookie"))
-                payload=request.post_data_json
-                sent.append(payload["query"])
-                if live:
-                    return route.continue_()
-                answer = ('Ce fabricant propose des vélos. « Quelles marques choisir pour un vélo pliant ? »' if len(sent)==1 else brand+" propose des vélos pliants.")
-                return route.fulfill(json={"answer":answer,"results":[{"title":brand+" Cycles","url":"https://cycles.example/bikes","content":brand}],"request_id":"fixture"})
-            forbidden.append((request.method,url.netloc,url.path))
-            route.abort()
+                q = body["query"]
+            else:
+                assert body["method"] == "tools/call" and body["params"]["name"] == "google_search"
+                args = body["params"]["arguments"]
+                assert args["gl"] == "fr" and args["hl"] == "fr" and args["device"] == "desktop"
+                q = args["q"]
+            requests[provider].append(q)
+            if live:
+                return route.continue_()
+            if mode[provider] == "quota":
+                return route.fulfill(status=429, json={"error": "quota"})
+            if provider == "tavily":
+                answer = "Solenia propose des vélos. « Quelles marques choisir pour un vélo pliant ? »" if len(requests[provider]) == 1 else "Solenia propose des vélos pliants."
+                pages = [{"title": "Solenia Cycles", "url": "https://solenia.com/bikes", "content": "Solenia"}]
+                if mode[provider] == "directory":
+                    pages = [{"title":"Solenia bicycles", "url":"https://directory.example/solenia", "content":"Solenia"}]
+                    if "site officiel" in q:
+                        pages.extend([{"title":"Headquarters", "url":"https://blog.solenia.fr/about"},
+                                      {"title":"Branch", "url":"https://shop.solenia.be/about"}])
+                        answer = "Plusieurs sites selon le marché."
+                if mode[provider] == "missing":
+                    answer = None
+                if mode[provider] == "unknown":
+                    answer, pages = "", []
+                return route.fulfill(json={"answer": answer, "results": pages, "request_id": "test"})
+            rows = [{"position": 2, "title": "Other shop", "link": "https://solenia.com.example.org/bike"},
+                    {"position": 7, "title": "Solenia folding bicycle", "link": "https://fr.solenia.com/velo"}]
+            if mode[provider] == "redirect":
+                rows = [{"position":1,"title":"Google redirect","link":"https://google.fr/goto?url=opaque"}]
+            data = {"search_metadata": {"status": "Success", "id": "test", "created_at": "fixture time"},
+                    "search_parameters": args, "organic_results": rows}
+            if mode[provider] == "mismatch":
+                data["search_parameters"] = {**args, "q": "A different question"}
+            packet = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": data}}
+            return route.fulfill(content_type="text/event-stream", body="event: message\ndata: "+json.dumps(packet)+"\n\n")
 
         p.route("**/*", protect)
         assert p.goto(base+"/?lang=fr").ok
-        p.get_by_role("textbox",name="Nom de votre marque").fill(brand)
+        p.get_by_role("textbox", name="Nom de votre marque").fill(brand)
         p.locator("#continue").click()
         p.wait_for_url("**/analyse.html*")
         expect(p.locator("#live-brand")).to_have_text(brand)
-        p.locator("#save-live").wait_for(timeout=65000)
-        q=p.locator("#live-question").input_value()
-        answer=p.locator("#response").inner_text()
-        check=urlparse(p.locator("#check-google").get_attribute("href"))
-        assert check.hostname=="serpkite.com" and parse_qs(check.query)=={"endpoint":["search"],"q":[q],"country":["fr"],"language":["fr"]}
-        urls=p.locator("#live-sources a").evaluate_all("els=>els.map(e=>e.href)")
-        assert len(sent)==2 and sent[1]==q and len(answer)>10 and urls
-        with p.expect_download() as downloaded:
-            p.locator("#save-live").click()
-        note=output/"observation.txt"
-        downloaded.value.save_as(note)
-        saved=note.read_text(encoding="utf-8")
-        assert answer in saved and q in saved and all(url in saved for url in urls) and "Google : non mesuré" in saved
-        verdict=p.locator("#verdict").inner_text()
-        p.evaluate("window.scrollTo(0,0)")
-        p.screenshot(path=output/"resultat.jpg",quality=82)
-        counter = None
-        if counter_question:
-            p.locator("#live-question").fill(counter_question)
-            p.locator("#run").click()
-            p.locator("#save-live").wait_for(timeout=30000)
-            counter = {"question":counter_question,"answer":p.locator("#response").inner_text(),"verdict":p.locator("#verdict").inner_text()}
-            assert sent[-1] == counter_question and counter["answer"]
-            with p.expect_download() as second_note:
+
+        def record(label):
+            expect(p.locator("#save-live")).to_be_enabled(timeout=133000)
+            q = p.locator("#live-question").input_value()
+            answer = p.locator("#response").inner_text()
+            rank = p.locator("#rank").inner_text()
+            assert requests["google"][-1] == requests["tavily"][-1] == q
+            rows = p.locator("#google-links li").evaluate_all(
+                "els => els.map(el => ({position:el.value, url:el.querySelector('a').href, title:el.querySelector('a').textContent, domain:el.querySelector('small').textContent}))")
+            urls = p.locator("#live-sources a").evaluate_all("els=>els.map(e=>e.href)")
+            assert answer and rows and urls, (rank, p.locator("#rank-detail").inner_text(), answer)
+            with p.expect_download() as downloaded:
                 p.locator("#save-live").click()
-            second_note.value.save_as(output/"contre-test.txt")
-            assert counter["answer"] in (output/"contre-test.txt").read_text(encoding="utf-8")
+            file = output/(label+".txt")
+            downloaded.value.save_as(file)
+            saved = file.read_text(encoding="utf-8")
+            assert all(value in saved for value in [q, answer, rank, *urls, *(r["url"] for r in rows)])
+            p.evaluate("window.scrollTo(0,0)")
+            p.screenshot(path=output/(label+".jpg"), quality=82)
+            rec = {"brand":brand, "question":q, "google":rank, "domain":p.locator("#domain-label").inner_text(),
+                   "google_rows":rows,"ai":p.locator("#verdict").inner_text(),"answer":answer,"sources":urls,
+                   "replay":p.locator("#replay").get_attribute("href"), "export":file.name}
+            records.append(rec)
+            print(json.dumps({k:rec[k] for k in ("brand","question","google","domain","ai")}, ensure_ascii=False), flush=True)
+
+        def submit(q):
+            p.locator("#live-question").fill(q)
+            expect(p.locator("#observation")).to_be_hidden()
+            p.locator("#run").click()
+            expect(p.locator("#save-live")).to_be_enabled(timeout=110000)
+
+        record("observation")
+        if counter_question:
+            submit(counter_question)
+            record("contre-test")
         p.set_viewport_size({"width":390,"height":844})
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        p.locator("#live-question").fill("Quelles marques choisir pour une question différente ?")
-        assert p.locator("#observation").is_hidden()
-        p.route("https://api.tavily.com/search",lambda route:route.fulfill(status=429,json={"detail":"limit"}))
-        p.locator("#run").click()
-        expect(p.locator("#progress")).to_contain_text("quota gratuit")
-        assert p.locator("#observation").is_hidden()
-        p.unroute("https://api.tavily.com/search")
-        p.route("https://api.tavily.com/search",lambda route:route.fulfill(json={"results":[],"answer":None}))
-        p.locator("#run").click()
-        expect(p.locator("#verdict")).to_have_text("Réponse indisponible")
-        # A failed identification must not turn into an unsolicited mention test.
-        p.unroute("https://api.tavily.com/search")
-        identity_calls=[]
-        def unknown(route):
-            identity_calls.append(route.request.post_data_json["query"])
-            route.fulfill(json={"answer":"Unrelated result","results":[{"title":"Another business","url":"https://other.example/","content":"unrelated"}]})
-        p.route("https://api.tavily.com/search",unknown)
-        p.goto(base+"/analyse.html?lang=fr#marque=Absentia-723")
-        expect(p.locator("#progress")).to_contain_text("ne permettent pas d’identifier")
-        assert len(identity_calls)==1 and p.locator("#observation").is_hidden()
-        assert not errors and not forbidden,(errors,forbidden)
-        receipt={"url":base,"brand":brand,"real":live,"question":q,"verdict":verdict,"answer":answer,
-                 "pages":urls,"free_requests":len(sent),"export_read_back":True,"simulated_quota_and_missing_answer":True,
-                 "unknown_brand_stopped_after_one_call":True,"unexpected":forbidden,"js_errors":errors,"note":str(note),"counter":counter}
-        (output/"recu.json").write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding="utf-8")
-        print(json.dumps({k:v for k,v in receipt.items() if k not in ("answer","pages","note","counter")},ensure_ascii=False))
-        if counter: print("Second observation:",counter["verdict"])
+        p.screenshot(path=output/"mobile.jpg", quality=82, full_page=True)
+        if not live:
+            expect(p.locator("#rank")).to_have_text("Nº 7")
+            counts = {k:len(v) for k,v in requests.items()}
+            p.locator("#domain-label").click()
+            p.locator("#site").fill("another.org")
+            p.locator("#site-form button").click()
+            expect(p.locator("#rank")).to_have_text("Site absent")
+            assert counts == {k:len(v) for k,v in requests.items()}
+            mode["google"] = "quota"
+            submit("Un fournisseur atteint son quota ?")
+            expect(p.locator("#rank-detail")).to_contain_text("Quota gratuit")
+            expect(p.locator("#verdict")).to_have_text("Marque citée")
+            mode.update(google="ok", tavily="quota")
+            submit("Un autre fournisseur atteint son quota ?")
+            expect(p.locator("#meaning")).to_contain_text("quota gratuit")
+            expect(p.locator("#rank")).to_have_text("Site absent")
+            mode["google"] = "redirect"
+            submit("Un lien sans destination visible ?")
+            expect(p.locator("#rank")).to_have_text("Position incertaine")
+            mode.update(google="mismatch", tavily="missing")
+            submit("Une question différente est renvoyée ?")
+            expect(p.locator("#rank")).to_have_text("Indisponible")
+            expect(p.locator("#verdict")).to_have_text("Indisponible")
+            mode.update(google="ok", tavily="unknown")
+            before = len(requests["google"])
+            p.goto(base+"/analyse.html?lang=fr#marque=Absentia-723")
+            expect(p.locator("#progress")).to_contain_text("ne permettent pas d’identifier")
+            assert len(requests["google"]) == before and p.locator("#observation").is_hidden()
+            mode["tavily"] = "directory"
+            p.goto(base+"/analyse.html?lang=fr#marque=Solenia")
+            expect(p.locator("#save-live")).to_be_enabled()
+            expect(p.locator("#domain-label")).to_have_text("Site repéré · solenia.fr")
+            expect(p.locator("#rank")).to_have_text("Site absent")
+            assert any("site officiel" in q for q in requests["tavily"])
+            mode["tavily"] = "ok"
+            p.goto(records[0]["replay"])
+            expect(p.locator("#rank")).to_have_text("Nº 7")
+            assert requests["google"][-1] == requests["tavily"][-1] == records[0]["question"]
+        assert not errors, errors
+        (output/"recu.json").write_text(json.dumps({"base":base,"live":live,"readings":records,
+            "requests":requests,"errors":errors}, ensure_ascii=False, indent=2), encoding="utf-8")
         browser.close()
 
 
-if __name__=="__main__":
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base",required=True)
-    parser.add_argument("--out",type=Path,required=True)
-    parser.add_argument("--browser",required=True)
-    parser.add_argument("--brand",default="Fairphone")
-    parser.add_argument("--live",action="store_true")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--browser", required=True)
+    parser.add_argument("--brand")
+    parser.add_argument("--live", action="store_true")
     parser.add_argument("--counter-question")
-    args=parser.parse_args()
-    exercise(args.base.rstrip("/"),args.out,args.browser,args.brand,args.live,args.counter_question)
+    args = parser.parse_args()
+    exercise(args.base.rstrip("/"), args.out, args.browser, args.brand or ("iFixit" if args.live else "Solenia"),
+             args.live, args.counter_question)
