@@ -6,7 +6,7 @@ function comparisonPlan(reading, brandName, domain, confirmed, language) {
   const rows = reading.google?.rows || [];
   const answer = reading.ai?.answer || '';
   const pages = reading.ai?.pages || [];
-  const owns = host => Boolean(domain && (host === domain || host.endsWith('.'+domain)));
+  const owns = host => belongsToSite(host,domain);
   const hit = rows.find(row=>owns(row.domain));
   const engine=reading.engine || 'Tavily';
   const owned = pages.filter(page=>owns(domainOf(page.url)));
@@ -30,7 +30,7 @@ function comparisonPlan(reading, brandName, domain, confirmed, language) {
   const named = Boolean(brandMatches(brandName,reading.question).length);
   const commercial = /choisir|compar(?:er|atif)|alternativ|acheter|meilleur|quel(?:le)?s?\s+(?:offre|modèle|outil)|which|best|compar(?:e|ison)|buy|choos/i.test(reading.question);
   const facts = answer && pages.length && domain ? local(
-    `${domain} figure parmi ${owned.length} des ${pages.length} pages jointes à la réponse.`,
+    `Liens vers ${domain} parmi les pages renvoyées : ${owned.length} sur ${pages.length}.`,
     `${owned.length} of the ${pages.length} pages returned with the answer belong to ${domain}.`) : '';
   let title, action, check;
   const repeat = local('Rejouez les mêmes mots, en gardant le pays et l’appareil. Comparez le rang du site, le nom dans le texte et les liens vers le site.',
@@ -54,8 +54,8 @@ function comparisonPlan(reading, brandName, domain, confirmed, language) {
       `The search already names ${brandName}. Try the words of a customer who knows what they need but hasn’t chosen a brand yet.`);
     check=local('Gardez les deux relevés. Une mention sur la question sans marque révèle une autre occasion d’être découvert.','Save both readings. A mention on the unbranded question shows another way customers can find you.');
   } else if (owned.length && !mentioned) {
-    title=local('Votre site est en source. Votre nom manque dans la réponse.','Your site is linked. Your name is missing from the answer.');
-    action=local(`Ouvrez la page de ${domain} renvoyée par ${engine}. Vérifiez si le conseil y est signé et si le lecteur peut passer du conseil à un produit ou service précis.`,
+    title=local('Un lien vers votre site, sans mention de la marque','Your site is linked. Your name is missing from the answer.');
+    action=local(`Sur la page de ${domain} donnée en source, le lecteur peut-il passer du conseil à un produit ou service précis ? Mesurez les clics vers cette offre avant de réécrire la page.`,
       `Open the ${domain} page returned by ${engine}. Check whether the advice names its author and points readers to a specific product or service.`);
     check=local('Suivez séparément la présence du lien et celle du nom dans le texte. Dans vos statistiques, regardez aussi où vont les lecteurs arrivés sur cette page.',
       'Track the link and the name in the answer separately. In analytics, check where visitors go after landing on this page.');

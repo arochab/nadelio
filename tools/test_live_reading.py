@@ -384,6 +384,18 @@ def exercise(base, output, browser_path, brand, live, counter_question):
                 p.locator("#save-live").click()
             note = downloaded.value.path().read_text(encoding="utf-8")
             assert related_question in note and provenance.geturl() in note
+
+            p.goto(base+"/analyse.html?lang=fr&releve=ikea&serie=complet")
+            p.locator("#observation[data-state=complete]").wait_for()
+            expect(p.locator("#related-links li")).to_have_count(4)
+            next_question = "Quelles sont les marques de matelas de bonne qualité ?"
+            action = p.locator(".decision-links a").filter(has_text=next_question)
+            action.click()
+            p.wait_for_url("**/*depuis=ikea*")
+            p.locator("#observation[data-state=complete]").wait_for()
+            assert requests["google"][-1] == requests["tavily"][-1] == next_question
+            parent = urlparse(p.locator("#question-credit a").get_attribute("href"))
+            assert parse_qs(parent.query)["q"] == ["Comment choisir mon matelas ?"]
         assert not errors, errors
         (output/"recu.json").write_text(json.dumps({"base":base,"live":live,"readings":records,
             "requests":requests,"errors":errors}, ensure_ascii=False, indent=2), encoding="utf-8")

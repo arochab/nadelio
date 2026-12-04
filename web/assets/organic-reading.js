@@ -135,8 +135,9 @@ async function wikidataSite(name, language, market, signal) {
 
 function domainRank(rows, domain) {
   if (!domain) return null;
-  return rows.find(row => {
-    const host = row.domain;
-    return host === domain || host.endsWith('.' + domain);
-  });
+  return rows.find(row => belongsToSite(row.domain,domain));
+}
+
+function belongsToSite(host, domain) {
+  return Boolean(domain && (host === domain || host.endsWith('.'+domain)));
 }
