@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nadelio | Votre marque sur Google et dans les réponses IA</title>
+  <meta name="description" content="Pour une même recherche, comparez le rang de votre site sur Google à la place de votre marque dans les réponses IA.">
+  <meta name="theme-color" content="#f5f3ed"><link rel="canonical" href="https://www.nadelio.com/">
+  <link rel="stylesheet" href="/assets/atlas.css"><script defer src="/assets/atlas.js"></script>
+</head>
+<body class="atlas">
+<a class="skip" href="#instrument" data-en="Skip to comparison">Aller à la comparaison</a>
+<header class="mast wrap">
+  <a class="word" href="/" aria-label="Nadelio"><i aria-hidden="true"></i>nadelio.</a>
+  <nav><a href="/cas/" data-en="Casebook (FR)">Carnet de cas</a><a href="/methodology" data-en="Method">Méthode</a><a id="language" lang="en" href="?lang=en">EN</a></nav>
+</header>
+<main>
+<section class="hero wrap" aria-labelledby="headline">
+  <div class="opening"><h1 id="headline"><span data-en="Who comes">Qui passe</span><span data-en="before your">avant votre</span><span data-en="brand?">marque&nbsp;?</span></h1>
+    <p id="reading" aria-live="polite" data-en="Compare a website’s rank on Google with the order in which an AI assistant names brands, for the same search.">Pour une même recherche, comparez le rang d’un site sur Google à l’ordre des marques citées par une IA.</p>
+    <a class="primary" id="ndl-demo-link" href="/exemple/" data-en="Explore the Notion report (FR)">Explorer le rapport Notion</a>
+    <a class="secondary-text" href="#propre" data-en="Compare my brand">Comparer ma marque</a>
+  </div>
+  <figure id="instrument" class="instrument">
+    <figcaption><label for="query" data-en="Change the search">Changer de recherche</label><span class="sample" data-en="Notion archive">Archive Notion</span></figcaption>
+    <div class="query-control"><select id="query" lang="en" disabled><option>best project management tool</option></select></div>
+    <div class="plotheads"><span>Google</span><span>Claude</span></div>
+    <div class="ribbon"><canvas id="ranks" aria-hidden="true"></canvas></div>
+    <div class="readout" aria-live="polite">
+      <div><strong id="g">3</strong><span data-en="Website rank">Rang du site</span></div>
+      <div><strong id="a">1</strong><span data-en="Order of mention">Ordre de citation</span></div>
+    </div>
+    <p id="instrument-note" data-en="One sheet for each place. Collection date unknown.">Une feuille par place. Date de collecte inconnue.</p>
+    <noscript><a href="/exemple/example.json">Ouvrir les données du rapport</a></noscript>
+  </figure>
+</section>
+<section class="own" id="propre"><div class="wrap own-grid">
+  <div><h2 data-en="Try your brand.">Et pour votre marque&nbsp;?</h2>
+  <p data-en="Bring a list of Google results and an AI answer. Nadelio finds your site, highlights the mention and gives you a note you can download.">Apportez les résultats Google et la réponse d’une IA. Nadelio retrouve votre site, surligne la mention et vous laisse télécharger le tout.</p></div>
+  <form id="entry" action="/releve.html" method="get">
+    <label for="ndl-input" data-en="Brand name">Nom de la marque</label>
+    <div class="entry-line"><input id="ndl-input" maxlength="160" placeholder="Patagonia" autocomplete="organization"><button id="ndl-free" type="submit" data-en="Compare for free">Comparer sans frais</button></div>
+    <p class="quiet" data-en="Works in your browser. Automatic collection is paused.">Le relevé se fait dans votre navigateur. La collecte automatique est en pause.</p>
+  </form>
+</div></section>
+<section class="casebook wrap" aria-labelledby="cases-heading">
+  <div class="book-head"><h2 id="cases-heading" data-en="The questions customers ask.">Du côté des clients.</h2><a href="/cas/" data-en="All 12 cases (FR)">Les 12 cas</a></div>
+  <a class="case-row" href="/cas/?cas=sncf#dossier"><span>SNCF Connect</span><strong data-en="Can I take my bike on the TGV?">Puis-je prendre mon vélo dans le TGV&nbsp;?</strong><b aria-hidden="true">↗</b></a>
+  <a class="case-row" href="/cas/?cas=duralex#dossier"><span>Duralex</span><strong data-en="Can this dish go in the oven?">Ce plat peut-il aller au four&nbsp;?</strong><b aria-hidden="true">↗</b></a>
+  <a class="case-row" href="/cas/?cas=restos#dossier"><span>Les Restos du Cœur</span><strong data-en="How do I volunteer for the collection?">Comment participer à la collecte&nbsp;?</strong><b aria-hidden="true">↗</b></a>
+</section></main>
+<footer class="wrap foot"><a class="word" href="/">nadelio.</a><span data-en="An independent project by Adam Chabbi">Un projet indépendant d’Adam Chabbi</span><a href="/avant-apres.html" data-en="Design notes (FR)">La refonte en images</a><a href="https://github.com/arochab/nadelio" data-en="Source code">Code source</a></footer>
+</body></html>

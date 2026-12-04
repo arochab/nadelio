@@ -1,0 +1,92 @@
+"""Exercise the public design without sending observations to a provider."""
+import argparse
+import json
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+
+def exercise(base, output, executable):
+    errors, unexpected = [], []
+    widths = [320, 390, 768, 1366]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=executable)
+        page = browser.new_page(reduced_motion="reduce", locale="fr-FR")
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def protect(route):
+            path = urlparse(route.request.url).path
+            if route.request.method != "GET" or path.startswith("/api/"):
+                unexpected.append(path)
+                route.abort()
+            else:
+                route.continue_()
+        page.route("**/*", protect)
+        for width in widths:
+            page.set_viewport_size({"width":width,"height":768 if width == 1366 else 844})
+            for path in ["/?lang=fr","/exemple/","/releve.html?lang=fr","/cas/","/avant-apres.html"]:
+                assert page.goto(base+path).ok
+                page.evaluate("document.fonts.ready")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+                if path == "/?lang=fr":
+                    page.locator("#query:enabled").wait_for()
+                    assert page.locator("#a").inner_text() == "1"
+                    if width in (390,1366):
+                        assert page.locator("#instrument-note").bounding_box()["y"] < page.viewport_size["height"]-18
+        page.set_viewport_size({"width":390,"height":844})
+        page.goto(base+"/?lang=fr")
+        for _ in range(12):
+            page.keyboard.press("Tab")
+            if page.locator("#ndl-demo-link").evaluate("el=>el===document.activeElement"):
+                break
+        assert page.locator("#ndl-demo-link").evaluate("el=>el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'")
+        page.keyboard.press("Enter")
+        page.wait_for_url("**/exemple/**")
+        first = page.locator("#questions input").first
+        first.focus()
+        page.keyboard.press("ArrowRight")
+        assert page.locator("#google-rank").inner_text()=="Rang 1"
+        page.reload()
+        assert page.locator("#questions input:checked").input_value()=="notion alternative"
+        assert page.locator("#google-link").get_attribute("href")=="https://notion.so/compare"
+        with page.expect_download() as downloaded:
+            page.locator("#export").click()
+        note=downloaded.value.path().read_text(encoding="utf-8")
+        assert "notion alternative" in note and "Obsidian" in note and "Transcription indisponible" in note
+        page.goto(base+"/cas/")
+        page.locator("#open-cover").click()
+        assert "SNCF" in page.locator("#org").inner_text()
+        assert page.locator("#sources a").first.get_attribute("href").startswith("https://www.sncf-connect.com/")
+        page.locator("#decision").select_option(label="Préparer une correction")
+        with page.expect_download() as casefile:
+            page.locator("#download").click()
+        assert "Préparer une correction" in casefile.value.path().read_text(encoding="utf-8")
+        page.goto(base+"/avant-apres.html")
+        for view in ["accueil","telephone","rapport","releve","cas"]:
+            page.locator('.tabs a[href="#'+view+'"]').click()
+            imgs=page.locator("#"+view+" img")
+            for img in imgs.all():
+                img.scroll_into_view_if_needed()
+                assert img.evaluate("el=>el.decode().then(()=>el.naturalWidth>0)")
+        assert page.locator("#references tbody tr").count()==11
+        page.route("**/exemple/example.json", lambda route: route.fulfill(status=503,body=""))
+        page.goto(base+"/?lang=en")
+        page.get_by_text("Archive unavailable.",exact=False).wait_for()
+        assert page.locator("#g").inner_text()=="?" and page.locator("#query").is_disabled()
+        assert not errors and not unexpected, (errors,unexpected)
+        browser.close()
+    result={"site":base,"widths":widths,"surfaces":5,"visible_first_screen":[390,1366],
+            "keyboard_report_export":True,"question_survives_reload":True,"sncf_export":True,
+            "paired_images":10,"references":11,"archive_failure_in_browser":True,
+            "unexpected_requests":unexpected,"js_errors":errors}
+    output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps(result))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base",required=True)
+    parser.add_argument("--browser",required=True)
+    parser.add_argument("--out",type=Path,required=True)
+    args=parser.parse_args()
+    exercise(args.base.rstrip("/"),args.out,args.browser)

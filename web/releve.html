@@ -2,13 +2,12 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nadelio | Comparer un relevé Google et IA</title>
 <meta name="description" content="Retrouvez le rang de votre site et les mentions de votre marque dans les résultats que vous avez observés.">
-<link rel="stylesheet" href="/assets/editorial.css"><link rel="stylesheet" href="/assets/releve.css">
-<script defer src="/assets/releve.js"></script></head><body>
-<a class="skip-link" href="#brand" data-en="Skip to the form">Aller au formulaire</a>
-<div class="shell"><header class="site-header"><a class="brand-mark" href="/">nadelio.</a><nav><a href="/exemple/" data-en="Notion example (FR)">Exemple Notion</a><a href="/cas/" data-en="12 cases (FR)">12 cas de marque</a><a id="language" href="?lang=en">English</a></nav></header>
-<main><p class="k" data-en="Google and AI visibility">Visibilité sur Google et dans les IA</p>
-<h1 data-en="Does your brand appear?">Votre marque apparaît-elle&nbsp;?</h1>
-<p class="intro" data-en="Paste the Google results and the AI answer you saw for the same question. Nadelio finds your website and highlights your brand. Everything is calculated in your browser.">Collez les résultats Google et la réponse d’IA que vous avez obtenus pour la même question. Nadelio retrouve votre site et surligne le nom de votre marque. Tout se calcule dans votre navigateur.</p>
+<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/releve.css?v=2">
+<script defer src="/assets/releve.js"></script></head><body class="atlas">
+<a class="skip" href="#brand" data-en="Skip to the form">Aller au formulaire</a>
+<div class="wrap"><header class="mast"><a class="word" href="/"><i aria-hidden="true"></i>nadelio.</a><nav><a href="/exemple/" data-en="Notion report (FR)">Rapport Notion</a><a href="/cas/" data-en="Cases (FR)">Les cas</a><a id="language" href="?lang=en">EN</a></nav></header>
+<main><div class="desk-heading"><h1 data-en="Your field notes.">Votre relevé.</h1>
+<p class="intro" data-en="Use the same question on both sides. Paste what you found, and keep the result with its sources. Your entries stay in this browser.">Gardez la même question des deux côtés. Collez ce que vous avez trouvé, puis emportez le résultat et ses sources. Vos saisies restent dans ce navigateur.</p></div>
 <form id="audit">
 <div class="identity"><label><span data-en="Brand">Marque</span><input id="brand" maxlength="160" required placeholder="Patagonia"></label>
 <label><span data-en="Official website">Site officiel</span><input id="domain" maxlength="300" placeholder="patagonia.com" spellcheck="false"></label>
@@ -24,4 +23,4 @@
 <div class="results"><article><h3 data-en="Website in Google results">Site dans les résultats Google</h3><strong id="rank"></strong><p id="google-detail"></p><a id="result-url" target="_blank" rel="noopener noreferrer"></a></article>
 <article><h3 data-en="Brand in the AI answer">Marque dans la réponse de l’IA</h3><strong id="mention"></strong><p id="ai-detail"></p></article></div>
 <blockquote id="quote" hidden></blockquote><p id="decision"></p><button class="submit" type="button" id="download" data-en="Download the evidence note">Télécharger la note avec les preuves</button><span id="saved" role="status"></span></section></main>
-<footer><a href="/" data-en="Back to Nadelio">Retour à Nadelio</a> · <a href="/exemple/" data-en="Open the historic Notion report (FR)">Ouvrir le rapport historique Notion</a></footer></div></body></html>
+<footer class="foot"><a class="word" href="/">nadelio.</a><a href="/exemple/" data-en="Open the Notion report (FR)">Ouvrir le rapport Notion</a></footer></div></body></html>

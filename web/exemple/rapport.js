@@ -46,7 +46,7 @@ function mountCloud(sample, rows) {
     rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,0.45)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
     sprite = new THREE.CanvasTexture(c);
-    material = new THREE.PointsMaterial({ size: 0.115, vertexColors: true, map: sprite, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+    material = new THREE.PointsMaterial({ size: 0.175, vertexColors: true, map: sprite, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
     resize();
     /* Debounced: a live window/container resize (dragging the browser edge)
        fires this callback many times a second, and each one used to rebuild
@@ -145,7 +145,7 @@ function mountCloud(sample, rows) {
       var l = rows[0], s2 = rows[1];
       var hasOverlap = false, oLo = 0, oHi = 0;
       if (rows.length >= 2) { oLo = Math.max(l.s - l.m, s2.s - s2.m); oHi = Math.min(l.s + l.m, s2.s + s2.m); hasOverlap = oLo < oHi; }
-      var brass = [1, 0.65, 0.22], hot = [0.78, 0.44, 0.29];
+      var brass = [1, 0.72, 0.57], hot = [0.82, 0.65, 0.94];
       rows.forEach(function (r, i) {
         var st = clusterState(rows, i);
         /* clamp the cluster centre to the visible window so an out-of-range real
@@ -461,7 +461,7 @@ async function openExample() {
   const ranking = Array.isArray(sample.ranking) ? sample.ranking : [];
   const focus = ranking.find(row => row.brand === sample.brand);
   const picker = element('questions');
-  const source = document.querySelector('#sources a:nth-child(2)').href;
+  const source = element('archive-source').href;
   let note;
   function selectQuestion(query) {
     const google = focus?.cells?.[query];
@@ -497,15 +497,22 @@ async function openExample() {
     ].join('\n');
   }
 
+  const requested = Number(new URLSearchParams(location.search).get('q'));
+  const selected = Number.isInteger(requested) && requested >= 0 && requested < sample.queries.length ? requested : 0;
   sample.queries.forEach((query, index) => {
     const label = document.createElement('label');
     const radio = document.createElement('input');
-    radio.type = 'radio'; radio.name = 'question'; radio.value = query; radio.checked = index === 0;
-    radio.addEventListener('change', () => selectQuestion(query));
+    radio.type = 'radio'; radio.name = 'question'; radio.value = query; radio.checked = index === selected;
+    radio.addEventListener('change', () => {
+      selectQuestion(query);
+      const current = new URL(location.href);
+      current.searchParams.set('q', index);
+      history.replaceState(null, '', current);
+    });
     const text = document.createElement('span'); text.lang = 'en'; text.textContent = query;
     label.append(radio, text); picker.append(label);
   });
-  selectQuestion(sample.queries[0]);
+  selectQuestion(sample.queries[selected]);
   picker.hidden = element('observation').hidden = element('export').hidden = false;
   element('load-status').hidden = true;
   element('export').addEventListener('click', () => {

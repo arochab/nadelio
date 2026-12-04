@@ -62,7 +62,11 @@ Without API keys, the app runs in **sample mode** with precomputed data.
 The public homepage offers a browser-only comparison. Paste the organic Google URLs
 in order, starting at rank one, and the exact AI answer to the same question.
 The note includes the observed rank, the quoted answer and the URLs you supplied.
-The historical Notion report is available at `/exemple/`.
+The historical Notion report is available at `/exemple/`. Select either search
+on the [public homepage](https://www.nadelio.com/?lang=en) and follow it into the
+report. Each sheet represents one position in its own ranking. The report retains
+the recorded links and mention order. The original AI transcript and collection
+date are unknown. [Before and after, with design references](https://www.nadelio.com/avant-apres.html).
 
 Automatic collection is paused on the public Nadelio hostnames. On other hosts
 the automatic audit keeps its existing behavior. Set `NADELIO_HOME_AUTO_AUDIT=0`

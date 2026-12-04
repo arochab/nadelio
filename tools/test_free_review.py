@@ -26,11 +26,24 @@ def exercise(base, output, browser_path, paused):
                 route.continue_()
         p.route("**/*", keep_free)
         assert p.goto(base + "/?lang=fr").ok
-        p.get_by_role("link", name="Comparer sans frais").wait_for()
         if paused:
+            p.get_by_role("button", name="Comparer sans frais").wait_for()
             assert p.get_by_text("La collecte automatique est en pause.", exact=False).is_visible()
-            assert p.locator(".ndl-run").is_hidden() and p.locator(".plans-section").is_hidden()
+            assert p.locator(".ndl-run, .ndl-deep-cta").count() == 0
+            p.locator("#query").select_option("1")
+            assert p.locator("#g").inner_text() == "1" and p.locator("#a").inner_text() == "1"
+            p.locator("#ndl-demo-link").click()
+            assert p.locator("#questions input:checked").input_value() == "notion alternative"
+            assert p.locator("#google-rank").inner_text() == "Rang 1"
+            with p.expect_download() as second_question:
+                p.locator("#export").click()
+            second_note = second_question.value.path().read_text(encoding="utf-8")
+            assert "notion alternative" in second_note and "rang 1 sur Google" in second_note
+            assert p.goto(base + "/?lang=fr").ok
+            p.locator("#query").select_option("0")
+            assert p.locator("#g").inner_text() == "3" and p.locator("#a").inner_text() == "1"
         else:
+            p.get_by_role("link", name="Comparer sans frais").wait_for()
             assert p.get_by_role("button", name="Audit automatique").is_visible()
         p.screenshot(path=output / "accueil.jpg", quality=78)
         p.locator("#ndl-input").fill("Éclat+")

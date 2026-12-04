@@ -2292,6 +2292,13 @@ def index():
     The previous homepage stays reachable at /index.html (Flask serves web/ at
     the root), so reverting this switch is this one function.
     """
+    public_hosts = {"nadelio.com", "www.nadelio.com", "brandpulseapp.onrender.com"}
+    auto_setting = os.environ.get("NADELIO_HOME_AUTO_AUDIT")
+    paused = auto_setting == "0" or (auto_setting is None and request.host.split(":")[0] in public_hosts)
+    if paused and not {"paid", "sub", "brand"}.intersection(request.args):
+        response = send_from_directory("web", "atlas.html")
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
     if _V2_HTML is None:
         # Only on a broken deploy where the file could not be read at import.
         return send_from_directory("web", "v2.html")
