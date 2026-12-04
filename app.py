@@ -2377,6 +2377,9 @@ def _load_v2_html():
             html = f.read()
     except OSError:
         return None
+    home_auto = os.environ.get("NADELIO_HOME_AUTO_AUDIT")
+    if home_auto in ("0", "1"):
+        html = html.replace('data-home-auto="default"', f'data-home-auto="{home_auto}"')
     html = html.replace(
         '"/assets/v2/nadelio.css"', '"/assets/v2/nadelio.css?v=' + _ASSET_VERSION + '"'
     ).replace(

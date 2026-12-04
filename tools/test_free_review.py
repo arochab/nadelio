@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 
-def exercise(base, output, browser_path):
+def exercise(base, output, browser_path, paused):
     output.mkdir(parents=True, exist_ok=True)
     attempted, errors = [], []
     with sync_playwright() as pw:
@@ -27,7 +27,11 @@ def exercise(base, output, browser_path):
         p.route("**/*", keep_free)
         assert p.goto(base + "/?lang=fr").ok
         p.get_by_role("link", name="Comparer sans frais").wait_for()
-        assert p.get_by_role("button", name="Audit automatique").is_visible()
+        if paused:
+            assert p.get_by_text("La collecte automatique est en pause.", exact=False).is_visible()
+            assert p.locator(".ndl-run").is_hidden() and p.locator(".plans-section").is_hidden()
+        else:
+            assert p.get_by_role("button", name="Audit automatique").is_visible()
         p.screenshot(path=output / "accueil.jpg", quality=78)
         p.locator("#ndl-input").fill("Éclat+")
         p.locator("#ndl-input").press("Enter")
@@ -92,7 +96,7 @@ def exercise(base, output, browser_path):
               "missing_input": True, "invalid_url": True, "wrong_domain": True,
               "layout_360": True, "english": True, "gallery": 12,
               "preloaded_notion": "Google 3, Claude 1, note downloaded",
-              "provider_requests": attempted, "javascript_errors": errors}
+              "automatic_home_paused": paused, "provider_requests": attempted, "javascript_errors": errors}
     (output / "recette.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result))
 
@@ -102,5 +106,6 @@ if __name__ == "__main__":
     parser.add_argument("--base", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--browser")
+    parser.add_argument("--paused", action="store_true", help="Expect the public paused-collection notice")
     args = parser.parse_args()
-    exercise(args.base.rstrip("/"), args.out, args.browser)
+    exercise(args.base.rstrip("/"), args.out, args.browser, args.paused)

@@ -28,7 +28,7 @@
 </head>
 <body class="ndl-page">
 <a class="skip-link" href="#ndl-input" data-i18n="skipAudit">Aller au formulaire</a>
-<div data-nadelio-root class="ndl-screen">
+<div data-nadelio-root data-home-auto="default" class="ndl-screen">
 <div data-nadelio-main class="ndl-shell">
   <header class="site-header">
     <a class="brand-mark" href="/" aria-label="Nadelio">nadelio<span>.</span></a>
@@ -36,14 +36,15 @@
   </header>
   <section class="home-hero" data-nadelio-body>
     <div data-nadelio-console class="ndl-left">
-      <h1 data-i18n="h1">Découvrez où les IA citent votre marque.</h1>
-      <p class="home-lead" data-i18n="intro">Découvrez votre place dans les réponses IA et sur Google. Comparez les marques, relisez les réponses et repérez ce qu’il faut approfondir.</p>
+      <h1 data-i18n="h1">Vos clients vous trouvent-ils sur Google et dans les réponses IA ?</h1>
+      <p class="home-lead" data-i18n="intro">Prenez une question que vos clients posent. Collez les résultats Google et la réponse d’une IA pour voir où votre marque apparaît.</p>
       <div class="audit-entry">
         <div class="ndl-brand-field"><label for="ndl-input" data-i18n="measureCue">Marque à auditer</label><input id="ndl-input" class="ndl-input" placeholder="Patagonia" autocomplete="off" spellcheck="false" aria-label="Marque à auditer" data-i18n-aria="inputAria"></div>
         <div class="ndl-audit-actions"><a class="free-audit" id="ndl-free" href="/releve.html?lang=fr" data-i18n="freeAudit">Comparer sans frais</a></div>
       </div>
       <div class="audit-secondary"><button type="button" class="ndl-run" data-i18n="runBtn">Audit automatique</button><a id="ndl-demo-link" href="/exemple/" data-i18n="demoLink">Rapport Notion</a><a href="/cas/" data-i18n="caseStudies">Les 12 cas</a><button id="ndl-idtoggle" class="ndl-transp" type="button" aria-expanded="false" aria-controls="ndl-idpanel" data-i18n="idToggle">Préciser le site et le marché</button></div>
       <div id="ndl-unknown" role="alert" style="display:none"></div>
+      <p class="auto-pause-note" hidden data-i18n="autoPause">La collecte automatique est en pause. Vous pouvez comparer vos propres résultats ou explorer le rapport Notion.</p>
       <div id="ndl-idpanel" style="display:none">
         <input id="ndl-officialurl" class="ndl-idfield" type="text" placeholder="Site officiel" aria-label="Site officiel" data-i18n-ph="idUrlPh" data-i18n-aria="idUrlAria">
         <div class="identity-controls"><label for="ndl-market" data-i18n="idMarketLabel">Marché</label><select id="ndl-market" class="ndl-idfield" data-i18n-aria="idMarketAria"><option value="" data-i18n="idMarketAuto">Auto</option><option value="fr">France</option><option value="us">US / Global</option><option value="dach">DACH</option><option value="uk">UK</option></select><button id="ndl-idupdate" type="button" data-i18n="idUpdateBtn">Mettre à jour</button></div>

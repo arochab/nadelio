@@ -26,6 +26,7 @@
   var ZLO = 0, ZHI = 100;
   var BRASS = '#17191c', SAGE = '#2d6d5b', SIENNA = '#92593b', INK = '#272c32';
   var SUPPORT_EMAIL = 'adam.chabbi94@gmail.com';
+  var homeAutoPaused = false;
 
   /* Example quick-picks: REAL brands. The chips no longer replay demo data,
      they run a real audit through the backend, exactly like a typed brand. */
@@ -92,8 +93,9 @@
     plansTitle: 'Take the next step.',
     transp: 'Inspect the evidence',
     eyebrow: 'AI visibility audit',
-    h1: 'See where AI mentions your brand.',
-    intro: 'Understand your place in AI answers and on Google. Compare brands, read the responses and find what to investigate next.',
+    h1: 'Can your customers find you on Google and in AI answers?',
+    intro: 'Choose a question your customers ask. Paste the Google results and an AI answer to see where your brand appears.',
+    autoPause: 'Automatic collection is paused. Compare your own results or explore the Notion report.',
     storedTitle: 'Notion in the historical report',
     storedTag: 'Preloaded example',
     sameSearch: 'For the same search',
@@ -2233,6 +2235,11 @@
      the queries, then /api/analyze runs the bounded audit. The loading animation
      starts optimistically at once; the reveal fires on DATA ARRIVAL. */
   function runMeasure(rawName) {
+    if (homeAutoPaused) {
+      if (rawName && !inputEl.value.trim()) inputEl.value = rawName;
+      document.getElementById('ndl-free').click();
+      return;
+    }
     /* Refuse to start a new run while one is already in flight (free OR paid -
        state.measuring covers both, see runDeepMeasure). Without this, one
        Enter/click during a 30-60s paid Deep Audit silently starts a competing
@@ -3582,6 +3589,17 @@
     passCounterEl = document.getElementById('ndl-passcounter');
     unknownEl = document.getElementById('ndl-unknown');
     runBtn = document.querySelector('.ndl-run');
+    var reviewRoot = document.querySelector('[data-home-auto]');
+    if (reviewRoot) {
+      var setting = reviewRoot.getAttribute('data-home-auto');
+      var publicHost = ['www.nadelio.com', 'nadelio.com', 'brandpulseapp.onrender.com'].indexOf(location.hostname) !== -1;
+      homeAutoPaused = setting === '0' || (setting === 'default' && publicHost);
+      if (homeAutoPaused) {
+        runBtn.hidden = true;
+        reviewRoot.querySelector('.auto-pause-note').hidden = false;
+        if (!new URLSearchParams(location.search).has('paid')) reviewRoot.querySelector('.plans-section').hidden = true;
+      }
+    }
     brandsHost = document.querySelector('.ndl-audit-actions') || runBtn.parentNode;
     transpBtn = document.getElementById('ndl-transp-btn');
     cardEls = Array.prototype.slice.call(document.querySelectorAll('.ndl-card'));

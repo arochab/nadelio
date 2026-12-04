@@ -59,6 +59,16 @@ python app.py
 
 Without API keys, the app runs in **sample mode** with precomputed data.
 
+The public homepage offers a browser-only comparison. Paste the organic Google URLs
+in order, starting at rank one, and the exact AI answer to the same question.
+The note includes the observed rank, the quoted answer and the URLs you supplied.
+The historical Notion report is available at `/exemple/`.
+
+Automatic collection is paused on the public Nadelio hostnames. On other hosts
+the automatic audit keeps its existing behavior. Set `NADELIO_HOME_AUTO_AUDIT=0`
+to pause it on the homepage of any installation, or `1` to enable it once the
+providers are operational. This switch controls the homepage entry points.
+
 ## Also in this repo
 
 Command-line tools the web app builds on:
