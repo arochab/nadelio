@@ -48,6 +48,8 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             requests[provider].append(q)
             if live:
                 return route.continue_()
+            if provider == "tavily" and mode[provider] == "discovery-failed" and q.startswith("Quel produit ou service"):
+                return route.fulfill(status=503, json={"error":"service unavailable"})
             if mode[provider] == "quota":
                 return route.fulfill(status=429, json={"error": "quota"})
             if provider == "tavily":
@@ -167,6 +169,11 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             expect(p.locator("#rank")).to_have_text("Nº 7")
             assert requests["google"][-1] == requests["tavily"][-1] == records[0]["question"]
             expect(p.locator("#edit-question")).to_be_visible()
+            replay_count = len(requests["google"])
+            with p.expect_navigation():
+                p.locator("#replay").click()
+            expect(p.locator("#save-live")).to_be_enabled()
+            assert len(requests["google"]) == replay_count + 1
             counts = {k:len(v) for k,v in requests.items()}
             p.locator("#edit-question").click()
             p.locator("#live-question").fill("Une autre question ?")
@@ -182,6 +189,11 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             p.locator("#own-question button").click()
             expect(p.locator("#rank")).to_have_text("Nº 7")
             assert requests["google"][-1] == requests["tavily"][-1] == q
+            mode["tavily"] = "discovery-failed"
+            p.goto(base+"/analyse.html?lang=fr#marque=Solenia")
+            expect(p.locator("#save-live")).to_be_enabled()
+            expect(p.locator("#verdict")).to_have_text("Marque citée")
+            assert requests["google"][-1] == requests["tavily"][-1] == p.locator("#live-question").input_value()
         assert not errors, errors
         (output/"recu.json").write_text(json.dumps({"base":base,"live":live,"readings":records,
             "requests":requests,"errors":errors}, ensure_ascii=False, indent=2), encoding="utf-8")

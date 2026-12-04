@@ -68,6 +68,7 @@ async function searchTavily(question) {
 }
 
 function failure(error) {
+  if (error.message === 'discovery-quota') return t('Question non envoyée : le quota gratuit de Tavily est atteint.', 'Question not sent: Tavily’s free quota has been reached.');
   return error.message === 'quota'
     ? t('Le quota gratuit de Tavily est atteint. Réessayez plus tard.', 'Tavily’s free quota has been reached. Try again later.')
     : t('Tavily n’a pas répondu à temps ou est indisponible. Vous pouvez relancer la question.', 'Tavily timed out or is unavailable. You can try the question again.');
@@ -282,7 +283,8 @@ async function measure(question, version, discoveryError) {
       if (request === activeGoogle) activeGoogle = null;
       if (revision === version) { renderRank(); updateProgress(); }
     });
-  const ai = (discoveryError ? Promise.reject(discoveryError) : searchTavily(question)).then(result => {
+  const quotaReached = discoveryError?.message === 'quota';
+  const ai = (quotaReached ? Promise.reject(new Error('discovery-quota')) : searchTavily(question)).then(result => {
     if (revision === version) snapshot.ai = result;
   }, error => { if (revision === version) snapshot.aiError = error; })
     .finally(() => { if (revision === version) { renderAnswer(); updateProgress(); } });
@@ -310,6 +312,12 @@ el('site-form').addEventListener('submit', event => {
   el('domain-label').focus();
 });
 el('site').addEventListener('input', () => el('site').setCustomValidity(''));
+
+el('replay').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || el('replay').href !== location.href) return;
+  event.preventDefault();
+  location.reload();
+});
 
 function finish(version) {
   if (revision === version) {
