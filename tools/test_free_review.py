@@ -51,6 +51,8 @@ def exercise(base, output, browser_path, paused):
             assert p.get_by_role("button", name="Audit automatique").is_visible()
         if paused:
             p.goto(base + "/?lang=fr")
+            p.get_by_role("link",name="Comparer mes propres relevés").click()
+            p.wait_for_url("**/releve.html")
         field = p.locator("#brand" if paused else "#ndl-input")
         field.fill("Éclat+")
         field.press("Enter")
@@ -120,10 +122,8 @@ def exercise(base, output, browser_path, paused):
         example.value.save_as(output / "note-notion.txt")
         assert "Google" in (output / "note-notion.txt").read_text(encoding="utf-8")
         for brand, rank, mention in [("Notion",3,1),("Asana",2,2),("ClickUp",4,3),("Obsidian",2,2),("Coda",6,3)]:
-            p.goto(base + "/releve.html?lang=fr")
-            p.locator("#brand").fill(brand.lower())
-            p.locator("#brand").press("Enter")
-            p.wait_for_url("**/exemple/?**")
+            q_index=1 if brand in {"Obsidian","Coda"} else 0
+            p.goto(base + f"/exemple/?b={brand}&q={q_index}")
             p.locator("#export").wait_for()
             assert p.locator("#brand-name").inner_text() == brand
             assert p.locator("#google-rank").inner_text() == "Rang " + str(rank)
@@ -134,9 +134,7 @@ def exercise(base, output, browser_path, paused):
         with p.expect_download() as coda:
             p.locator("#export").click()
         assert "Nadelio | Coda" in coda.value.path().read_text(encoding="utf-8")
-        p.locator("#fresh-reading").click()
-        p.locator("#question").wait_for()
-        assert p.locator("#work-brand").inner_text() == "Coda"
+        assert p.locator("#fresh-reading").get_attribute("href").endswith("#marque=Coda")
         p.route("**/exemple/example.json", lambda route: route.fulfill(status=503,body=""))
         p.goto(base + "/releve.html?lang=fr")
         p.locator("#brand").fill("Notion")
@@ -150,7 +148,7 @@ def exercise(base, output, browser_path, paused):
               "layout_360": True, "english": True, "gallery": 12,
               "preloaded_notion": "Google 3, Claude 1, note downloaded",
               "automatic_home_paused": paused, "provider_requests": attempted, "javascript_errors": errors}
-    result.update(example_brand_searches=5, clipboard_question=True, example_outage_manual_fallback=True)
+    result.update(example_brand_reports=5, clipboard_question=True, manual_works_without_archive=True)
     (output / "recette.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result))
 

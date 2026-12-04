@@ -378,7 +378,7 @@ function mountCloud(sample, rows) {
      interval, so the visible motion is unchanged. */
   var FRAME_INTERVAL_MS = 1000 / 30, lastFrameT = 0;
   function startLoop() {
-    if (rafId || !renderer || reduced) return;
+    if (rafId || !renderer || reduced || !document.getElementById('cloud-panel').open) return;
     lastFrameT = 0;
     var tick = function (now) {
       rafId = requestAnimationFrame(tick);
@@ -389,6 +389,10 @@ function mountCloud(sample, rows) {
     rafId = requestAnimationFrame(tick);
   }
   function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+  document.getElementById('cloud-panel').addEventListener('toggle', event => {
+    if (!event.currentTarget.open) stopLoop();
+    else if (!document.hidden) { resize(); renderResolved(); }
+  });
 
   function frame() {
     if (!points) { renderer.render(scene, camera); return; }
@@ -476,22 +480,40 @@ async function openExample() {
     const googleText = Number.isInteger(googleRank) && googleRank > 0 ? 'rang ' + googleRank + ' sur Google' : 'rang Google indisponible';
     const claudeText = Number.isInteger(aiRank) && aiRank > 0 ? 'mention ' + aiRank + ' chez Claude' : 'rang de mention chez Claude indisponible';
     const summary = element('query-summary');
-    summary.textContent = '« ' + query + ' » : ' + brand + ', ' + googleText + ', ' + claudeText + '.';
+    const position = n => n === 1 ? 'en tête' : 'en position ' + n;
+    summary.textContent = googleRank && aiRank ? 'Le site est ' + (googleRank === 1 ? 'premier' : googleRank + 'ᵉ') + ' sur Google. Claude cite ' + brand + ' ' + (aiRank === 1 ? 'en premier.' : position(aiRank) + '.') : brand + ' : ' + googleText + ', ' + claudeText + '.';
     summary.hidden = false;
     element('google-rank').textContent = Number.isInteger(googleRank) && googleRank > 0 ? 'Rang ' + googleRank : 'Rang indisponible';
-    element('google-desc').textContent = google ? 'Page de ' + brand + ' dans les résultats enregistrés' : 'Aucune position conservée pour cette marque et cette recherche.';
+    element('google-desc').textContent = google ? 'Page classée pour ' + brand : 'Aucune position conservée pour cette marque et cette recherche.';
+    const captured = new Map();
+    for (const page of sample.serp_landscape?.queries?.[query] || []) {
+      captured.set(page.rank, {name:page.host,rank:page.rank,href:page.link});
+    }
+    for (const row of ranking) {
+      const rank = row.cells?.[query]?.rank;
+      if (Number.isInteger(rank) && rank > 0) captured.set(rank,{name:row.brand,rank,href:row.cells[query].link});
+    }
+    function line(name, rank, href) {
+      const item = document.createElement('li');
+      item.value = rank;
+      item.classList.toggle('chosen',name === brand);
+      if (href && /^(https?:\/\/|\/exemple\/\?)/.test(href)) {
+        const link = document.createElement('a');
+        link.href = href; link.textContent = name;
+        if (href.startsWith('http')) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+        item.append(link);
+      } else item.textContent = name;
+      return item;
+    }
+    element('google-list').replaceChildren(...Array.from(captured.values()).sort((a,b)=>a.rank-b.rank).map(row=>line(row.name,row.rank,row.href)));
     const link = element('google-link');
     link.hidden = !google;
     if (google) { link.href = google.link; link.textContent = google.title; }
     element('claude-rank').textContent = aiRank ? 'Mention ' + aiRank : 'Rang indisponible';
     const list = element('claude-list');
     element('no-mentions').hidden = mentions.length > 0;
-    list.replaceChildren(...mentions.map(row => {
-      const item = document.createElement('li');
-      item.value = row.ai_cells[query].rank;
-      item.textContent = row.brand;
-      return item;
-    }));
+    list.replaceChildren(...mentions.map(row => line(row.brand,row.ai_cells[query].rank,
+      row.brand === brand ? '' : '/exemple/?' + new URLSearchParams({b:row.brand,q:sample.queries.indexOf(query)}))));
     note = [
       'Nadelio | ' + brand, query, '',
       'Google : ' + (googleText + (google ? ' | ' + google.title + ' | ' + google.link : '')),
@@ -535,7 +557,13 @@ async function openExample() {
     return;
   }
   element('cloud-caption').textContent = 'Scores globaux préchargés sur 100 : ' + scores.map(row => row.n + ' ' + row.s).join(', ') + '.';
-  try { mountCloud(sample, scores); } catch { element('cloud-fallback').hidden = false; }
+  function openCloud() {
+    if (!element('cloud-panel').open) return;
+    element('cloud-panel').removeEventListener('toggle', openCloud);
+    try { mountCloud(sample, scores); } catch { element('cloud-fallback').hidden = false; }
+  }
+  element('cloud-panel').addEventListener('toggle', openCloud);
+  openCloud();
 }
 openExample().catch(() => {
   document.getElementById('load-status').textContent = 'Le rapport est indisponible. Consultez le fichier JSON dans les sources.';

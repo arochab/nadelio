@@ -59,24 +59,26 @@ python app.py
 
 Without API keys, the app runs in **sample mode** with precomputed data.
 
-The public homepage offers a browser-only comparison. Paste the organic Google URLs
-in order, starting at rank one, and the exact AI answer to the same question.
-The note includes the observed rank, the quoted answer and the URLs you supplied.
-Enter a brand on the [public homepage](https://www.nadelio.com/?lang=en).
-The five brands in the built-in project-management example open their recorded
-comparison. Other names open a blank workspace for your own observations. In the
-example report, “Comparer mes propres observations” starts a fresh comparison
-for that brand. No provider request is made in either flow.
-The [interactive print](https://www.nadelio.com/atlas.html?lang=en) shows
-the two searches from the Notion example. Either face can be exported as a PNG.
-The report retains
-the recorded links and mention order. The original AI transcript and collection
-date are unknown. [Before and after, with design references](https://www.nadelio.com/avant-apres.html).
+Enter a brand on the [public homepage](https://www.nadelio.com/?lang=en) to run a
+new reading. The browser uses [Tavily keyless search](https://docs.tavily.com/documentation/keyless)
+to identify the brand's offering and propose a buyer's question. A second request
+sends the displayed question alone and retrieves an AI answer and its source list.
+You can edit that question, run it again and export the text, URLs, timestamp and
+preparation sources. The public flow sends no API key and has no paid fallback.
+The service can rate-limit anonymous traffic. This does not measure organic Google
+positions, ChatGPT, Claude or Gemini. A single answer can change between runs.
 
-Automatic collection is paused on the public Nadelio hostnames. On other hosts
-the automatic audit keeps its existing behavior. Set `NADELIO_HOME_AUTO_AUDIT=0`
-to pause it on the homepage of any installation, or `1` to enable it once the
-providers are operational. This switch controls the homepage entry points.
+The [Notion example](https://www.nadelio.com/exemple/) preserves two searches with
+recorded Google positions and Claude mention order. It has no collection date or full
+transcript. The [manual comparison](https://www.nadelio.com/releve.html?lang=en) still
+works offline after loading, using the visitor's ordered Google links and AI answer.
+
+The [interactive print](https://www.nadelio.com/atlas.html?lang=en) exports either side
+of that example as a PNG. [Before and after](https://www.nadelio.com/avant-apres.html).
+
+The credentialed automatic audit stays paused on public Nadelio hostnames.
+On other hosts it retains the existing flow. Set `NADELIO_HOME_AUTO_AUDIT=0`
+to serve the keyless public homepage, or `1` for the configured audit homepage.
 
 ## Also in this repo
 

@@ -95,6 +95,10 @@ def exercise(base, output, executable):
         page.reload()
         assert page.locator("#questions input:checked").input_value()=="notion alternative"
         assert page.locator("#google-link").get_attribute("href")=="https://notion.so/compare"
+        assert not page.locator("#cloud-panel").evaluate("el=>el.open")
+        page.locator("#cloud-panel summary").click()
+        assert page.locator("#cloud-caption").is_visible()
+        assert "Notion" in page.locator("#cloud-caption").inner_text()
         with page.expect_download() as downloaded:
             page.locator("#export").click()
         note=downloaded.value.path().read_text(encoding="utf-8")

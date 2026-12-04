@@ -10,7 +10,7 @@ if (english) {
   document.documentElement.lang = 'en';
   document.title = 'Nadelio | Compare a Google result with an AI answer';
   byId('language').textContent = 'FR';
-  byId('brand').placeholder = 'E.g. Notion';
+  byId('brand').placeholder = 'E.g. Fairphone';
   byId('question').placeholder = 'E.g. Which backpack should I buy for cycling to work?';
   byId('poster').href = '/atlas.html?lang=en';
   document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en; });
@@ -21,32 +21,16 @@ byId('domain').value = (prefill.get('site') || '').slice(0, 300);
 byId('context').value = (prefill.get('marche') || '').slice(0, 200);
 let note = '';
 let activeBrand = '';
-let archiveIndex;
-const initialHint = byId('entry-hint').textContent;
-const examples = fetch('/exemple/example.json', {signal: window.AbortSignal?.timeout?.(2500)})
-  .then(async response => {
-    if (!response.ok) return null;
-    const data = await response.json();
-    return Array.isArray(data.ranking) && Array.isArray(data.queries) ? data : null;
-  })
-  .catch(() => null);
-function findExample(name) {
-  return archiveIndex?.ranking.find(row => typeof row?.brand === 'string' && row.brand.toLowerCase() === name.toLowerCase());
+const manual = location.pathname === '/releve.html';
+if (manual) {
+  byId('entry-title').textContent = t('Comparer vos propres relevés', 'Compare your own observations');
+  byId('continue-label').textContent = t('Commencer', 'Get started');
+  byId('entry-hint').textContent = t('Collez vos résultats Google ou le texte d’une réponse IA.', 'Paste your Google results or the text of an AI answer.');
 }
-function updateEntryHint() {
-  const row = findExample(byId('brand').value.trim());
-  byId('continue-label').textContent = row ? t('Voir l’exemple', 'View example') : t('Commencer', 'Get started');
-  byId('entry-hint').textContent = row
-    ? row.brand + t(' figure dans l’exemple préchargé. Voir son rang Google et sa place chez Claude.', ' appears in the built-in example. See its Google rank and its position in Claude’s answer (FR).')
-    : initialHint;
-}
-examples.then(data => {
-  archiveIndex = data;
-  updateEntryHint();
-  if (data) renderRankProof(data, t);
-  else byId('proof-reading').textContent = t('L’exemple n’a pas pu être chargé. Vous pouvez comparer vos propres résultats.', 'The example could not load. You can still compare your own observations.');
-});
-byId('brand').addEventListener('input', updateEntryHint);
+fetch('/exemple/example.json', {signal: window.AbortSignal?.timeout?.(6000)})
+  .then(response => { if (!response.ok) throw new Error(); return response.json(); })
+  .then(data => renderRankProof(data, t))
+  .catch(() => { byId('proof-reading').textContent = t('Exemple indisponible.', 'Example unavailable.'); });
 
 function openWorkspace(brand, moveFocus) {
   if (activeBrand && activeBrand !== brand) {
@@ -64,7 +48,7 @@ function openWorkspace(brand, moveFocus) {
   if (moveFocus) byId('question').focus();
 }
 
-byId('brand-start').addEventListener('submit', async event => {
+byId('brand-start').addEventListener('submit', event => {
   event.preventDefault();
   const field = byId('brand');
   const name = field.value.trim();
@@ -73,26 +57,12 @@ byId('brand-start').addEventListener('submit', async event => {
     field.reportValidity();
     return;
   }
-  if (name === activeBrand) {
-    openWorkspace(name, true);
+  if (!manual) {
+    const target = new URL('/analyse.html', location.origin);
+    target.searchParams.set('lang', english ? 'en' : 'fr');
+    target.hash = new URLSearchParams({marque: name});
+    location.assign(target);
     return;
-  }
-  const submit = byId('continue');
-  submit.disabled = true;
-  submit.setAttribute('aria-busy', 'true');
-  byId('continue-label').textContent = t('Ouverture…', 'Opening…');
-  await examples;
-  submit.disabled = false;
-  submit.removeAttribute('aria-busy');
-  updateEntryHint();
-  if (name !== field.value.trim()) return;
-  const row = findExample(name);
-  if (row) {
-    const index = archiveIndex.queries.findIndex(query => row.cells?.[query]?.rank || row.ai_cells?.[query]?.rank);
-    if (index >= 0) {
-      location.assign('/exemple/?' + new URLSearchParams({b: row.brand, q: index}));
-      return;
-    }
   }
   openWorkspace(name, true);
 });
@@ -123,6 +93,7 @@ byId('copy-question').addEventListener('click', async () => {
     byId('copy-status').textContent = t('Question sélectionnée. Utilisez la commande Copier.', 'Question selected. Use the Copy command.');
   }
 });
+byId('brand').disabled = false;
 if (byId('brand').value.trim()) openWorkspace(byId('brand').value.trim(), false);
 
 function readUrl(raw, allowBare) {
@@ -148,27 +119,6 @@ function googleEvidence(brandUrl, pasted) {
     return target === host || target.endsWith('.' + host);
   });
   return { urls, rank: position < 0 ? null : position + 1 };
-}
-
-function brandMatches(brand, answer) {
-  const escaped = brand.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&').split(/\s+/).join('\\s+');
-  const pattern = new RegExp('(?<![\\p{L}\\p{M}\\p{N}])' + escaped + '(?![\\p{L}\\p{M}\\p{N}])', 'giu');
-  return Array.from(answer.matchAll(pattern));
-}
-
-function showAnswer(answer, matches) {
-  const quote = byId('quote');
-  quote.replaceChildren();
-  quote.hidden = !answer;
-  let start = 0;
-  for (const match of matches) {
-    quote.append(document.createTextNode(answer.slice(start, match.index)));
-    const mark = document.createElement('mark');
-    mark.textContent = match[0];
-    quote.append(mark);
-    start = match.index + match[0].length;
-  }
-  quote.append(document.createTextNode(answer.slice(start)));
 }
 
 function resetResult() {
@@ -216,7 +166,7 @@ byId('audit').addEventListener('submit', event => {
   byId('ai-detail').textContent = answer
     ? t('Occurrences dans la réponse fournie : ', 'Occurrences in the supplied answer: ') + matches.length + '.'
     : t('Aucune réponse à examiner.', 'No answer to inspect.');
-  showAnswer(answer, matches);
+  showAnswer(byId('quote'), answer, matches);
   const next = !answer || !google.urls.length
     ? t('Pour comparer les deux canaux, complétez le relevé manquant pour cette même question.', 'Complete the missing observation for the same question to compare both channels.')
     : google.rank && !matches.length

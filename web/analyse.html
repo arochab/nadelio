@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nadelio | Réponse IA en direct</title>
+<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/dossier.css">
+<script defer src="/assets/evidence-text.js"></script><script defer src="/assets/live-reading.js"></script>
+</head><body class="atlas dossier">
+<a class="skip" href="#live-question" data-en="Skip to the question">Aller à la question</a>
+<header class="wrap mast"><a class="word" href="/"><i aria-hidden="true"></i>nadelio.</a><nav><a id="back-home" href="/" data-en="Test another brand">Tester une autre marque</a></nav></header>
+<main class="sheet">
+<header class="sheet-head"><p data-en="Live AI reading">Recherche IA en direct</p><h1 id="live-brand" dir="auto">Recherche</h1></header>
+<div class="sheet-grid">
+<section class="reading" aria-labelledby="question-title">
+<h2 id="question-title" data-en="Question asked">Question posée</h2>
+<form id="ask"><label class="sr-only" for="live-question" data-en="Question to ask Tavily">Question à poser à Tavily</label>
+<textarea id="live-question" rows="2" maxlength="400" required></textarea>
+<button id="run" type="submit" class="action" disabled data-en="Ask this question">Poser cette question</button></form>
+<p id="progress" role="status" aria-live="polite"></p>
+<div id="observation" hidden>
+<div class="answer-head"><h2 data-en="Tavily’s answer">Réponse de Tavily</h2><strong id="verdict"></strong></div>
+<blockquote id="response"></blockquote>
+<p id="meaning" class="fine"></p><button id="save-live" class="action" type="button" data-en="Download this reading">Télécharger le relevé</button></div>
+</section>
+<aside class="evidence" aria-label="Sources"><h2 data-en="Pages found by Tavily">Pages trouvées par Tavily</h2>
+<p id="source-hint" class="fine" data-en="Sources appear here with the answer.">Les pages apparaîtront ici avec la réponse.</p>
+<ol id="live-sources"></ol>
+<section class="google-note"><h3 data-en="Google organic rank">Rang sur Google</h3><p data-en="Unmeasured here. For an independent check, open the free Google test and click “Run request”. The results appear on SerpKite.">Non mesuré ici. Pour un contrôle indépendant, ouvrez le test Google gratuit et cliquez sur « Run request ». Les résultats s’affichent chez SerpKite.</p><a id="check-google" hidden target="_blank" rel="noopener noreferrer" data-en="Open the same question in SerpKite ↗">Vérifier la même question chez SerpKite ↗</a></section>
+</aside>
+</div>
+<details id="protocol"><summary data-en="How this reading was produced">Comment ce relevé a été obtenu</summary>
+<p id="record-meta"></p><p data-en="The first search uses the brand to identify its offer and suggest a buyer’s question. The second search sends only the question shown. Each answer is one observation. Search results can change.">La première recherche sert à situer l’offre de la marque et à préparer une question d’achat. La seconde envoie uniquement la question affichée. Chaque réponse correspond à un essai et peut varier.</p>
+<div id="discovery-log" hidden><h3 data-en="Pages used to prepare the question">Pages utilisées pour préparer la question</h3><ul id="discovery-links"></ul></div>
+<a href="https://docs.tavily.com/documentation/keyless" data-en="Tavily’s free access terms">Accès gratuit de Tavily</a></details>
+</main></body></html>
