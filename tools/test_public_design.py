@@ -16,8 +16,9 @@ def exercise(base, output, executable):
         page.on("pageerror", lambda error: errors.append(str(error)))
 
         def protect(route):
-            path = urlparse(route.request.url).path
-            if route.request.method != "GET" or path.startswith("/api/"):
+            url = urlparse(route.request.url)
+            path = url.path
+            if url.netloc != urlparse(base).netloc or route.request.method != "GET" or path.startswith("/api/"):
                 unexpected.append(path)
                 route.abort()
             else:
@@ -34,7 +35,8 @@ def exercise(base, output, executable):
                     for selector in ("#brand", "#continue"):
                         box = page.locator(selector).bounding_box()
                         assert box and 0 <= box["y"] and box["y"]+box["height"] <= page.viewport_size["height"], (width, selector, box)
-                    assert page.locator("#try-example").get_attribute("href").endswith("exemple=blablacar")
+                    assert page.locator("#try-example").get_attribute("href") == "/terrain.html"
+                    assert "releve=ikea&serie=complet" in page.locator("#cover-title").get_attribute("href")
                 if path == "/atlas.html?lang=fr":
                     page.locator("#query:enabled").wait_for()
                     assert page.locator("#a").inner_text() == "1"
@@ -55,16 +57,22 @@ def exercise(base, output, executable):
         assert page.get_by_role("link", name="Études de cas").is_visible()
         page.keyboard.press("Escape")
         assert not page.locator("#menu").evaluate("el=>el.open")
-        page.locator("#try-example").click()
+        page.goto(base+"/analyse.html?lang=fr&exemple=blablacar")
         page.locator("#save-live:enabled").wait_for()
         assert page.locator("#rank").inner_text() == "Nº 4"
         assert page.locator("#verdict").inner_text() == "Marque citée"
         assert page.locator("#meaning.prompted").inner_text() == "La question nommait déjà BlaBlaCar."
         for width, height in [(320,568), (375,667), (844,390), (1366,650), (1440,900)]:
             page.set_viewport_size({"width":width,"height":height})
-            assert page.evaluate("document.scrollingElement.scrollHeight === innerHeight && document.scrollingElement.scrollWidth === innerWidth"), (width, height)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, height)
+            for selector in ("#source-insight > h3", "#save-live"):
+                control = page.locator(selector)
+                control.scroll_into_view_if_needed()
+                rect = control.bounding_box()
+                assert rect and rect["y"] >= -1 and rect["y"] + rect["height"] <= height + 1, (width, height, selector, rect)
         page.set_viewport_size({"width":390,"height":844})
-        assert page.locator("#meaning").bounding_box()["y"] < 844
+        page.locator("#meaning").scroll_into_view_if_needed()
+        assert 0 <= page.locator("#meaning").bounding_box()["y"] < 844
         page.locator("#open-proof").focus()
         page.keyboard.press("Enter")
         assert page.get_by_role("dialog").is_visible()
@@ -162,7 +170,7 @@ def exercise(base, output, executable):
             "keyboard_report_export":True,"question_survives_reload":True,"sncf_export":True,
             "print_drag":True,"view_and_query_survive_reload":True,"different_pngs_1440x1120":2,
             "paired_images":10,"references":11,"archive_failure_in_browser":True,
-            "homepage_opens_dated_reading":True,"manual_page_compares_two_archived_questions":True,
+            "homepage_links_ikea_and_field_notes":True,"manual_page_compares_two_archived_questions":True,
             "unexpected_requests":unexpected,"js_errors":errors}
     output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result))

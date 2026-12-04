@@ -71,10 +71,17 @@ async function officialQuestions(brand, site, search, english, footwear) {
   const results=await search(query,{include_domains:[site],max_results:8,include_answer:false});
   const found=new Map();
   for (const page of results.pages) {
-    const host=domainOf(page.url), title=publishedTitle(page.title);
-    if (!title || !(host===site || host.endsWith('.'+site))) continue;
-    if (footwear && !/chaussure|running shoe|hiking boot|trail shoe/i.test(title)) continue;
-    if (!found.has(title.toLowerCase())) found.set(title.toLowerCase(),{original:title,url:page.url,official:true,checked:new Date().toISOString().slice(0,10)});
+    const host=domainOf(page.url);
+    if (!(host===site || host.endsWith('.'+site))) continue;
+    const titles=[publishedTitle(page.title)];
+    for (const line of (page.snippet || '').split(/\r?\n/)) {
+      const heading=line.trim().replace(/^#{1,6}\s+/,'');
+      if (/^(Comment|Quel(?:le)?s?|Pourquoi|Combien|Où|Which|What|How|Why)\b/iu.test(heading) && heading.length <= 180) titles.push(publishedTitle(heading));
+    }
+    for (const title of titles) {
+      if (!title || (footwear && !/chaussure|running shoe|hiking boot|trail shoe/i.test(title))) continue;
+      if (!found.has(title.toLowerCase())) found.set(title.toLowerCase(),{original:title,url:page.url,official:true,checked:new Date().toISOString().slice(0,10)});
+    }
   }
   return [...found.values()].slice(0,3);
 }

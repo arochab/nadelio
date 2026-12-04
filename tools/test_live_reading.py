@@ -10,6 +10,10 @@ def exercise(base, output, browser_path, brand, live, counter_question):
     output.mkdir(parents=True, exist_ok=True)
     records, errors, requests = [], [], {"tavily": [], "google": []}
     mode = {"google": "ok", "tavily": "ok"}
+    overview_lead = "Solenia propose des vélos pliants."
+    overview_item = "Pliage. Vérifiez la charnière et la poignée."
+    overview_url = "https://guides.example/essais/pliage"
+    related_question = "Quel pliage convient à un petit coffre ?"
     held_google = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=browser_path)
@@ -51,7 +55,8 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             else:
                 assert body["method"] == "tools/call" and body["params"]["name"] == "google_search"
                 args = body["params"]["arguments"]
-                assert args["gl"] == "fr" and args["hl"] == "fr" and args["device"] == "desktop"
+                language = parse_qs(urlparse(p.url).query).get("lang", ["fr"])[0]
+                assert (args["gl"], args["hl"], args["device"]) == (("us" if language == "en" else "fr"), language, "desktop")
                 q = args["q"]
             requests[provider].append(q)
             if live:
@@ -64,13 +69,13 @@ def exercise(base, output, browser_path, brand, live, counter_question):
                 domains = body.get("include_domains", [])
                 if domains:
                     pages = []
-                    if len(domains) == 1:
+                    if len(domains) == 1 and mode[provider] != "unknown":
                         pages = [{"title":"Quelles marques choisir pour un vélo pliant ? | Guide","url":"https://"+domains[0]+"/guide"},
                                  {"title":"Un faux titre hors domaine ?","url":"https://other.example/guide"}]
                     elif mode[provider] == "forum":
                         pages = [{"title":"Does Solenia support offline maps?", "url":"https://superuser.com/questions/123"}]
                     return route.fulfill(json={"results":pages,"answer":"A generated question must not appear?"})
-                answer = "Solenia propose des vélos. « Quelles marques choisir pour un vélo pliant ? »" if len(requests[provider]) == 1 else "Solenia propose des vélos pliants."
+                answer = "Solenia propose des vélos. « Quelles marques choisir pour un vélo pliant ? »" if len(requests[provider]) == 1 else "Solenia propose des vélos pliants. Le modèle présente une charnière centrale. Dernière phrase du relevé simulé."
                 pages = [{"title": "Solenia Cycles", "url": "https://solenia.com/bikes", "content": "Solenia"}]
                 if mode[provider] == "directory":
                     pages = [{"title":"Solenia bicycles", "url":"https://directory.example/solenia", "content":"Solenia"}]
@@ -95,6 +100,16 @@ def exercise(base, output, browser_path, brand, live, counter_question):
                 rows = [{"position":1,"title":"Google redirect","link":"https://google.fr/goto?url=opaque"}]
             data = {"search_metadata": {"status": "Success", "id": "test", "created_at": "fixture time"},
                     "search_parameters": args, "organic_results": rows}
+            if mode[provider] == "overview":
+                assert {"ai_overview", "related_questions"}.issubset(args["result_groups"])
+                data["ai_overview"] = {
+                    "text_blocks": [
+                        {"type": "paragraph", "snippet": overview_lead},
+                        {"type": "list", "list": [{"title":"Pliage.", "snippet":"Vérifiez la charnière et la poignée."}]}
+                    ],
+                    "references": [{"title":"Essai de pliage", "link":overview_url}]
+                }
+                data["related_questions"] = [{"question":related_question}, {"question":q}]
             if mode[provider] == "mismatch":
                 data["search_parameters"] = {**args, "q": "A different question"}
             packet = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": data}}
@@ -102,13 +117,15 @@ def exercise(base, output, browser_path, brand, live, counter_question):
 
         p.route("**/*", protect)
         assert p.goto(base+"/?lang=fr").ok
+        cover = p.locator("#cover-question")
+        expect(cover).to_be_visible()
+        expect(cover).to_contain_text("Google")
+        assert "lectures du fil" not in cover.inner_text().lower()
         p.get_by_role("textbox", name="Nom de votre marque").fill(brand)
         p.locator("#continue").click()
         p.wait_for_url("**/analyse.html*")
         expect(p.locator("#live-brand")).to_have_text(brand)
-        p.locator(".pick-question").first.wait_for(timeout=65000)
-        assert not requests["google"]
-        p.locator(".pick-question").first.click()
+        expect(p.locator("#question-drawer")).to_be_hidden()
 
         def record(label):
             p.locator("#observation[data-state=complete]").wait_for(timeout=133000)
@@ -121,7 +138,7 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             rank = p.locator("#rank").inner_text()
             assert requests["google"][-1] == requests["tavily"][-1] == q
             rows = p.locator("#google-links li").evaluate_all(
-                "els => els.map(el => ({position:el.value, url:el.querySelector('a').href, title:el.querySelector('a').textContent, domain:el.querySelector('small').textContent}))")
+                "els => els.map(el => ({position:el.value, url:el.querySelector('a')?.href || '', title:el.querySelector('li > span').firstChild.textContent, domain:el.querySelector('small').textContent}))")
             urls = p.locator("#live-sources a").evaluate_all("els=>els.map(e=>e.href)")
             assert answer and rows and urls, (rank, p.locator("#rank-detail").inner_text(),
                                               p.locator("#verdict").inner_text(), p.locator("#meaning").inner_text())
@@ -131,8 +148,15 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             downloaded.value.save_as(file)
             saved = file.read_text(encoding="utf-8")
             assert all(value in saved for value in [q, answer, rank, *urls, *(r["url"] for r in rows)])
+            if not live:
+                assert answer.endswith("Dernière phrase du relevé simulé.")
+                insight = p.locator("#source-insight")
+                expect(insight).to_be_visible()
+                assert all(text in saved for text in insight.locator(":scope > h3, :scope > p").all_text_contents())
+                assert all(link in saved for link in insight.locator("a").evaluate_all("els=>els.map(e=>e.href)"))
             p.evaluate("window.scrollTo(0,0)")
-            p.screenshot(path=output/(label+".jpg"), quality=82)
+            if label == "observation":
+                p.screenshot(path=output/(label+".jpg"), quality=82)
             rec = {"brand":brand, "question":q, "google":rank, "domain":domain,
                    "google_rows":rows,"ai":p.locator("#verdict").inner_text(),"answer":answer,"sources":urls,
                    "replay":p.locator("#replay").get_attribute("href"), "export":file.name}
@@ -182,12 +206,25 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             mode.update(google="ok", tavily="unknown")
             before = len(requests["google"])
             p.goto(base+"/analyse.html?lang=fr#marque=Absentia-723")
-            expect(p.locator("#progress")).to_contain_text("Aucune question publiée")
-            assert len(requests["google"]) == before and p.locator("#observation").is_hidden()
+            p.locator("#observation[data-state=complete]").wait_for()
+            assert len(requests["google"]) == before + 1
+            assert requests["google"][-1] == "Absentia-723"
+            assert "Absentia-723" in requests["tavily"]
+            counts = {k:len(v) for k,v in requests.items()}
+            previous = p.locator("#verdict").inner_text()
+            p.locator("#back-questions").click()
+            expect(p.locator("#question-drawer")).to_be_visible()
+            p.keyboard.press("Escape")
+            expect(p.locator("#question-drawer")).to_be_hidden()
+            expect(p.locator("#verdict")).to_have_text(previous)
+            assert counts == {k:len(v) for k,v in requests.items()}
             mode["tavily"] = "forum"
             p.goto(base+"/?lang=fr")
             p.locator("#brand").fill("Solenia")
             p.locator("#continue").click()
+            p.locator("#observation[data-state=complete]").wait_for()
+            assert requests["google"][-1] == "Quelles marques choisir pour un vélo pliant ?"
+            p.locator("#back-questions").click()
             p.get_by_role("button", name="Does Solenia support offline maps?").click()
             p.locator("#observation[data-state=complete]").wait_for()
             expect(p.locator("#rank")).to_have_text("Nº 7")
@@ -195,14 +232,14 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             mode["tavily"] = "directory"
             p.goto(base+"/?lang=fr")
             p.goto(base+"/analyse.html?lang=fr#marque=Solenia")
-            p.locator(".pick-question").first.click()
+            p.locator("#observation[data-state=complete]").wait_for()
             p.locator("#observation[data-state=complete]").wait_for()
             expect(p.locator("#domain-label")).to_have_text("Site repéré · solenia.fr")
             expect(p.locator("#rank")).to_have_text("Aucun lien")
             assert any("site officiel" in q for q in requests["tavily"])
             mode["tavily"] = "wiki"
             p.goto(base+"/analyse.html?lang=fr#marque=Orbe")
-            p.locator(".pick-question").first.click()
+            p.locator("#observation[data-state=complete]").wait_for()
             expect(p.locator("#domain-label")).to_have_text("Site selon Wikidata · orbe.org")
             expect(p.locator("#rank")).to_have_text("Aucun lien")
             mode["tavily"] = "ok"
@@ -234,9 +271,8 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             assert requests["google"][-1] == requests["tavily"][-1] == q
             mode["tavily"] = "discovery-failed"
             p.goto(base+"/analyse.html?lang=fr#marque=Solenia")
-            p.locator("#write-question").click()
-            p.locator("#live-question").fill(q)
-            p.locator("#run").click()
+            p.locator("#observation[data-state=complete]").wait_for()
+            submit(q)
             p.locator("#observation[data-state=complete]").wait_for()
             expect(p.locator("#verdict")).to_have_text("Marque citée")
             assert requests["google"][-1] == requests["tavily"][-1] == p.locator("#live-question").input_value()
@@ -267,9 +303,12 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             counts = {k:len(v) for k,v in requests.items()}
             p.goto(base+"/?lang=fr")
             p.locator("#brand").fill("Salomon")
-            p.get_by_role("button", name="Voir les questions").click()
+            p.get_by_role("button", name="Comparer", exact=True).click()
+            p.locator("#observation[data-state=complete]").wait_for()
+            assert len(requests["google"]) == counts["google"] + 1
+            assert "Salomon" not in requests["google"][-1]
+            p.locator("#back-questions").click()
             expect(p.locator("#question-list article")).to_have_count(6)
-            assert counts == {k:len(v) for k,v in requests.items()}
             first = p.locator(".pick-question").first
             q = first.inner_text()
             first.click()
@@ -284,6 +323,67 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             p.get_by_role("button",name="Comment choisir ses chaussures de randonnée ?",exact=True).click()
             p.locator("#observation[data-state=complete]").wait_for()
             assert requests["google"][-1] == requests["tavily"][-1] == "Comment choisir ses chaussures de randonnée ?"
+            p.goto(base+"/?lang=en")
+            p.locator("#brand").fill("Solenia")
+            p.get_by_role("button", name="Compare", exact=True).click()
+            p.locator("#observation[data-state=complete]").wait_for()
+            assert requests["google"][-1] == requests["tavily"][-1] == "Quelles marques choisir pour un vélo pliant ?"
+            p.locator("#back-questions").click()
+            expect(p.get_by_role("dialog")).to_be_visible()
+            counts = {k:len(v) for k,v in requests.items()}
+            p.keyboard.press("Escape")
+            expect(p.locator("#back-questions")).to_be_focused()
+            assert counts == {k:len(v) for k,v in requests.items()}
+            p.locator("#open-proof").click()
+            expect(p.locator("#proof")).to_be_visible()
+            english_answer = p.locator("#response").inner_text()
+            p.keyboard.press("Escape")
+            with p.expect_download() as downloaded:
+                p.locator("#save-live").click()
+            note = downloaded.value.path().read_text(encoding="utf-8")
+            assert "Question source" in note and english_answer in note
+            assert p.locator("#decision-title").inner_text() in note
+            mode.update(google="overview", tavily="quota")
+            p.goto(records[0]["replay"])
+            p.locator("#observation[data-state=complete]").wait_for()
+            google_question = requests["google"][-1]
+            counts = {k:len(v) for k,v in requests.items()}
+            engine = p.locator("#engine")
+            expect(engine).to_have_value("overview")
+            expect(p.locator("#verdict")).to_have_text("Marque citée")
+            decision = p.locator("#decision-title").inner_text()
+            assert decision == "Donner une source directe au lecteur"
+            p.locator("#open-proof").click()
+            expect(p.locator("#answer-engine")).to_have_text("Aperçu IA Google")
+            answer = p.locator("#response").inner_text()
+            assert answer.splitlines() == [overview_lead, "", overview_item]
+            expect(p.locator("#live-sources a")).to_have_attribute("href", overview_url)
+            p.keyboard.press("Escape")
+            with p.expect_download() as downloaded:
+                p.locator("#save-live").click()
+            note = downloaded.value.path().read_text(encoding="utf-8")
+            assert all(value in note for value in (decision, answer, overview_url, "Aperçu IA Google", "Tavily", "quota"))
+            engine.select_option("tavily")
+            expect(p.locator("#verdict")).to_have_text("Indisponible")
+            expect(p.locator("#meaning")).to_contain_text("quota")
+            expect(p.locator("#decision-title")).to_have_text("Compléter le relevé")
+            engine.select_option("overview")
+            expect(p.locator("#decision-title")).to_have_text(decision)
+            expect(p.locator("#verdict")).to_have_text("Marque citée")
+            p.locator("#back-questions").click()
+            group = p.locator("#question-list [data-google]")
+            expect(group.locator(".pick-question")).to_have_count(1)
+            expect(group.locator(".pick-question")).to_have_text(related_question)
+            provenance = urlparse(group.locator("article details a").first.get_attribute("href"))
+            assert provenance.hostname == "www.google.fr" and parse_qs(provenance.query)["q"] == [google_question]
+            assert counts == {k:len(v) for k,v in requests.items()}
+            group.locator(".pick-question").click()
+            p.locator("#observation[data-state=complete]").wait_for()
+            assert requests["google"][-1] == requests["tavily"][-1] == related_question
+            with p.expect_download() as downloaded:
+                p.locator("#save-live").click()
+            note = downloaded.value.path().read_text(encoding="utf-8")
+            assert related_question in note and provenance.geturl() in note
         assert not errors, errors
         (output/"recu.json").write_text(json.dumps({"base":base,"live":live,"readings":records,
             "requests":requests,"errors":errors}, ensure_ascii=False, indent=2), encoding="utf-8")

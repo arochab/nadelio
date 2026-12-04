@@ -39,6 +39,9 @@ Thumbs.db
 !requirements.txt
 !web/assets/questions-outdoors.json
 !web/assets/brand-evidence.json
+!web/exemple/terrain-20261204.json
+!web/exemple/comparaisons-20261204.json
+!web/exemple/lecture-20261204.json
 
 # Démo lourde, servie depuis web/ pour og:image
 # (web/demo-nadelio.gif is whitelisted above)

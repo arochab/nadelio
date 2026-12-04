@@ -11,34 +11,29 @@ if (english) {
   const language = document.getElementById('language');
   language.href = '/?lang=fr'; language.lang = language.hreflang = 'fr'; language.textContent = 'FR';
 }
-document.getElementById('try-example').href = '/analyse.html?lang='+lang+'&exemple=blablacar';
+document.getElementById('try-example').href = '/terrain.html';
 const questionField = document.getElementById('entry-question');
 const questionMode = document.getElementById('question-mode');
 const questionToggle = document.getElementById('question-toggle');
 function describeQuestion() {
   const question = questionField.value.trim();
-  questionMode.textContent = question || (english ? 'From published sources' : 'Questions déjà publiées');
-  document.querySelector('#continue span').textContent = question ? (english ? 'Compare' : 'Comparer') : (english ? 'Find questions' : 'Voir les questions');
+  questionMode.textContent = question || (english ? 'One question for both channels' : 'Une question pour les deux canaux');
+  document.querySelector('#continue span').textContent = english ? 'Compare' : 'Comparer';
   questionMode.title = question;
   questionToggle.textContent = question
     ? (english ? 'Edit' : 'Modifier')
-    : (english ? 'Write my own' : 'Écrire la mienne');
+    : (english ? 'Choose my question' : 'Choisir ma question');
 }
 questionField.addEventListener('input', describeQuestion);
 describeQuestion();
 const cover = document.getElementById('cover-question');
 function toggleCover() { cover.hidden = Boolean(field.value.trim()) || !cover.dataset.ready; }
 field.addEventListener('input',toggleCover);
-fetch('/assets/questions-outdoors.json').then(response=>response.json()).then(data=>{
-  const row=data.items.find(item=>item.id===5695);
-  if (!row) return;
-  const title=document.getElementById('cover-title');
-  title.href=row.url;
-  title.textContent=english ? row.original : row.fr;
-  const date=new Date(data.retrieved).toLocaleDateString(english ? 'en-GB' : 'fr-FR',{timeZone:'UTC'});
-  document.getElementById('cover-source').textContent=row.views.toLocaleString(lang)+(english ? ' thread views on ' : ' lectures au ')+date+' · '+row.author+' · The Great Outdoors · '+row.license+(english ? '' : ' · traduit de l’anglais');
-  cover.dataset.ready='true'; toggleCover();
-}).catch(()=>{});
+const sample=document.getElementById('cover-title');
+sample.href='/analyse.html?lang='+lang+'&releve=ikea&serie=complet';
+sample.textContent=english ? 'How do I choose my mattress?' : 'Comment choisir mon matelas ?';
+document.getElementById('cover-source').textContent=english ? 'IKEA is missing from 8 Google results. Its site appears in the AI sources, but its name is absent from the answer. Read the evidence ↗' : 'IKEA est absente des 8 résultats Google. Son site figure dans les sources de l’IA, son nom est absent du texte. Voir le relevé ↗';
+cover.dataset.ready='true'; toggleCover();
 for (const popup of document.querySelectorAll('details')) {
   document.addEventListener('click', event => {
     if (popup.open && !popup.contains(event.target) &&

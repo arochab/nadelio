@@ -29,6 +29,30 @@ body.report { min-height:100svh; background:var(--paper); }
 #question-credit { margin-top:7px; }
 #source-insight { margin:0 var(--gutter) 14px; padding:14px 0 0; border-top:1px solid var(--ink); }
 #source-insight p { margin:7px 0; }
+.report-body:has(#observation:not([hidden])) .extract { display:none; }
+#source-insight { margin:0; padding:clamp(15px,2.7vh,30px) var(--gutter) 8px; border:0; display:grid; grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr); gap:8px 4vw; }
+#source-insight h3 { font:600 clamp(21px,2.4vw,36px)/1.07 Archivo,Arial,sans-serif; letter-spacing:-.04em; max-width:27ch; }
+#source-insight>p { font:400 clamp(15px,1.22vw,19px)/1.4 Archivo,Arial,sans-serif; max-width:69ch; margin:0; }
+.decision-links,.decision-more { display:flex; flex-wrap:wrap; gap:0 18px; align-items:baseline; }
+.decision-links a,.decision-more summary { padding:9px 0; display:inline-block; text-underline-offset:.2em; }
+.decision-more summary { cursor:pointer; text-decoration:underline; list-style:none; }
+.decision-more summary::before { content:'+'; margin-right:6px; font-family:Plex,monospace; }
+.decision-more summary::after { content:none; }
+.decision-more blockquote { margin:.6em 0; padding-left:12px; border-left:3px solid var(--ink); }
+#engine-choice { align-self:flex-start; margin-top:4px; }
+#engine { padding:5px 8px; max-width:100%; min-height:36px; border:1px solid currentColor; border-radius:0; color:inherit; background:var(--signal); font:600 14px/1.2 Archivo,Arial,sans-serif; }
+#engine option { background:var(--paper); }
+.pair section:has(#engine-choice:not([hidden])) { justify-content:flex-start; }
+.decision-more [open]>summary::before { content:'−'; }
+.decision-more details[open] { width:100%; padding-bottom:10px; }
+#question-drawer #picker { padding:18px clamp(14px,2.6vw,32px); }
+.decision-links:empty { display:none; }
+#source-insight:has(.decision-links:empty) .decision-more { grid-column:2; }
+@media(max-width:700px) {
+  #source-insight { display:block; }
+  #source-insight>p { margin-top:7px; }
+  .decision-links,.decision-more { font-size:14px; }
+}
 #back-questions { margin-right:12px; }
 .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .pair section { padding:clamp(16px,3.8vh,48px) var(--gutter); display:flex; flex-direction:column; justify-content:space-between; }

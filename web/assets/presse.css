@@ -56,7 +56,8 @@ input,button,textarea { font:inherit; }
 .type-field.painted .type-fallback { visibility:hidden; }
 .poster { display:grid; grid-template-columns:1fr; min-height:0; }
 .poster:has(#cover-question:not([hidden])) { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); border-top:1px solid var(--ink); }
-#cover-question { align-self:center; padding:14px var(--gutter); }
+#cover-question { align-self:center; position:relative; padding:14px var(--gutter); }
+#cover-title::after { content:''; position:absolute; inset:0; }
 #cover-question p,#cover-source { font:400 clamp(11px,.95vw,14px)/1.4 Plex,monospace; }
 #cover-title { display:block; font:600 clamp(24px,3.8vw,70px)/1.04 Archivo,Arial,sans-serif; letter-spacing:-.055em; text-decoration:none; }
 #cover-title:hover { text-decoration:underline; text-decoration-thickness:1px; }

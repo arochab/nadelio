@@ -3,7 +3,9 @@
 function brandMatches(brand, answer) {
   const escaped = brand.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&').split(/\s+/).join('\\s+');
   const pattern = new RegExp('(?<![\\p{L}\\p{M}\\p{N}])' + escaped + '(?![\\p{L}\\p{M}\\p{N}])', 'giu');
-  return Array.from(answer.matchAll(pattern));
+  const urls = Array.from(answer.matchAll(/(?:https?:\/\/|www\.)[^\s<>]+|(?:[\p{L}\d-]+\.)+[\p{L}]{2,}(?:\/[^\s<>]*)?/giu));
+  return Array.from(answer.matchAll(pattern)).filter(match =>
+    !urls.some(url => match.index >= url.index && match.index < url.index + url[0].length));
 }
 
 function showAnswer(quote, answer, matches) {

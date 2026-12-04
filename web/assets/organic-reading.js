@@ -2,8 +2,8 @@
 
 // The provider returns real positions, including any gaps. Never derive them from array indexes.
 async function searchGoogle(question, market, language, signal) {
-  const request = {q:question, gl:market, hl:language, device:'desktop', fast_mode:true, google_domain:market === 'fr' ? 'google.fr' : 'google.com',
-    result_groups:['organic_results','search_parameters']};
+  const request = {q:question, gl:market, hl:language, device:'desktop', google_domain:market === 'fr' ? 'google.fr' : 'google.com',
+    result_groups:['organic_results','search_parameters','ai_overview','related_questions']};
   const response = await fetch('https://mcp.litescrape.com/mcp', {
     method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error', cache:'no-store',
     headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},
@@ -27,7 +27,10 @@ async function searchGoogle(question, market, language, signal) {
     const message = result.content?.map(item => item.text).join(' ') || '';
     throw new Error(/429|quota|limit reached|allowance.*(used|exhausted)|daily limit/i.test(message) ? 'quota' : 'service');
   }
-  const data = result?.structuredContent;
+  return readGoogleList(result?.structuredContent,question,market,language);
+}
+
+function readGoogleList(data, question, market, language) {
   const params = data?.search_parameters;
   if (data?.search_metadata?.status !== 'Success' || params?.q !== question ||
       params.gl !== market || params.hl !== language || params.device !== 'desktop' ||
@@ -49,11 +52,35 @@ async function searchGoogle(question, market, language, signal) {
         const displayed = String(row.displayed_link || '').trim().split(/[\s›]/u)[0];
         domain = domainOf(displayed);
         if (domain === domainOf(url.href)) domain = '';
+        href = '';
       }
     }
     return {position:row.position, url:href, domain, title:String(row.title || domain || url.hostname)};
   }).sort((a,b) => a.position - b.position);
-  return {rows, time:data.search_metadata.created_at, id:data.search_metadata.id};
+  const related = Array.isArray(data.related_questions) ? data.related_questions.map(row=>row?.question)
+    .filter(q=>typeof q === 'string' && q.length>3 && q.length<=400).slice(0,8) : [];
+  return {rows, time:data.search_metadata.created_at, id:data.search_metadata.id,
+    overview:googleOverview(data.ai_overview),related};
+}
+
+function googleOverview(raw) {
+  if (!Array.isArray(raw?.text_blocks)) return null;
+  const paragraphs=[];
+  const clean=s=>typeof s==='string' ? s.replace(/\[(?:Début|Fin) de la mise en surbrillance\]\s*/gu,'').trim() : '';
+  for (const block of raw.text_blocks) {
+    if (block?.type === 'paragraph' || block?.type === 'heading') paragraphs.push(clean(block.snippet));
+    if (block?.type === 'list' && Array.isArray(block.list)) {
+      paragraphs.push(block.list.map(item=>[clean(item?.title),clean(item?.snippet)].filter(Boolean).join(' ')).filter(Boolean).join('\n'));
+    }
+  }
+  if (!raw.text_blocks.some(block=>block?.type==='paragraph' && clean(block.snippet) ||
+      block?.type==='list' && Array.isArray(block.list) && block.list.some(item=>clean(item?.snippet)))) return null;
+  const pages=[];
+  for (const ref of Array.isArray(raw.references) ? raw.references : []) {
+    if (!ref || typeof ref.link!=='string' || !/^https?:\/\//i.test(ref.link) || !domainOf(ref.link)) continue;
+    pages.push({url:ref.link,title:typeof ref.title==='string' ? ref.title : domainOf(ref.link)});
+  }
+  return {answer:paragraphs.filter(Boolean).join('\n\n'),pages};
 }
 
 function domainOf(raw) {

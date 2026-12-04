@@ -16,5 +16,131 @@
         "url": "https://www.salomon.com/fr-fr/sg/a/low-vs-mid-vs-high-hiking-boots"
       }
     ]
+  },
+  "ikea": {
+    "site": "ikea.com",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Comment choisir mon matelas ?",
+      "url": "https://www.ikea.com/fr/fr/customer-service/knowledge/articles/d3350bf0-d6cb-4128-8e33-8911096ge64f.html"
+    },
+    "guides": [
+      {
+        "original": "Comment choisir mon matelas ?",
+        "url": "https://www.ikea.com/fr/fr/customer-service/knowledge/articles/d3350bf0-d6cb-4128-8e33-8911096ge64f.html"
+      }
+    ]
+  },
+  "michelin": {
+    "site": "michelin.fr",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Comment bien choisir vos chaînes ou vos chaussettes à neige pour équiper votre voiture ?",
+      "url": "https://www.michelin.fr/auto/conseils/guide-pneus-hiver/taille-chaines-chaussettes-neige"
+    },
+    "guides": [
+      {
+        "original": "Comment bien choisir vos chaînes ou vos chaussettes à neige pour équiper votre voiture ?",
+        "url": "https://www.michelin.fr/auto/conseils/guide-pneus-hiver/taille-chaines-chaussettes-neige"
+      }
+    ]
+  },
+  "ovhcloud": {
+    "site": "ovhcloud.com",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Une solution VPS est-elle le bon choix pour moi ?",
+      "url": "https://docs.ovhcloud.com/fr/guides/bare-metal-cloud/virtual-private-servers/vps-faq"
+    },
+    "guides": [
+      {
+        "original": "Une solution VPS est-elle le bon choix pour moi ?",
+        "url": "https://docs.ovhcloud.com/fr/guides/bare-metal-cloud/virtual-private-servers/vps-faq"
+      }
+    ]
+  },
+  "bergamotte": {
+    "site": "bergamotte.fr",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Comment conserver son bouquet plus longtemps ?",
+      "url": "https://www.bergamotte.fr/le-journal-vegetal/fleurs-et-fleurs-sechees/astuces-entretien-fleurs/comment-conserver-son-bouquet-plus-longtemps"
+    },
+    "guides": [
+      {
+        "original": "Comment conserver son bouquet plus longtemps ?",
+        "url": "https://www.bergamotte.fr/le-journal-vegetal/fleurs-et-fleurs-sechees/astuces-entretien-fleurs/comment-conserver-son-bouquet-plus-longtemps"
+      }
+    ]
+  },
+  "le slip français": {
+    "site": "leslipfrancais.fr",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Caleçon ou boxer, quelle est la différence ?",
+      "url": "https://www.leslipfrancais.fr/blogs/leslipfrancais/calecon-ou-boxer-difference"
+    },
+    "guides": [
+      {
+        "original": "Caleçon ou boxer, quelle est la différence ?",
+        "url": "https://www.leslipfrancais.fr/blogs/leslipfrancais/calecon-ou-boxer-difference"
+      }
+    ]
+  },
+  "nespresso": {
+    "site": "nespresso.com",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Quelle machine est le meilleur choix pour les amateurs d'espresso ?",
+      "url": "https://www.nespresso.com/be/fr/choose-your-system"
+    },
+    "guides": [
+      {
+        "original": "Quelle machine est le meilleur choix pour les amateurs d'espresso ?",
+        "url": "https://www.nespresso.com/be/fr/choose-your-system"
+      }
+    ]
+  },
+  "back market": {
+    "site": "backmarket.fr",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Comment choisir un smartphone reconditionné ?",
+      "url": "https://www.backmarket.fr/fr-fr/l/smartphones/6c290010-c0c2-47a4-b68a-ac2ec2b64dca"
+    },
+    "guides": [
+      {
+        "original": "Comment choisir un smartphone reconditionné ?",
+        "url": "https://www.backmarket.fr/fr-fr/l/smartphones/6c290010-c0c2-47a4-b68a-ac2ec2b64dca"
+      }
+    ]
+  },
+  "croix-rouge française": {
+    "site": "croix-rouge.fr",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Comment devenir bénévole ?",
+      "url": "https://www.croix-rouge.fr/unite-locale-de-reims/l-hiver-nous-unit"
+    },
+    "guides": [
+      {
+        "original": "Comment devenir bénévole ?",
+        "url": "https://www.croix-rouge.fr/unite-locale-de-reims/l-hiver-nous-unit"
+      }
+    ]
+  },
+  "blablacar": {
+    "site": "blablacar.fr",
+    "checked": "2026-12-04",
+    "product": {
+      "title": "Comment trouver un trajet vers Vannes ?",
+      "url": "https://www.blablacar.fr/carpool/destinations/vannes"
+    },
+    "guides": [
+      {
+        "original": "Comment trouver un trajet vers Vannes ?",
+        "url": "https://www.blablacar.fr/carpool/destinations/vannes"
+      }
+    ]
   }
 }
