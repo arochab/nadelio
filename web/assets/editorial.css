@@ -145,3 +145,7 @@
 }
 @media(max-width:360px){.home-hero{padding-top:30px}.ndl-page .home-hero h1,.demo-page h1{font-size:42px!important;letter-spacing:-1.6px!important}.site-header nav,.demo-page nav{gap:9px}.demo-page nav .audit-link{max-width:70px;font-size:10px}.preview-toolbar{flex-direction:column;gap:8px}.preview-toolbar>span:first-child{max-width:none}.preview-context{flex-direction:column;gap:4px}.controls{flex-direction:column}.controls select{max-width:none}.table-tools{display:block}.filter{margin-top:12px;max-width:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+.ndl-page .free-audit { display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: center; background: #193d35; color: white; border-radius: 999px; font-size: 15px; }
+.ndl-page .audit-secondary { flex-wrap: wrap; }
+.ndl-page .audit-secondary .ndl-run { background: white !important; color: #242927 !important; border: 1px solid #aeb8b3 !important; font: inherit !important; text-transform: none !important; letter-spacing: normal !important; padding: 6px 12px !important; }

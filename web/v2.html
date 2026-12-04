@@ -32,17 +32,17 @@
 <div data-nadelio-main class="ndl-shell">
   <header class="site-header">
     <a class="brand-mark" href="/" aria-label="Nadelio">nadelio<span>.</span></a>
-    <nav><a id="ndl-nav-example" href="/demo.html?lang=fr" data-i18n="navExample">Voir un exemple</a><a href="/methodology" data-i18n="footHow">Notre méthode</a><a id="ndl-lang" href="/?lang=en" lang="en">English</a></nav>
+    <nav><a id="ndl-nav-example" href="/exemple/" data-i18n="navExample">Voir un exemple</a><a href="/methodology" data-i18n="footHow">Notre méthode</a><a id="ndl-lang" href="/?lang=en" lang="en">English</a></nav>
   </header>
   <section class="home-hero" data-nadelio-body>
     <div data-nadelio-console class="ndl-left">
       <h1 data-i18n="h1">Découvrez où les IA citent votre marque.</h1>
       <p class="home-lead" data-i18n="intro">Découvrez votre place dans les réponses IA et sur Google. Comparez les marques, relisez les réponses et repérez ce qu’il faut approfondir.</p>
       <div class="audit-entry">
-        <div class="ndl-brand-field"><label for="ndl-input" data-i18n="measureCue">Marque à auditer</label><input id="ndl-input" class="ndl-input" value="Qonto" autocomplete="off" spellcheck="false" aria-label="Marque à auditer" data-i18n-aria="inputAria"></div>
-        <div class="ndl-audit-actions"><button class="ndl-run" data-i18n="runBtn">Lancer un audit</button><span class="quick-label" data-i18n="or">ou auditer</span></div>
+        <div class="ndl-brand-field"><label for="ndl-input" data-i18n="measureCue">Marque à auditer</label><input id="ndl-input" class="ndl-input" placeholder="Patagonia" autocomplete="off" spellcheck="false" aria-label="Marque à auditer" data-i18n-aria="inputAria"></div>
+        <div class="ndl-audit-actions"><a class="free-audit" id="ndl-free" href="/releve.html?lang=fr" data-i18n="freeAudit">Comparer sans frais</a></div>
       </div>
-      <div class="audit-secondary"><a id="ndl-demo-link" href="/demo.html?lang=fr" data-i18n="demoLink">Explorer l’exemple</a><button id="ndl-idtoggle" class="ndl-transp" type="button" aria-expanded="false" aria-controls="ndl-idpanel" data-i18n="idToggle">Préciser le site et le marché</button></div>
+      <div class="audit-secondary"><button type="button" class="ndl-run" data-i18n="runBtn">Audit automatique</button><a id="ndl-demo-link" href="/exemple/" data-i18n="demoLink">Rapport Notion</a><a href="/cas/" data-i18n="caseStudies">Les 12 cas</a><button id="ndl-idtoggle" class="ndl-transp" type="button" aria-expanded="false" aria-controls="ndl-idpanel" data-i18n="idToggle">Préciser le site et le marché</button></div>
       <div id="ndl-unknown" role="alert" style="display:none"></div>
       <div id="ndl-idpanel" style="display:none">
         <input id="ndl-officialurl" class="ndl-idfield" type="text" placeholder="Site officiel" aria-label="Site officiel" data-i18n-ph="idUrlPh" data-i18n-aria="idUrlAria">
@@ -51,15 +51,15 @@
     </div>
   </section>
   <section id="ndl-preview" class="product-preview" aria-labelledby="preview-heading">
-    <div class="preview-toolbar"><span id="preview-heading" data-i18n="sampleHeading">Un aperçu de ce que vous pouvez vérifier</span><span class="sample-tag" data-i18n="fictional">Exemple fictif</span></div>
+    <div class="preview-toolbar"><span id="preview-heading" data-i18n="storedTitle">Notion dans le rapport historique</span><span class="sample-tag" data-i18n="storedTag">Exemple préchargé</span></div>
     <div class="preview-grid">
-      <div class="preview-comparison"><div class="preview-context"><span data-i18n="coverageTitle">Présence dans les réponses IA</span><span data-i18n="sampleSize">8 questions, 5 passages</span></div>
-        <div class="preview-brand"><span><i class="brand-dot orbe"></i>Orbe Studio</span><strong>80<small>%</small></strong></div><div class="preview-track"><span style="width:80%"></span></div>
-        <div class="preview-brand"><span><i class="brand-dot rivage"></i>Rivage Cloud</span><strong>45<small>%</small></strong></div><div class="preview-track rival"><span style="width:45%"></span></div>
-        <p class="preview-caption" data-i18n="coverageNote">Part des réponses qui mentionnent la marque. Des exemples, pas un résultat réel.</p>
-        <a id="ndl-preview-link" href="/demo.html?lang=fr" class="text-link" data-i18n="inspectSample">Explorer les questions et les réponses</a>
+      <div class="preview-comparison"><div class="preview-context"><span data-i18n="sameSearch">Pour la même recherche</span></div>
+        <div class="preview-brand"><span>Google</span><strong data-i18n="storedGoogle">Rang 3</strong></div>
+        <div class="preview-brand"><span>Claude</span><strong data-i18n="storedClaude">Mention 1</strong></div>
+        <p class="preview-caption" data-i18n="storedLimit">L’exemple conserve les positions. Sa date de collecte et la réponse intégrale de Claude sont inconnues.</p>
+        <a href="/exemple/" class="text-link" data-i18n="storedOpen">Ouvrir le nuage 3D et les résultats</a>
       </div>
-      <div class="preview-answer"><div class="answer-meta"><span data-i18n="oneQuestion">Une question de vos clients</span><span class="answer-icon" aria-hidden="true">↗</span></div><h2 data-i18n="sampleQuestion">Comment recueillir les validations clients ?</h2><blockquote data-i18n="sampleAnswer">« Pour ce besoin, vous pouvez envisager Rivage Cloud. »</blockquote><p data-i18n="sampleGap">Orbe est absente de cette réponse. Un point à vérifier, pas encore une explication.</p></div>
+      <div class="preview-answer"><div class="answer-meta"><span data-i18n="storedQuery">Recherche du rapport</span></div><h2 lang="en">best project management tool</h2><p data-i18n="storedOrder">Dans cet exemple, Claude cite Notion avant Asana et ClickUp. Le site officiel de Notion apparaît en troisième position dans la liste Google.</p></div>
     </div>
   </section>
   <section class="ndl-results" aria-label="Résultats de l’audit">

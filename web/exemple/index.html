@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nadelio | Visibilité sur Google et chez Claude</title>
+<meta name="description" content="Comparez le rang Google et les mentions chez Claude dans le rapport exemple de Nadelio.">
+<link rel="stylesheet" href="rapport.css">
+<script defer src="/assets/v2/vendor/three.min.js"></script><script defer src="rapport.js"></script></head>
+<body><header><a class="wordmark" href="/" aria-label="Nadelio, accueil">nadelio<span>.</span></a><nav><a href="/releve.html?lang=fr">Comparer ma marque</a><a href="#sources">Sources et limites</a></nav></header>
+<main id="top"><div class="hero"><section><p class="eyebrow">Visibilité de marque / Rapport exemple</p><h1>Où apparaît <b id="brand-name">la marque</b><span> ?</span></h1><p class="intro">Pour une même recherche, comparez le rang du site sur Google à la place de la marque parmi les marques citées par Claude.</p><p id="query-summary" hidden></p><a class="primary" href="#exemple">Comparer les classements ↓</a></section>
+<figure><div class="figure-head"><span class="eyebrow">Nuage du rapport exemple</span><button hidden id="replay" type="button">Rejouer le nuage</button></div><div class="plot"><div id="ndl-mount" aria-hidden="true"></div><div id="ndl-axis" aria-hidden="true"></div><div id="score-labels" aria-hidden="true"></div><span id="cloud-fallback" hidden>Visualisation 3D indisponible</span></div><figcaption id="cloud-caption">Scores préchargés du rapport</figcaption></figure></div>
+<section id="exemple" tabindex="-1"><p class="eyebrow">Rapport préchargé / Par question</p><h2>Comparer les classements</h2><p id="load-status" role="status">Chargement du rapport…</p>
+<fieldset id="questions" hidden><legend>Choisissez une recherche</legend></fieldset>
+<div id="observation" hidden aria-live="polite" aria-atomic="true"><div class="cards"><article><h3>Résultat Google</h3><p class="rank" id="google-rank"></p><p id="google-desc"></p><a id="google-link"></a></article><article><h3>Mentions chez Claude</h3><p class="rank" id="claude-rank"></p><p>Ordre des marques dans l’exemple</p><ol id="claude-list"></ol><p id="no-mentions" hidden>Ordre indisponible</p></article></div></div>
+<button hidden id="export" type="button">Télécharger la note de cette recherche</button></section>
+<section id="sources"><h2>Sources et limites</h2><p>Le dépôt fournit un exemple de démonstration sans date de collecte. Il conserve les rangs, les titres et les liens Google ainsi que l’ordre des marques chez Claude. La transcription et les réponses individuelles des passages successifs sont indisponibles. Leur nombre par question et la fréquence de mention restent inconnus.</p><nav><a href="example.json">Fichier JSON de l’exemple</a><a href="https://github.com/arochab/nadelio/blob/9404a93c0e57c643535a40287a5742d5d13cf5f9/app.py#L438">Exemple dans le code source ↗</a><a href="LICENSE.txt">Licence</a></nav></section></main>
+</body></html>

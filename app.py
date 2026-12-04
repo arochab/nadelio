@@ -2301,6 +2301,12 @@ def index():
     return resp
 
 
+@app.route("/cas/")
+@app.route("/exemple/")
+def public_case_index():
+    return send_from_directory(app.static_folder, request.path.strip("/") + "/index.html")
+
+
 @app.route("/compare", strict_slashes=False)
 def compare():
     resp = send_from_directory("web", "compare.html")

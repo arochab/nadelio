@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nadelio | Comparer un relevé Google et IA</title>
+<meta name="description" content="Retrouvez le rang de votre site et les mentions de votre marque dans les résultats que vous avez observés.">
+<link rel="stylesheet" href="/assets/editorial.css"><link rel="stylesheet" href="/assets/releve.css">
+<script defer src="/assets/releve.js"></script></head><body>
+<a class="skip-link" href="#brand" data-en="Skip to the form">Aller au formulaire</a>
+<div class="shell"><header class="site-header"><a class="brand-mark" href="/">nadelio.</a><nav><a href="/exemple/" data-en="Notion example (FR)">Exemple Notion</a><a href="/cas/" data-en="12 cases (FR)">12 cas de marque</a><a id="language" href="?lang=en">English</a></nav></header>
+<main><p class="k" data-en="Google and AI visibility">Visibilité sur Google et dans les IA</p>
+<h1 data-en="Does your brand appear?">Votre marque apparaît-elle&nbsp;?</h1>
+<p class="intro" data-en="Paste the Google results and the AI answer you saw for the same question. Nadelio finds your website and highlights your brand. Everything is calculated in your browser.">Collez les résultats Google et la réponse d’IA que vous avez obtenus pour la même question. Nadelio retrouve votre site et surligne le nom de votre marque. Tout se calcule dans votre navigateur.</p>
+<form id="audit">
+<div class="identity"><label><span data-en="Brand">Marque</span><input id="brand" maxlength="160" required placeholder="Patagonia"></label>
+<label><span data-en="Official website">Site officiel</span><input id="domain" maxlength="300" placeholder="patagonia.com" spellcheck="false"></label>
+<label><span data-en="Question asked">Question posée</span><input id="question" maxlength="600" required></label></div>
+<div class="sources"><section><h2 data-en="On Google">Sur Google</h2><p data-en="Paste one organic result URL per line, in order from the first result, without skipping any. Leave blank if you have no results.">Collez une adresse par ligne, depuis le premier résultat naturel, dans l’ordre et sans saut. Laissez vide si vous n’avez pas de relevé.</p>
+<label for="urls" data-en="URLs in order of appearance">Adresses dans l’ordre d’apparition</label><textarea id="urls" rows="5" spellcheck="false" maxlength="25000" placeholder="https://…"></textarea></section>
+<section><h2 data-en="In the AI answer">Dans la réponse de l’IA</h2><p data-en="Paste the exact answer. Nadelio looks for the brand name as written. A mention can be favourable, neutral or critical.">Collez la réponse exacte. Nadelio cherche le nom de la marque tel qu’il est écrit. Une mention peut être favorable, neutre ou critique.</p>
+<label for="answer" data-en="Verbatim answer">Réponse mot pour mot</label><textarea id="answer" rows="5" maxlength="25000"></textarea>
+<label for="assistant" data-en="Assistant or model, if known">Assistant ou modèle, si connu</label><input id="assistant" maxlength="120" placeholder="Claude, ChatGPT, Gemini…"></section></div>
+<label for="context" data-en="Observation date and market, if known">Date et marché du relevé, si connus</label><input id="context" maxlength="200" placeholder="France · 04/12/2026">
+<button class="submit" data-en="Compare my observations">Comparer mes observations</button><p id="error" role="alert"></p></form>
+<section id="report" hidden tabindex="-1" aria-labelledby="report-title"><p class="k" data-en="Your observations">Votre relevé</p><h2 id="report-title"></h2>
+<div class="results"><article><h3 data-en="Website in Google results">Site dans les résultats Google</h3><strong id="rank"></strong><p id="google-detail"></p><a id="result-url" target="_blank" rel="noopener noreferrer"></a></article>
+<article><h3 data-en="Brand in the AI answer">Marque dans la réponse de l’IA</h3><strong id="mention"></strong><p id="ai-detail"></p></article></div>
+<blockquote id="quote" hidden></blockquote><p id="decision"></p><button class="submit" type="button" id="download" data-en="Download the evidence note">Télécharger la note avec les preuves</button><span id="saved" role="status"></span></section></main>
+<footer><a href="/" data-en="Back to Nadelio">Retour à Nadelio</a> · <a href="/exemple/" data-en="Open the historic Notion report (FR)">Ouvrir le rapport historique Notion</a></footer></div></body></html>

@@ -94,7 +94,18 @@
     eyebrow: 'AI visibility audit',
     h1: 'See where AI mentions your brand.',
     intro: 'Understand your place in AI answers and on Google. Compare brands, read the responses and find what to investigate next.',
-    demoLink: 'Explore the example',
+    storedTitle: 'Notion in the historical report',
+    storedTag: 'Preloaded example',
+    sameSearch: 'For the same search',
+    storedGoogle: 'Rank 3',
+    storedClaude: 'Mention 1',
+    storedLimit: 'The example records the positions. Its collection date and the full Claude answer are unknown.',
+    storedOpen: 'Open the 3D cloud and the results (FR)',
+    storedQuery: 'Search in the report',
+    storedOrder: 'In this example, Claude lists Notion before Asana and ClickUp. The official Notion site is third in the Google results.',
+    demoLink: 'Notion report (FR)',
+    freeAudit: 'Compare for free',
+    caseStudies: '12 case studies (FR)',
     demoNote: 'Fictional brands · No audit runs',
     previewLabel: 'From a result to a decision',
     previewTitle: 'An answer. Its evidence. Your next step.',
@@ -106,7 +117,7 @@
     previewActionBody: 'Choose what to verify, without treating an absence as an explanation.',
     measureCue: 'Brand to audit',
     inputAria: 'brand name to measure',
-    runBtn: 'Run an audit',
+    runBtn: 'Automated audit',
     or: 'or audit',
     howWeMeasure: 'how we measure',
     howWeMeasureBody: 'We repeat the questions, compare brands and show the variation. You can see what was observed, and what remains uncertain.',
@@ -134,9 +145,6 @@
      render() - so there is no visible flash for an English visitor. */
   function applyChromeLang() {
     document.documentElement.setAttribute('lang', PAGE_FR ? 'fr' : 'en');
-    var demoLink = document.getElementById('ndl-demo-link');
-    if (demoLink) demoLink.href = '/demo.html?lang=' + (PAGE_FR ? 'fr' : 'en');
-    ['ndl-nav-example', 'ndl-preview-link'].forEach(function(id) { var a = document.getElementById(id); if(a) a.href='/demo.html?lang='+(PAGE_FR?'fr':'en'); });
     var languageLink = document.getElementById('ndl-lang');
     if(languageLink) { var languageUrl = new URL(window.location.href); languageUrl.searchParams.set('lang',PAGE_FR?'en':'fr'); languageLink.href=languageUrl.href; languageLink.textContent=PAGE_FR?'English':'Français'; languageLink.lang=PAGE_FR?'en':'fr'; }
     if (PAGE_FR) return; // French is the authored default markup, nothing to swap
@@ -189,8 +197,8 @@
      because every real audit costs money. The user triggers it (run button,
      Enter, or an example chip). focus/inputValue seed the input with an example. */
   var state = {
-    focus: 'Qonto', measuring: false, settled: false,
-    unknownMsg: '', inputValue: 'Qonto', passCount: 0,
+    focus: '', measuring: false, settled: false,
+    unknownMsg: '', inputValue: '', passCount: 0,
     /* elapsedS: real, honest elapsed-seconds counter shown next to "mesure en
        cours" (see startMeasureTick). A real audit takes 30-60s; before this
        the only feedback during that wait was the 3D cloud's breathing, which
@@ -3574,7 +3582,7 @@
     passCounterEl = document.getElementById('ndl-passcounter');
     unknownEl = document.getElementById('ndl-unknown');
     runBtn = document.querySelector('.ndl-run');
-    brandsHost = runBtn.parentNode;
+    brandsHost = document.querySelector('.ndl-audit-actions') || runBtn.parentNode;
     transpBtn = document.getElementById('ndl-transp-btn');
     cardEls = Array.prototype.slice.call(document.querySelectorAll('.ndl-card'));
     subBannerEl = document.getElementById('ndl-subbanner');
@@ -3591,14 +3599,30 @@
 
     /* handlers on persistent nodes (was onChange / onKeyDown / onClick) */
     inputEl.addEventListener('input', function (ev) { setState({ inputValue: ev.target.value, unknownMsg: '' }); });
-    inputEl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runMeasure(ev.target.value); });
-    /* The input ships prefilled with "Qonto" (an example, not a placeholder)
-       so autofocus alone used to leave a caret AFTER it - typing then gave
-       "QontoNotion". Selecting it on the first genuine focus (before the
-       visitor has done anything else) means the first keystroke replaces it
-       cleanly, exactly like a search box. Stops doing this once the visitor
-       has actually interacted (userInteracted), so refocusing the input
-       later (post-reveal, tab-return, etc.) never nukes what they typed. */
+    var freeAudit = document.getElementById('ndl-free');
+    if (freeAudit) {
+      function setFreeLink() {
+        var details = new URLSearchParams();
+        if (inputEl.value.trim()) details.set('marque', inputEl.value.trim());
+        var official = document.getElementById('ndl-officialurl');
+        if (official && official.value.trim()) details.set('site', official.value.trim());
+        var market = document.getElementById('ndl-market');
+        if (market && market.value) details.set('marche', market.options[market.selectedIndex].text);
+        freeAudit.href = '/releve.html?lang=' + (PAGE_FR ? 'fr' : 'en') + (details.toString() ? '#' + details : '');
+      }
+      setFreeLink();
+      inputEl.addEventListener('input', setFreeLink);
+      freeAudit.addEventListener('click', function (ev) {
+        if (state.measuring) ev.preventDefault();
+        else setFreeLink();
+      });
+      inputEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); freeAudit.click(); }
+      });
+    } else {
+      inputEl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runMeasure(ev.target.value); });
+    }
+    /* Select a brand supplied by a deep link on first focus. */
     inputEl.addEventListener('focus', function () {
       if (!userInteracted) { try { inputEl.select(); } catch (e) {} }
     });
