@@ -59,6 +59,7 @@ def exercise(base, output, executable):
         page.locator("#save-live:enabled").wait_for()
         assert page.locator("#rank").inner_text() == "Nº 4"
         assert page.locator("#verdict").inner_text() == "Marque citée"
+        assert page.locator("#meaning.prompted").inner_text() == "La question nommait déjà BlaBlaCar."
         for width, height in [(320,568), (375,667), (844,390), (1366,650), (1440,900)]:
             page.set_viewport_size({"width":width,"height":height})
             assert page.evaluate("document.scrollingElement.scrollHeight === innerHeight && document.scrollingElement.scrollWidth === innerWidth"), (width, height)

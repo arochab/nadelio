@@ -33,6 +33,8 @@ details[open]>summary::after { content:'−'; }
 h1 { margin:0; font:600 clamp(28px,3.7vw,68px)/.99 Archivo,Arial,sans-serif; letter-spacing:-.06em; }
 #brand-start { min-width:0; position:relative; }
 #brand-start label { display:block; font-size:14px; font-weight:600; margin-bottom:5px; }
+.field-caption { display:flex; align-items:baseline; justify-content:space-between; gap:5px; }
+.field-caption span { font:400 clamp(10px,.87vw,13px)/1.3 Plex,monospace; }
 .search-line { display:flex; background:var(--paper); border:2px solid var(--ink); }
 .search-line:focus-within { outline:2px solid var(--ink); outline-offset:3px; }
 input,button,textarea { font:inherit; }
@@ -43,6 +45,8 @@ input,button,textarea { font:inherit; }
 #continue b { font-size:22px; }
 #continue:focus-visible { outline-offset:-5px; }
 .options { justify-content:space-between; font:400 clamp(11px,.94vw,14px)/1.3 Plex,monospace; gap:8px; }
+#question-mode { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+#own-question { flex:none; }
 .question-flyout { right:0; left:0; top:100%; padding:16px; }
 #entry-question { width:100%; display:block; margin:9px 0; border:1px solid var(--ink); padding:9px; background:white; }
 .type-field { position:relative; min-height:0; overflow:hidden; display:grid; place-items:center; isolation:isolate; cursor:text; }

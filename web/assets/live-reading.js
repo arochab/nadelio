@@ -189,6 +189,7 @@ function renderAnswer() {
   const {ai,aiError,question} = snapshot;
   const answer = ai?.answer || '';
   const matches = brandMatches(brand,answer);
+  const questionNamesBrand = brandMatches(brand,question).length > 0;
   el('verdict').textContent = aiError || (ai && !answer) ? t('Indisponible','Unavailable') :
     !ai ? t('Recherche…','Searching…') : matches.length ? t('Marque citée','Brand mentioned') : t('Nom absent','Name absent');
   showAnswer(el('response'),answer,matches);
@@ -205,10 +206,11 @@ function renderAnswer() {
   el('ai-sources').hidden = !ai?.pages.length;
   el('ai-source-label').textContent = t('Pages sources','Source pages')+' ('+(ai?.pages.length || 0)+')';
   displayPages(ai?.pages || []);
+  el('meaning').classList.toggle('prompted', Boolean(answer && questionNamesBrand && !aiError));
   el('meaning').textContent = aiError ? failure(aiError) : !ai ? '' :
     !answer ? t('Tavily n’a fourni aucun texte.','Tavily returned no answer text.') :
-    brandMatches(brand,question).length ?
-      t('La question contient le nom de la marque.','The question names the brand.') :
+    questionNamesBrand ?
+      t('La question nommait déjà '+brand+'.','The question already named '+brand+'.') :
       t('Le nom de la marque ne figurait pas dans la question.','The question did not name this brand.');
 }
 

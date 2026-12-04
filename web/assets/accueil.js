@@ -12,6 +12,19 @@ if (english) {
   language.href = '/?lang=fr'; language.lang = language.hreflang = 'fr'; language.textContent = 'FR';
 }
 document.getElementById('try-example').href = '/analyse.html?lang='+lang+'&exemple=blablacar';
+const questionField = document.getElementById('entry-question');
+const questionMode = document.getElementById('question-mode');
+const questionToggle = document.getElementById('question-toggle');
+function describeQuestion() {
+  const question = questionField.value.trim();
+  questionMode.textContent = question || (english ? 'Nadelio picks the question' : 'Nadelio choisit la question');
+  questionMode.title = question;
+  questionToggle.textContent = question
+    ? (english ? 'Edit' : 'Modifier')
+    : (english ? 'Write my own' : 'Écrire la mienne');
+}
+questionField.addEventListener('input', describeQuestion);
+describeQuestion();
 for (const popup of document.querySelectorAll('details')) {
   document.addEventListener('click', event => {
     if (popup.open && !popup.contains(event.target) &&
@@ -29,7 +42,7 @@ document.getElementById('brand-start').addEventListener('submit', event => {
   const name = field.value.trim();
   if (!name) { field.value = ''; field.reportValidity(); return; }
   const fields = new URLSearchParams({marque:name});
-  const question = document.getElementById('entry-question').value.trim();
-  if (document.getElementById('own-question').open && question) fields.set('question',question);
+  const question = questionField.value.trim();
+  if (question) fields.set('question',question);
   location.assign('/analyse.html?lang='+lang+'#'+fields);
 });

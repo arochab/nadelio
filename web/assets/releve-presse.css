@@ -20,6 +20,7 @@ body.report { min-height:100svh; background:var(--paper); }
 .metric { display:block; font:400 clamp(36px,min(6.7vw,10vh),126px)/.95 ArchivoBlack,Arial,sans-serif; letter-spacing:-.085em; margin:.19em 0; }
 #rank.big-rank { font-size:clamp(48px,min(8.7vw,12vh),160px); }
 .pair p { margin:0; font-size:clamp(13px,1.12vw,18px); }
+.pair .prompted { max-width:32ch; font:600 clamp(16px,1.72vw,25px)/1.12 Archivo,Arial,sans-serif; letter-spacing:-.03em; }
 .extract { display:grid; grid-template-columns:minmax(135px,20%) minmax(0,63ch); gap:12px 24px; padding:clamp(16px,3.5vh,42px) var(--gutter); }
 .extract:has(blockquote:empty) { display:none; }
 blockquote { margin:0; }
@@ -73,7 +74,8 @@ dialog #protocol { margin:0; padding-block:4px 8px; }
   #excerpt { font-size:clamp(18px,1.8vw,25px); }
 }
 @media(max-width:359px) and (max-height:620px) {
-  .extract { padding-block:12px; }
+  .pair section { padding-block:10px; }
+  .extract { padding-block:10px; }
   #excerpt { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
   .reading-actions { column-gap:12px; }
 }

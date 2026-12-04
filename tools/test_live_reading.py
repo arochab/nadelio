@@ -193,7 +193,9 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             p.locator("#brand").fill("Solenia")
             p.locator("#own-question summary").click()
             p.locator("#entry-question").fill(q)
-            p.locator("#own-question button").click()
+            p.locator("#entry-question").press("Escape")
+            expect(p.locator("#question-mode")).to_have_text(q)
+            p.locator("#continue").click()
             expect(p.locator("#rank")).to_have_text("Nº 7")
             assert requests["google"][-1] == requests["tavily"][-1] == q
             mode["tavily"] = "discovery-failed"
