@@ -90,13 +90,11 @@ def exercise(base, output, browser_path, brand, live, counter_question):
         def record(label):
             expect(p.locator("#save-live")).to_be_enabled(timeout=133000)
             q = p.locator("#live-question").input_value()
-            if p.locator("#full-reading").is_visible():
-                p.locator("#full-reading summary").click()
-                expect(p.locator("#response")).to_be_visible()
-                answer = p.locator("#response").inner_text()
-                p.locator("#full-reading summary").click()
-            else:
-                answer = p.locator("#excerpt").inner_text()
+            p.locator("#open-proof").click()
+            expect(p.locator("#response")).to_be_visible()
+            answer = p.locator("#response").inner_text()
+            domain = p.locator("#domain-label").text_content()
+            p.locator("#close-proof").click()
             rank = p.locator("#rank").inner_text()
             assert requests["google"][-1] == requests["tavily"][-1] == q
             rows = p.locator("#google-links li").evaluate_all(
@@ -112,7 +110,7 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             assert all(value in saved for value in [q, answer, rank, *urls, *(r["url"] for r in rows)])
             p.evaluate("window.scrollTo(0,0)")
             p.screenshot(path=output/(label+".jpg"), quality=82)
-            rec = {"brand":brand, "question":q, "google":rank, "domain":p.locator("#domain-label").inner_text(),
+            rec = {"brand":brand, "question":q, "google":rank, "domain":domain,
                    "google_rows":rows,"ai":p.locator("#verdict").inner_text(),"answer":answer,"sources":urls,
                    "replay":p.locator("#replay").get_attribute("href"), "export":file.name}
             records.append(rec)
@@ -136,9 +134,11 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             expect(p.locator("#rank")).to_have_text("Nº 7")
             expect(p.locator("#other-domains")).to_have_text("Nº 4 · support.solenia.be")
             counts = {k:len(v) for k,v in requests.items()}
+            p.locator("#open-proof").click()
             p.locator("#domain-label").click()
             p.locator("#site").fill("another.org")
             p.locator("#site-form button").click()
+            p.locator("#close-proof").click()
             expect(p.locator("#rank")).to_have_text("Site absent")
             assert counts == {k:len(v) for k,v in requests.items()}
             mode["google"] = "quota"

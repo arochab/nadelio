@@ -12,6 +12,18 @@ if (english) {
   language.href = '/?lang=fr'; language.lang = language.hreflang = 'fr'; language.textContent = 'FR';
 }
 document.getElementById('try-example').href = '/analyse.html?lang='+lang+'&exemple=blablacar';
+for (const popup of document.querySelectorAll('details')) {
+  document.addEventListener('click', event => {
+    if (popup.open && !popup.contains(event.target) &&
+        !(popup.id === 'own-question' && event.target.closest('#brand-start'))) popup.open = false;
+  });
+  popup.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && popup.open) {
+      popup.open = false;
+      popup.querySelector('summary').focus();
+    }
+  });
+}
 document.getElementById('brand-start').addEventListener('submit', event => {
   event.preventDefault();
   const name = field.value.trim();

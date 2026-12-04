@@ -1,29 +1,25 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nadelio | Votre marque sur Google et dans les réponses IA</title>
-<meta name="description" content="Saisissez une marque. Pour une même question, comparez son rang sur Google et sa présence dans la réponse de Tavily.">
-<link rel="stylesheet" href="/assets/atelier.css?v=1"><script defer src="/assets/accueil.js"></script>
-</head><body class="entry">
-<a class="skip" href="#brand" data-en="Skip to search">Aller à la recherche</a>
-<div class="frame"><header class="mast"><a class="word" href="/" aria-label="Nadelio"><i aria-hidden="true"></i>nadelio.</a><nav aria-label="Navigation"><a href="/cas/" data-en="Casebook">Études de cas</a><a id="language" lang="en" hreflang="en" href="/?lang=en">EN</a></nav></header>
-<main class="entry-grid">
-<section class="search-panel">
-<h1><span data-en="Your brand on Google">Votre marque sur Google</span><br><span class="display-serif" data-en="and in AI answers.">et dans les réponses IA.</span></h1>
-<p id="entry-hint" data-en="Compare your website’s rank with Tavily’s answer to the same question.">Comparez le rang de votre site avec la réponse de Tavily à la même question.</p>
+<meta name="description" content="Comparez le rang Google d’une marque avec sa présence dans la réponse de Tavily à la même question.">
+<link rel="preload" href="/assets/v2/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/presse.css?v=1"><script defer src="/assets/accueil.js?v=2"></script><script defer src="/assets/empreinte.js"></script>
+</head><body class="entry"><a class="skip" href="#brand" data-en="Skip to search">Aller à la recherche</a>
+<div class="press">
+<header class="rail"><a class="word" href="/" aria-label="Nadelio"><i aria-hidden="true"></i>nadelio.</a>
+<nav aria-label="Navigation"><a id="language" lang="en" hreflang="en" href="/?lang=en">EN</a>
+<details id="menu"><summary>Menu</summary><div class="menu-items">
+<a href="/cas/" data-en="Casebook">Études de cas</a><a href="/exemple/" data-en="Notion archive">Archive Notion</a><a href="/releve.html" data-en="Compare my own observations">Comparer mes propres relevés</a><a href="/atlas.html" data-en="Interactive print">Affiche interactive</a><a href="/methodology" data-en="Method">Méthode</a></div></details></nav></header>
+<main class="workbench"><section class="console" aria-labelledby="entry-title">
+<h1 id="entry-title"><span data-en="Where do you rank on Google?">Quel rang sur Google ?</span><br><span data-en="Does AI mention your brand?">L’IA cite-t-elle votre marque ?</span></h1>
 <form id="brand-start"><label for="brand" data-en="Your brand name">Nom de votre marque</label>
-<div class="search-line"><input id="brand" autocomplete="organization" dir="auto" maxlength="160" required placeholder="Ex. Patagonia" aria-describedby="entry-hint">
-<button id="continue" type="submit"><span data-en="Compare">Comparer</span><b aria-hidden="true">→</b></button></div>
-<div class="entry-options"><p class="access" data-en="Free · No account required">Gratuit · Sans compte</p>
+<div class="search-line"><input id="brand" autocomplete="organization" dir="auto" maxlength="160" required placeholder="Ex. Patagonia">
+<button id="continue" type="submit"><span data-en="Compare">Comparer</span> <b aria-hidden="true">→</b></button></div>
+<div class="options"><span data-en="Free · No account required">Gratuit · Sans compte</span>
 <details id="own-question"><summary data-en="Use my own question">Poser ma question</summary>
-<label for="entry-question" data-en="Question to send to Google and Tavily">Question à envoyer à Google et à Tavily</label>
-<textarea id="entry-question" rows="2" maxlength="400"></textarea><button type="submit" class="under" data-en="Compare this question">Comparer cette question</button></details></div></form>
-<noscript>Activez JavaScript pour lancer une recherche.</noscript>
-</section>
-<a class="sample" id="try-example" href="/analyse.html?lang=fr&amp;exemple=blablacar">
-<span class="sample-caption" data-en="Saved reading · 4 Dec 2026">Relevé enregistré · 4 déc. 2026</span><strong class="sample-brand">BlaBlaCar</strong>
-<span class="sample-question" lang="fr">« Comment proposer une place dans ma voiture sur BlaBlaCar ? »</span>
-<span class="sample-values"><span>Google<strong data-en="4th of 9">4ᵉ sur 9</strong></span><span>Tavily<strong data-en="Brand mentioned">Marque citée</strong></span></span>
-<small class="sample-caveat" data-en="The question already names BlaBlaCar.">La question nomme déjà BlaBlaCar.</small>
-<span class="sample-link"><span data-en="Open the reading">Ouvrir le relevé</span><b aria-hidden="true">↗</b></span></a>
-</main><footer><a href="/exemple/" data-en="Notion archive">Archive Notion</a><a href="/releve.html" data-en="Compare my own observations">Comparer mes propres relevés</a><a href="/atlas.html" data-en="Interactive print">Affiche interactive</a><a href="/methodology" data-en="Method">Méthode</a></footer>
+<div class="question-flyout"><label for="entry-question" data-en="Question to send to Google and Tavily">Question à envoyer à Google et à Tavily</label>
+<textarea id="entry-question" rows="2" maxlength="400"></textarea><button type="submit" class="under" data-en="Compare this question">Comparer cette question</button></div></details></div>
+</form><noscript>Activez JavaScript pour lancer la recherche.</noscript></section>
+<label class="type-field" for="brand" aria-hidden="true"><span class="type-fallback">nadelio.</span><canvas id="imprint" aria-hidden="true"></canvas></label>
+</main><footer><a class="sample" id="try-example" href="/analyse.html?lang=fr&amp;exemple=blablacar"><span class="sample-label" data-en="Saved reading">Relevé enregistré</span><strong>BlaBlaCar</strong><span class="sample-date" data-en="4 Dec 2026">4 déc. 2026</span><span class="open-label" data-en="Open">Ouvrir</span><b aria-hidden="true">↗</b></a></footer>
 </div></body></html>

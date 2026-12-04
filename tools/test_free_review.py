@@ -51,6 +51,7 @@ def exercise(base, output, browser_path, paused):
             assert p.get_by_role("button", name="Audit automatique").is_visible()
         if paused:
             p.goto(base + "/?lang=fr")
+            p.locator("#menu summary").click()
             p.get_by_role("link",name="Comparer mes propres relevés").click()
             p.wait_for_url("**/releve.html")
         field = p.locator("#brand" if paused else "#ndl-input")

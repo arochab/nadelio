@@ -30,6 +30,7 @@ def exercise(base, output, executable):
                 page.evaluate("document.fonts.ready")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
                 if path == "/?lang=fr":
+                    assert page.evaluate("document.scrollingElement.scrollHeight === innerHeight"), width
                     for selector in ("#brand", "#continue"):
                         box = page.locator(selector).bounding_box()
                         assert box and 0 <= box["y"] and box["y"]+box["height"] <= page.viewport_size["height"], (width, selector, box)
@@ -41,15 +42,36 @@ def exercise(base, output, executable):
                         assert page.locator("#instrument-note").bounding_box()["y"] < page.viewport_size["height"]-18
         page.set_viewport_size({"width":390,"height":844})
         page.goto(base+"/?lang=fr")
+        page.locator(".type-field.painted").wait_for()
+        page.locator(".type-field").click()
+        assert page.locator("#brand").evaluate("el => el === document.activeElement")
+        # Compare actual pixels without sending the canvas image out of the browser.
+        page.evaluate("window.originalImprint = document.querySelector('#imprint').toDataURL()")
+        page.locator("#brand").fill("Éclat")
+        page.wait_for_function("document.querySelector('#imprint').toDataURL() !== window.originalImprint")
+        assert page.locator(".type-fallback").text_content() == "Éclat"
+        page.locator("#menu summary").focus()
+        page.keyboard.press("Enter")
+        assert page.get_by_role("link", name="Études de cas").is_visible()
+        page.keyboard.press("Escape")
+        assert not page.locator("#menu").evaluate("el=>el.open")
         page.locator("#try-example").click()
         page.locator("#save-live:enabled").wait_for()
         assert page.locator("#rank").inner_text() == "Nº 4"
         assert page.locator("#verdict").inner_text() == "Marque citée"
+        for width, height in [(320,568), (375,667), (844,390), (1366,650), (1440,900)]:
+            page.set_viewport_size({"width":width,"height":height})
+            assert page.evaluate("document.scrollingElement.scrollHeight === innerHeight && document.scrollingElement.scrollWidth === innerWidth"), (width, height)
+        page.set_viewport_size({"width":390,"height":844})
         assert page.locator("#meaning").bounding_box()["y"] < 844
-        page.locator("#full-reading summary").click()
+        page.locator("#open-proof").focus()
+        page.keyboard.press("Enter")
+        assert page.get_by_role("dialog").is_visible()
         answer = page.locator("#response").inner_text()
         page.locator("#list-label").click()
         assert page.locator("#google-links li").count() == 9
+        page.keyboard.press("Escape")
+        assert page.locator("#open-proof").evaluate("el=>el===document.activeElement")
         with page.expect_download() as downloaded:
             page.locator("#save-live").click()
         assert answer and answer in downloaded.value.path().read_text(encoding="utf-8")

@@ -31,7 +31,6 @@ function clearReading() {
   el('save-live').disabled = true;
   el('observation').hidden = true;
   el('list-details').open = false;
-  el('full-reading').open = false;
   el('ai-sources').open = false;
   el('live-sources').replaceChildren();
   el('source-hint').textContent = t('Les pages apparaîtront ici avec la réponse.', 'Sources appear here with the answer.');
@@ -119,6 +118,7 @@ function renderRank() {
   el('rank').textContent = googleError ? t('Indisponible','Unavailable') :
     !google ? t('Recherche…','Searching…') : !site ? t('Site à préciser','Choose a site') :
     hit ? t('Nº ','No. ')+hit.position : unresolved ? t('Position incertaine','Rank uncertain') : t('Site absent','Site absent');
+  el('rank').classList.toggle('big-rank', Boolean(hit && !googleError));
   el('domain-label').textContent = site ?
     (siteEdited ? t('Site choisi','Selected site') : siteSource ? t('Site selon Wikidata','Website on Wikidata') : t('Site repéré','Suggested site'))+' · '+site :
     t('Choisir le site de la marque','Choose the brand’s website');
@@ -199,7 +199,9 @@ function renderAnswer() {
   const excerpt = passage.length > 420 ? passage.slice(0,400).replace(/\s+\S*$/,'')+'…' : passage;
   showAnswer(el('excerpt'),excerpt,brandMatches(brand,excerpt));
   el('answer-label').textContent = excerpt === answer ? t('Réponse de Tavily','Tavily’s answer') : t('Extrait de la réponse','From the answer');
-  el('full-reading').hidden = !answer || excerpt === answer;
+  el('full-reading').hidden = !answer;
+  el('no-answer').hidden = Boolean(answer);
+  el('no-answer').textContent = aiError ? failure(aiError) : ai ? t('Aucune réponse reçue.','No answer received.') : t('En attente de Tavily…','Waiting for Tavily…');
   el('ai-sources').hidden = !ai?.pages.length;
   el('ai-source-label').textContent = t('Pages sources','Source pages')+' ('+(ai?.pages.length || 0)+')';
   displayPages(ai?.pages || []);
@@ -312,6 +314,16 @@ el('site-form').addEventListener('submit', event => {
   el('domain-label').focus();
 });
 el('site').addEventListener('input', () => el('site').setCustomValidity(''));
+
+el('open-proof').addEventListener('click', () => {
+  el('proof').showModal();
+  el('proof').scrollTop = 0;
+});
+el('proof').addEventListener('click', event => {
+  if (event.target !== el('proof')) return;
+  const box = el('proof').getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) el('proof').close();
+});
 
 el('replay').addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || el('replay').href !== location.href) return;
