@@ -90,13 +90,20 @@ def exercise(base, output, browser_path, brand, live, counter_question):
         def record(label):
             expect(p.locator("#save-live")).to_be_enabled(timeout=133000)
             q = p.locator("#live-question").input_value()
-            answer = p.locator("#response").inner_text()
+            if p.locator("#full-reading").is_visible():
+                p.locator("#full-reading summary").click()
+                expect(p.locator("#response")).to_be_visible()
+                answer = p.locator("#response").inner_text()
+                p.locator("#full-reading summary").click()
+            else:
+                answer = p.locator("#excerpt").inner_text()
             rank = p.locator("#rank").inner_text()
             assert requests["google"][-1] == requests["tavily"][-1] == q
             rows = p.locator("#google-links li").evaluate_all(
                 "els => els.map(el => ({position:el.value, url:el.querySelector('a').href, title:el.querySelector('a').textContent, domain:el.querySelector('small').textContent}))")
             urls = p.locator("#live-sources a").evaluate_all("els=>els.map(e=>e.href)")
-            assert answer and rows and urls, (rank, p.locator("#rank-detail").inner_text(), answer)
+            assert answer and rows and urls, (rank, p.locator("#rank-detail").inner_text(),
+                                              p.locator("#verdict").inner_text(), p.locator("#meaning").inner_text())
             with p.expect_download() as downloaded:
                 p.locator("#save-live").click()
             file = output/(label+".txt")
