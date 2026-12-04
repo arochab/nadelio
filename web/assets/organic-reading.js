@@ -65,17 +65,45 @@ function domainOf(raw) {
   } catch { return ''; }
 }
 
-function suggestedDomain(name, pages, market) {
+function namedDomain(name, domain) {
   const simple = s => s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const match = domain.match(/(?:^|\.)([a-z0-9-]+)\.(co\.uk|com\.au|co\.jp|com|org|net|edu|gov|[a-z]{2})$/);
+  return match && simple(match[1]) === simple(name) ? match[1]+'.'+match[2] : '';
+}
+
+function suggestedDomain(name, pages, market) {
   const candidates = new Set();
   for (const page of pages) {
-    const domain = page.domain ?? domainOf(page.url);
-    const match = domain.match(/(?:^|\.)([a-z0-9-]+)\.(co\.uk|com\.au|co\.jp|com|org|net|edu|gov|[a-z]{2})$/);
-    if (match && simple(match[1]) === simple(name)) candidates.add(match[1]+'.'+match[2]);
+    const candidate = namedDomain(name,page.domain ?? domainOf(page.url));
+    if (candidate) candidates.add(candidate);
   }
   if (candidates.size === 1) return [...candidates][0];
   const local = [...candidates].filter(host => host.endsWith('.'+market));
   return local.length === 1 ? local[0] : '';
+}
+
+async function wikidataSite(name, language, market, signal) {
+  const api = async params => {
+    const url = new URL('https://www.wikidata.org/w/api.php');
+    url.search = new URLSearchParams({...params,origin:'*',format:'json'});
+    const response = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal});
+    if (!response.ok) throw new Error('service');
+    return response.json();
+  };
+  const entities = await api({action:'wbsearchentities',search:name,language,limit:'6'});
+  const exact = text => typeof text === 'string' && text.normalize('NFC').toLowerCase() === name.normalize('NFC').toLowerCase();
+  const matches = (entities.search || []).filter(e => exact(e.label) || exact(e.match?.text));
+  if (matches.length !== 1 || !/^Q[1-9]\d*$/.test(matches[0].id)) return;
+  const id = matches[0].id;
+  const data = await api({action:'wbgetclaims',entity:id,property:'P856'});
+  const claims = (data.claims?.P856 || []).filter(c => c.rank !== 'deprecated' && c.mainsnak.snaktype === 'value');
+  const preferred = claims.filter(c => c.rank === 'preferred');
+  const domains = [...new Set((preferred.length ? preferred : claims).map(c => {
+    const url = new URL(c.mainsnak.datavalue.value);
+    return url.pathname === '/' && !url.search ? domainOf(url.href) : '';
+  }).filter(Boolean))];
+  const domain = domains.length === 1 ? domains[0] : suggestedDomain(name,domains.map(domain => ({domain})),market);
+  if (domain) return {domain,source:'https://www.wikidata.org/wiki/'+id+'#P856'};
 }
 
 function domainRank(rows, domain) {

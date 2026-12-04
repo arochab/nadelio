@@ -43,6 +43,8 @@ body.dossier { --paper: #f7f6ef; --ink: #1d2722; --muted: #505b54; --line: #c4c9
 .live #verdict { color:#8d3b20; font-size:clamp(26px,3vw,42px); }
 .live #replay { display:inline-block; margin:10px 0 0 12px; }
 .live #rank-detail { font-size:15px; margin:6px 0; color:var(--muted); line-height:1.45; }
+ .live #other-label { font-size:14px; margin:14px 0 4px; }
+.live #other-domains { margin:0; padding:0; list-style:none; font-size:15px; line-height:1.55; }
 .live #rank-link, .live .positions li, .live #domain-label { overflow-wrap:anywhere; }
 .live #response { font-size:clamp(17px,1.4vw,21px); }
 .live details { margin-top:12px; }

@@ -65,7 +65,7 @@ to identify the brand and propose a buyer's question. It sends exactly that ques
 to Tavily for a sourced AI answer and to [Litescrape's keyless Google Search](https://github.com/litescrape/litescrape-mcp-server#what-you-get-without-a-key)
 for desktop organic positions (French/France or English/US). The visitor sees the
 actual answer and ranked pages together. The site domain is suggested when a
-brand-matching hostname is found. If needed, a separate keyless lookup asks for the brand’s website and checks the proposed domain against the returned pages. Correct it on the report to recalculate the rank
+brand-matching hostname is found. If needed, a separate keyless lookup asks for the brand’s website and checks the proposed domain against the returned pages. An unresolved brand gets one exact-name Wikidata lookup for its official website (P856). Other matching brand names on national domains appear with their own observed positions. Correct the selected domain to recalculate the rank
 from the same results. The first matching domain or subdomain counts. A missing
 response is reported separately from a site absent from the returned positions.
 Export includes the question, timestamps, provider IDs, positions, URLs and answer.

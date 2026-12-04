@@ -101,6 +101,7 @@ function displayPages(pages) {
 let site = '';
 let siteEdited = false;
 let siteSearch = '';
+let siteSource = '';
 let sitePages = [];
 let lookupCompleted = false;
 let snapshot = null;
@@ -115,7 +116,7 @@ function renderRank() {
     !google ? t('Recherche…','Searching…') : !site ? t('Site à préciser','Choose a site') :
     hit ? t('Nº ','No. ')+hit.position : unresolved ? t('Position incertaine','Rank uncertain') : t('Site absent','Site absent');
   el('domain-label').textContent = site ?
-    (siteEdited ? t('Site choisi','Selected site') : t('Site repéré','Suggested site'))+' · '+site :
+    (siteEdited ? t('Site choisi','Selected site') : siteSource ? t('Site selon Wikidata','Website on Wikidata') : t('Site repéré','Suggested site'))+' · '+site :
     t('Choisir le site de la marque','Choose the brand’s website');
   if (document.activeElement !== el('site')) el('site').value = site;
   const market = english ? 'US · English' : 'France · français';
@@ -128,6 +129,20 @@ function renderRank() {
   if (google && unresolved) el('rank-detail').textContent += t(' · Destinations non identifiées : ',' · Unidentified destinations: ')+unresolved;
   el('rank-link').replaceChildren();
   if (hit) el('rank-link').append(sourceLink(hit));
+  const others = new Map();
+  for (const row of rows) {
+    const domain = namedDomain(brand,row.domain);
+    if (domain && domain !== site && !others.has(domain)) others.set(domain,row);
+  }
+  el('other-sites').hidden = !others.size;
+  el('other-label').textContent = t('Autres domaines au nom de ','Other domains named ')+brand;
+  el('other-domains').replaceChildren(...Array.from(others, ([domain,row]) => {
+    const item = document.createElement('li');
+    const link = sourceLink(row);
+    link.textContent = t('Nº ','No. ')+row.position+' · '+row.domain;
+    item.append(link);
+    return item;
+  }));
   const replay = new URL(location.pathname+location.search, location.origin);
   const fields = new URLSearchParams({marque:brand,question:snapshot.question});
   if (site) fields.set('site',site);
@@ -173,6 +188,8 @@ function noteText() {
   const {question,ai,google} = snapshot;
   return [brand,question,el('record-meta').textContent,'',
     'Google · Litescrape',el('rank').textContent,el('domain-label').textContent,el('rank-detail').textContent,
+    siteSource,
+    ...(el('other-sites').hidden ? [] : [el('other-label').textContent,...Array.from(el('other-domains').children,li=>li.textContent)]),
     google?.time || '',google?.id || '',...(google?.rows || []).map(r => r.position+'. '+r.title+' ['+(r.domain || '?')+']\n'+r.url),'',
     'Tavily',el('verdict').textContent, ai?.answer || '',el('meaning').textContent,ai?.id || '',
     ...(ai?.pages || []).map(p=>p.title+'\n'+p.url),'',siteSearch,...sitePages.map(p=>p.title+'\n'+p.url),'',discoveryQuery,...discoveryPages.map(p=>p.title+'\n'+p.url)].join('\n');
@@ -203,7 +220,18 @@ async function measure(question, version, discoveryError) {
          result.pages.some(p => domainOf(p.url) === host && new URL(p.url).pathname === '/' && brandMatches(brand,p.title).length)));
       site = cited || suggestedDomain(brand,result.pages,region) || site;
       renderRank();
-    } catch { /* The organic results remain available if the domain lookup fails. */ }
+    } catch { /* The ranked list is independent of the domain lookup. */ }
+    if (site || siteEdited || revision !== version) return;
+    try {
+      const known = await wikidataSite(brand,language,region,AbortSignal.any([request.signal,AbortSignal.timeout(8500)]));
+      if (!known || siteEdited || revision !== version) return;
+      site = known.domain; siteSource = known.source;
+      const item = document.createElement('li');
+      item.append(sourceLink({url:siteSource,title:t('Site officiel selon Wikidata','Official site on Wikidata')}));
+      el('discovery-links').append(item);
+      el('discovery-log').hidden = false;
+      renderRank();
+    } catch { /* An unresolved domain can be chosen in the report. */ }
   })();
   const google = searchGoogle(question, region, language, request.signal).then(result => {
     if (revision !== version) return;
@@ -235,7 +263,7 @@ el('site-form').addEventListener('submit', event => {
     el('site').reportValidity();
     return;
   }
-  site = value; siteEdited = true;
+  site = value; siteEdited = true; siteSource = '';
   renderRank();
   el('site-editor').open = false;
   el('domain-label').focus();

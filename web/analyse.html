@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nadelio | Google et IA en direct</title>
-<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/dossier.css?v=2">
-<script defer src="/assets/evidence-text.js"></script><script defer src="/assets/organic-reading.js"></script><script defer src="/assets/live-reading.js?v=2"></script>
+<link rel="stylesheet" href="/assets/atlas.css"><link rel="stylesheet" href="/assets/dossier.css?v=3">
+<script defer src="/assets/evidence-text.js"></script><script defer src="/assets/organic-reading.js?v=3"></script><script defer src="/assets/live-reading.js?v=3"></script>
 </head><body class="atlas dossier live">
 <a class="skip" href="#live-question" data-en="Skip to the question">Aller à la question</a>
 <header class="wrap mast"><a class="word" href="/"><i aria-hidden="true"></i>nadelio.</a><nav><a id="back-home" href="/" data-en="Test another brand">Tester une autre marque</a></nav></header>
@@ -16,6 +16,7 @@
 <div class="pair">
 <section class="google-reading" aria-labelledby="google-title"><h2 id="google-title" data-en="Google results">Résultats Google</h2>
 <strong class="finding" id="rank" aria-live="polite"></strong><p id="rank-detail"></p><div id="rank-link"></div>
+<div id="other-sites" hidden><p id="other-label"></p><ul id="other-domains"></ul></div>
 <details id="site-editor"><summary id="domain-label" data-en="Choose the brand’s website">Choisir le site de la marque</summary>
 <form id="site-form"><label for="site" data-en="Domain to find in these results">Domaine à retrouver dans ces résultats</label><input id="site" type="text" inputmode="url" autocomplete="off" placeholder="exemple.fr" required maxlength="253"><button class="action" type="submit" data-en="Apply">Appliquer</button></form></details>
 <details id="list-details" hidden><summary id="list-label"></summary><ol id="google-links" class="positions"></ol></details></section>

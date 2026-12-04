@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright, expect
 
 
@@ -20,6 +20,15 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             url = urlparse(request.url)
             if url.netloc == urlparse(base).netloc and request.method == "GET" and not url.path.startswith("/api/"):
                 return route.continue_()
+            if url.hostname == "www.wikidata.org" and url.path == "/w/api.php" and request.method == "GET":
+                params = parse_qs(url.query)
+                assert params["action"][0] in ("wbsearchentities","wbgetclaims")
+                if live:
+                    return route.continue_()
+                if params["action"] == ["wbsearchentities"]:
+                    return route.fulfill(json={"search":[{"id":"Q123","label":"Orbe"}]})
+                assert params["entity"] == ["Q123"] and params["property"] == ["P856"]
+                return route.fulfill(json={"claims":{"P856":[{"rank":"normal","mainsnak":{"snaktype":"value","datavalue":{"value":"https://orbe.org/"}}}]}})
             hosts = {"api.tavily.com": ("/search", "tavily"), "mcp.litescrape.com": ("/mcp", "google")}
             if url.hostname not in hosts or request.method != "POST" or url.path != hosts[url.hostname][0]:
                 errors.append((request.method, url.netloc, url.path))
@@ -50,12 +59,15 @@ def exercise(base, output, browser_path, brand, live, counter_question):
                         pages.extend([{"title":"Headquarters", "url":"https://blog.solenia.fr/about"},
                                       {"title":"Branch", "url":"https://shop.solenia.be/about"}])
                         answer = "Plusieurs sites selon le marché."
+                if mode[provider] == "wiki":
+                    answer, pages = "Orbe", [{"title":"Orbe", "url":"https://directory.example/organisation"}]
                 if mode[provider] == "missing":
                     answer = None
                 if mode[provider] == "unknown":
                     answer, pages = "", []
                 return route.fulfill(json={"answer": answer, "results": pages, "request_id": "test"})
             rows = [{"position": 2, "title": "Other shop", "link": "https://solenia.com.example.org/bike"},
+                    {"position": 4, "title": "Help centre", "link": "https://google.fr/goto?url=opaque", "displayed_link":"https://support.solenia.be › Support"},
                     {"position": 7, "title": "Solenia folding bicycle", "link": "https://fr.solenia.com/velo"}]
             if mode[provider] == "redirect":
                 rows = [{"position":1,"title":"Google redirect","link":"https://google.fr/goto?url=opaque"}]
@@ -112,6 +124,7 @@ def exercise(base, output, browser_path, brand, live, counter_question):
         p.screenshot(path=output/"mobile.jpg", quality=82, full_page=True)
         if not live:
             expect(p.locator("#rank")).to_have_text("Nº 7")
+            expect(p.locator("#other-domains")).to_have_text("Nº 4 · support.solenia.be")
             counts = {k:len(v) for k,v in requests.items()}
             p.locator("#domain-label").click()
             p.locator("#site").fill("another.org")
@@ -144,6 +157,10 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             expect(p.locator("#domain-label")).to_have_text("Site repéré · solenia.fr")
             expect(p.locator("#rank")).to_have_text("Site absent")
             assert any("site officiel" in q for q in requests["tavily"])
+            mode["tavily"] = "wiki"
+            p.goto(base+"/analyse.html?lang=fr#marque=Orbe")
+            expect(p.locator("#domain-label")).to_have_text("Site selon Wikidata · orbe.org")
+            expect(p.locator("#rank")).to_have_text("Site absent")
             mode["tavily"] = "ok"
             p.goto(records[0]["replay"])
             expect(p.locator("#rank")).to_have_text("Nº 7")
