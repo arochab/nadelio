@@ -9,7 +9,10 @@ byId('language').href = languageLink.href;
 if (english) {
   document.documentElement.lang = 'en';
   document.title = 'Nadelio | Compare a Google result with an AI answer';
-  byId('language').textContent = 'Français';
+  byId('language').textContent = 'FR';
+  byId('brand').placeholder = 'E.g. Notion';
+  byId('question').placeholder = 'E.g. Which backpack should I buy for cycling to work?';
+  byId('poster').href = '/atlas.html?lang=en';
   document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en; });
 }
 const prefill = new URLSearchParams(location.hash.slice(1));
@@ -17,6 +20,110 @@ byId('brand').value = (prefill.get('marque') || '').slice(0, 160);
 byId('domain').value = (prefill.get('site') || '').slice(0, 300);
 byId('context').value = (prefill.get('marche') || '').slice(0, 200);
 let note = '';
+let activeBrand = '';
+let archiveIndex;
+const initialHint = byId('entry-hint').textContent;
+const examples = fetch('/exemple/example.json', {signal: window.AbortSignal?.timeout?.(2500)})
+  .then(async response => {
+    if (!response.ok) return null;
+    const data = await response.json();
+    return Array.isArray(data.ranking) && Array.isArray(data.queries) ? data : null;
+  })
+  .catch(() => null);
+function findExample(name) {
+  return archiveIndex?.ranking.find(row => typeof row?.brand === 'string' && row.brand.toLowerCase() === name.toLowerCase());
+}
+function updateEntryHint() {
+  const row = findExample(byId('brand').value.trim());
+  byId('continue-label').textContent = row ? t('Voir l’exemple', 'View example') : t('Commencer', 'Get started');
+  byId('entry-hint').textContent = row
+    ? row.brand + t(' figure dans l’exemple préchargé. Voir son rang Google et sa place chez Claude.', ' appears in the built-in example. See its Google rank and its position in Claude’s answer (FR).')
+    : initialHint;
+}
+examples.then(data => {
+  archiveIndex = data;
+  updateEntryHint();
+  if (data) renderRankProof(data, t);
+  else byId('proof-reading').textContent = t('L’exemple n’a pas pu être chargé. Vous pouvez comparer vos propres résultats.', 'The example could not load. You can still compare your own observations.');
+});
+byId('brand').addEventListener('input', updateEntryHint);
+
+function openWorkspace(brand, moveFocus) {
+  if (activeBrand && activeBrand !== brand) {
+    byId('audit').reset();
+    resetResult();
+  }
+  activeBrand = brand;
+  byId('brand').value = brand;
+  byId('work-brand').textContent = brand;
+  byId('start').hidden = true;
+  byId('work').hidden = false;
+  document.querySelector('.skip').href = '#question';
+  byId('language').hash = new URLSearchParams({marque: brand, site: byId('domain').value, marche: byId('context').value});
+  syncQuestionTools();
+  if (moveFocus) byId('question').focus();
+}
+
+byId('brand-start').addEventListener('submit', async event => {
+  event.preventDefault();
+  const field = byId('brand');
+  const name = field.value.trim();
+  if (!name) {
+    field.value = '';
+    field.reportValidity();
+    return;
+  }
+  if (name === activeBrand) {
+    openWorkspace(name, true);
+    return;
+  }
+  const submit = byId('continue');
+  submit.disabled = true;
+  submit.setAttribute('aria-busy', 'true');
+  byId('continue-label').textContent = t('Ouverture…', 'Opening…');
+  await examples;
+  submit.disabled = false;
+  submit.removeAttribute('aria-busy');
+  updateEntryHint();
+  if (name !== field.value.trim()) return;
+  const row = findExample(name);
+  if (row) {
+    const index = archiveIndex.queries.findIndex(query => row.cells?.[query]?.rank || row.ai_cells?.[query]?.rank);
+    if (index >= 0) {
+      location.assign('/exemple/?' + new URLSearchParams({b: row.brand, q: index}));
+      return;
+    }
+  }
+  openWorkspace(name, true);
+});
+byId('edit-brand').addEventListener('click', () => {
+  byId('work').hidden = true;
+  byId('start').hidden = false;
+  document.querySelector('.skip').href = '#brand';
+  byId('language').hash = '';
+  byId('brand').focus();
+  byId('brand').select();
+});
+
+function syncQuestionTools() {
+  const question = byId('question').value.trim();
+  const google = byId('open-google');
+  google.hidden = byId('copy-question').hidden = !question;
+  byId('copy-status').textContent = '';
+  if (question) google.href = 'https://www.google.com/search?' + new URLSearchParams({q: question});
+  else google.removeAttribute('href');
+}
+byId('question').addEventListener('input', syncQuestionTools);
+byId('copy-question').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(byId('question').value.trim());
+    byId('copy-status').textContent = t('Question copiée.', 'Question copied.');
+  } catch {
+    byId('question').select();
+    byId('copy-status').textContent = t('Question sélectionnée. Utilisez la commande Copier.', 'Question selected. Use the Copy command.');
+  }
+});
+if (byId('brand').value.trim()) openWorkspace(byId('brand').value.trim(), false);
 
 function readUrl(raw, allowBare) {
   const value = raw.trim();

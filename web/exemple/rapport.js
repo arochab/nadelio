@@ -457,9 +457,13 @@ async function openExample() {
   const response = await fetch('example.json');
   if (!response.ok) throw new Error('sample unavailable');
   const sample = await response.json();
-  element('brand-name').textContent = sample.brand;
   const ranking = Array.isArray(sample.ranking) ? sample.ranking : [];
-  const focus = ranking.find(row => row.brand === sample.brand);
+  const params = new URLSearchParams(location.search);
+  const focus = ranking.find(row => row.brand === params.get('b')) || ranking.find(row => row.brand === sample.brand);
+  const brand = focus?.brand || sample.brand;
+  document.title = 'Nadelio | ' + brand + ' sur Google et chez Claude (exemple)';
+  element('brand-name').textContent = brand;
+  element('fresh-reading').hash = new URLSearchParams({marque:brand});
   const picker = element('questions');
   const source = element('archive-source').href;
   let note;
@@ -472,10 +476,10 @@ async function openExample() {
     const googleText = Number.isInteger(googleRank) && googleRank > 0 ? 'rang ' + googleRank + ' sur Google' : 'rang Google indisponible';
     const claudeText = Number.isInteger(aiRank) && aiRank > 0 ? 'mention ' + aiRank + ' chez Claude' : 'rang de mention chez Claude indisponible';
     const summary = element('query-summary');
-    summary.textContent = '« ' + query + ' » : ' + sample.brand + ', ' + googleText + ', ' + claudeText + '.';
+    summary.textContent = '« ' + query + ' » : ' + brand + ', ' + googleText + ', ' + claudeText + '.';
     summary.hidden = false;
     element('google-rank').textContent = Number.isInteger(googleRank) && googleRank > 0 ? 'Rang ' + googleRank : 'Rang indisponible';
-    element('google-desc').textContent = 'Page de ' + sample.brand + ' dans les résultats enregistrés';
+    element('google-desc').textContent = google ? 'Page de ' + brand + ' dans les résultats enregistrés' : 'Aucune position conservée pour cette marque et cette recherche.';
     const link = element('google-link');
     link.hidden = !google;
     if (google) { link.href = google.link; link.textContent = google.title; }
@@ -489,9 +493,10 @@ async function openExample() {
       return item;
     }));
     note = [
-      'Nadelio | ' + sample.brand, query, '',
+      'Nadelio | ' + brand, query, '',
       'Google : ' + (googleText + (google ? ' | ' + google.title + ' | ' + google.link : '')),
-      'Claude : ' + (mentions.length ? mentions.map(row => row.ai_cells[query].rank + '. ' + row.brand).join(', ') : 'ordre indisponible'),
+      'Claude : ' + claudeText,
+      'Marques dans la réponse : ' + (mentions.length ? mentions.map(row => row.ai_cells[query].rank + '. ' + row.brand).join(', ') : 'ordre indisponible'),
       '', 'Exemple préchargé sans date de collecte. Transcription indisponible. Nombre de passages par question et fréquence de mention inconnus.',
       'Source : ' + source
     ].join('\n');

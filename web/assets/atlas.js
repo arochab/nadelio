@@ -97,6 +97,7 @@ function chooseView(view) {
   if(select.selectedIndex) url.searchParams.set('q',String(select.selectedIndex));
   else url.searchParams.delete('q');
   if(view) url.searchParams.set('vue','claude');
+  else if (url.pathname === '/') url.searchParams.set('vue','google');
   else url.searchParams.delete('vue');
   history.replaceState(null,'',url);
   url.searchParams.set('lang',en?'fr':'en');ui('language').href=url.href;

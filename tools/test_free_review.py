@@ -27,8 +27,12 @@ def exercise(base, output, browser_path, paused):
         p.route("**/*", keep_free)
         assert p.goto(base + "/?lang=fr").ok
         if paused:
-            p.get_by_role("button", name="Comparer sans frais").wait_for()
-            assert p.get_by_text("La collecte automatique est en pause.", exact=False).is_visible()
+            brand = p.get_by_role("textbox", name="Nom de votre marque")
+            brand.wait_for()
+            brand.fill("   ")
+            brand.press("Enter")
+            assert brand.evaluate("el => !el.validity.valid") and p.locator("#work").is_hidden()
+            assert p.goto(base + "/?vue=google&lang=fr").ok
             assert p.locator(".ndl-run, .ndl-deep-cta").count() == 0
             p.locator("#query").select_option("1")
             assert p.locator("#g").inner_text() == "1" and p.locator("#a").inner_text() == "1"
@@ -39,19 +43,25 @@ def exercise(base, output, browser_path, paused):
                 p.locator("#export").click()
             second_note = second_question.value.path().read_text(encoding="utf-8")
             assert "notion alternative" in second_note and "rang 1 sur Google" in second_note
-            assert p.goto(base + "/?lang=fr").ok
+            assert p.goto(base + "/atlas.html?lang=fr").ok
             p.locator("#query").select_option("0")
             assert p.locator("#g").inner_text() == "3" and p.locator("#a").inner_text() == "1"
         else:
             p.get_by_role("link", name="Comparer sans frais").wait_for()
             assert p.get_by_role("button", name="Audit automatique").is_visible()
-        p.screenshot(path=output / "accueil.jpg", quality=78)
-        p.locator("#ndl-input").fill("Éclat+")
-        p.locator("#ndl-input").press("Enter")
-        p.wait_for_url("**/releve.html*")
+        if paused:
+            p.goto(base + "/?lang=fr")
+        field = p.locator("#brand" if paused else "#ndl-input")
+        field.fill("Éclat+")
+        field.press("Enter")
+        p.locator("#audit").wait_for()
         assert p.locator("#brand").input_value() == "Éclat+"
         p.locator("#domain").fill("eclat.example")
         p.locator("#question").fill("Quelle offre comparer ?")
+        assert p.locator("#open-google").get_attribute("href") == "https://www.google.com/search?q=Quelle+offre+comparer+%3F"
+        p.context.grant_permissions(["clipboard-read","clipboard-write"], origin=base)
+        p.locator("#copy-question").click()
+        assert p.evaluate("navigator.clipboard.readText()") == "Quelle offre comparer ?"
         p.locator("#urls").fill("https://faux-eclat.example/a\nhttps://catalogue.eclat.example/offre")
         p.locator("#answer").fill("Éclat+ est cité. Ici éclatant désigne autre chose.")
         p.locator("#assistant").fill("Réponse synthétique de recette")
@@ -87,9 +97,16 @@ def exercise(base, output, browser_path, paused):
         p.locator("#answer").fill("")
         submit.click()
         assert "au moins un relevé" in p.locator("#error").inner_text()
+        p.locator("#edit-brand").click()
+        p.locator("#brand").fill("Bureau Boréal")
+        p.locator("#brand").press("Enter")
+        p.locator("#question").wait_for()
+        assert p.locator("#work-brand").inner_text() == "Bureau Boréal"
+        assert not p.locator("#domain").input_value() and not p.locator("#question").input_value()
         p.set_viewport_size({"width": 360, "height": 780})
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        assert p.goto(base + "/releve.html?lang=en").ok
+        assert p.goto(base + "/releve.html?lang=en#marque=Other&site=other.example&marche=UK").ok
+        assert p.locator("#domain").input_value() == "other.example" and p.locator("#context").input_value() == "UK"
         assert p.get_by_role("button", name="Compare my observations").is_visible()
         assert p.goto(base + "/cas/?cas=sncf#dossier").ok
         assert p.locator("#menu button").count() == 12
@@ -102,6 +119,29 @@ def exercise(base, output, browser_path, paused):
             p.locator("#export").click()
         example.value.save_as(output / "note-notion.txt")
         assert "Google" in (output / "note-notion.txt").read_text(encoding="utf-8")
+        for brand, rank, mention in [("Notion",3,1),("Asana",2,2),("ClickUp",4,3),("Obsidian",2,2),("Coda",6,3)]:
+            p.goto(base + "/releve.html?lang=fr")
+            p.locator("#brand").fill(brand.lower())
+            p.locator("#brand").press("Enter")
+            p.wait_for_url("**/exemple/?**")
+            p.locator("#export").wait_for()
+            assert p.locator("#brand-name").inner_text() == brand
+            assert p.locator("#google-rank").inner_text() == "Rang " + str(rank)
+            assert p.locator("#claude-rank").inner_text() == "Mention " + str(mention)
+        p.locator("#questions label").first.click()
+        assert p.locator("#google-rank").inner_text() == "Rang indisponible"
+        assert p.locator("#claude-rank").inner_text() == "Rang indisponible"
+        with p.expect_download() as coda:
+            p.locator("#export").click()
+        assert "Nadelio | Coda" in coda.value.path().read_text(encoding="utf-8")
+        p.locator("#fresh-reading").click()
+        p.locator("#question").wait_for()
+        assert p.locator("#work-brand").inner_text() == "Coda"
+        p.route("**/exemple/example.json", lambda route: route.fulfill(status=503,body=""))
+        p.goto(base + "/releve.html?lang=fr")
+        p.locator("#brand").fill("Notion")
+        p.locator("#brand").press("Enter")
+        p.locator("#question").wait_for(timeout=5000)
         assert not errors, errors
         assert not attempted, attempted
         browser.close()
@@ -110,6 +150,7 @@ def exercise(base, output, browser_path, paused):
               "layout_360": True, "english": True, "gallery": 12,
               "preloaded_notion": "Google 3, Claude 1, note downloaded",
               "automatic_home_paused": paused, "provider_requests": attempted, "javascript_errors": errors}
+    result.update(example_brand_searches=5, clipboard_question=True, example_outage_manual_fallback=True)
     (output / "recette.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result))
 

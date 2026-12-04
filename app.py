@@ -2279,24 +2279,14 @@ def api_cron_monitor():
 # ---------------------------------------------------------------------------
 @app.route("/")
 def index():
-    """The homepage is the bounded-measurement instrument (web/v2.html).
-
-    Served from the same stamped copy as /v2, so a returning visitor can never
-    pair a fresh HTML with a stale script (see _ASSET_VERSION), and no-cache so
-    the pairing is always the current deploy's.
-
-    Stripe returns land here (/?paid=<session>&brand=..., /?sub=<session>) and
-    the page's bootstrap resumes them; that path is the reason this route must
-    never serve anything that cannot handle those params.
-
-    The previous homepage stays reachable at /index.html (Flask serves web/ at
-    the root), so reverting this switch is this one function.
-    """
+    """Open the free comparison on public hosts and preserve audit and payment returns."""
     public_hosts = {"nadelio.com", "www.nadelio.com", "brandpulseapp.onrender.com"}
     auto_setting = os.environ.get("NADELIO_HOME_AUTO_AUDIT")
     paused = auto_setting == "0" or (auto_setting is None and request.host.split(":")[0] in public_hosts)
     if paused and not {"paid", "sub", "brand"}.intersection(request.args):
-        response = send_from_directory("web", "atlas.html")
+        # Links shared from the lenticular print retain their selected face and question.
+        page = "atlas.html" if {"vue", "q"}.intersection(request.args) else "releve.html"
+        response = send_from_directory("web", page)
         response.headers["Cache-Control"] = "no-cache, must-revalidate"
         return response
     if _V2_HTML is None:

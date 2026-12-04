@@ -25,17 +25,35 @@ def exercise(base, output, executable):
         page.route("**/*", protect)
         for width in widths:
             page.set_viewport_size({"width":width,"height":768 if width == 1366 else 844})
-            for path in ["/?lang=fr","/exemple/","/releve.html?lang=fr","/cas/","/avant-apres.html"]:
+            for path in ["/?lang=fr","/atlas.html?lang=fr","/exemple/","/releve.html?lang=fr","/cas/","/avant-apres.html"]:
                 assert page.goto(base+path).ok
                 page.evaluate("document.fonts.ready")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
                 if path == "/?lang=fr":
+                    weave = page.locator("#proof-weave").bounding_box()
+                    names = page.locator("#proof-ai").bounding_box()
+                    assert weave and names and weave["x"] + weave["width"] <= names["x"] + 1
+                    for selector in ("#brand", "#continue", "#try-example"):
+                        box = page.locator(selector).bounding_box()
+                        assert box and 0 <= box["y"] and box["y"]+box["height"] <= page.viewport_size["height"], (width, selector, box)
+                    assert page.locator("#work").is_hidden()
+                if path == "/atlas.html?lang=fr":
                     page.locator("#query:enabled").wait_for()
                     assert page.locator("#a").inner_text() == "1"
                     if width in (390,1366):
                         assert page.locator("#instrument-note").bounding_box()["y"] < page.viewport_size["height"]-18
         page.set_viewport_size({"width":390,"height":844})
         page.goto(base+"/?lang=fr")
+        page.locator("#proof-query").wait_for()
+        assert page.locator("#proof-google .focused .place").inner_text() == "3"
+        assert page.locator("#proof-ai .focused .place").inner_text() == "1"
+        page.locator("#proof-query").select_option(index=1)
+        assert page.locator("#proof-google .focused .place").inner_text() == "1"
+        assert "Obsidian" in page.locator("#proof-ai").inner_text()
+        page.locator("#try-example").click()
+        page.locator("#questions input:checked").wait_for(state="attached")
+        assert page.locator("#questions input:checked").input_value() == "notion alternative"
+        page.goto(base+"/atlas.html?lang=fr")
         page.locator("#query:enabled").wait_for()
         plate = page.locator("#plate").bounding_box()
         x, y = plate["x"]+plate["width"]*.7, plate["y"]+plate["height"]*.5
@@ -62,7 +80,7 @@ def exercise(base, output, executable):
             images.append(data)
         assert images[0] != images[1]
         assert page.locator("#evidence-items a").get_attribute("href") == "https://notion.so/compare"
-        page.goto(base+"/?lang=fr")
+        page.goto(base+"/atlas.html?lang=fr")
         for _ in range(12):
             page.keyboard.press("Tab")
             if page.locator("#ndl-demo-link").evaluate("el=>el===document.activeElement"):
@@ -98,15 +116,16 @@ def exercise(base, output, executable):
                 assert img.evaluate("el=>el.decode().then(()=>el.naturalWidth>0)")
         assert page.locator("#references tbody tr").count()==11
         page.route("**/exemple/example.json", lambda route: route.fulfill(status=503,body=""))
-        page.goto(base+"/?lang=en")
+        page.goto(base+"/?lang=en&vue=google")
         page.get_by_text("Archive unavailable.",exact=False).wait_for()
         assert page.locator("#g").inner_text()=="?" and page.locator("#query").is_disabled()
         assert not errors and not unexpected, (errors,unexpected)
         browser.close()
-    result={"site":base,"widths":widths,"surfaces":5,"visible_first_screen":[390,1366],
+    result={"site":base,"widths":widths,"surfaces":6,"brand_input_submit_and_example_visible_at":widths,
             "keyboard_report_export":True,"question_survives_reload":True,"sncf_export":True,
             "print_drag":True,"view_and_query_survive_reload":True,"different_pngs_1440x1120":2,
             "paired_images":10,"references":11,"archive_failure_in_browser":True,
+            "homepage_compares_two_questions_from_sample":True,
             "unexpected_requests":unexpected,"js_errors":errors}
     output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(result))
