@@ -161,6 +161,12 @@ def verify(base, browser_path):
                     sibling.close()
             if scenario=="documented":
                 assert page.evaluate("""() => {
+                    const guides=[{title:"Choisir son premier instrument en 2026 : guide d'achat",url:'https://guide.example/achat',snippet:'Dorémia'}];
+                    const unwanted=buyingStudy.collect({related:["Quelle est l'aide disponible pour l'achat d'un instrument de musique ?"]},
+                      {keys:['instrument'],vocabulary:new Set(['musique'])},'Dorémia','doremia.fr');
+                    return !unwanted.length && buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr')[0].question==='Comment choisir son premier instrument en 2026 ?';
+                }""")
+                assert page.evaluate("""() => {
                     const guides=[{title:'Guide des parfums Dorémia : comment choisir',url:'https://guide.example/parfums',snippet:'Dorémia'},
                       {title:'Chaussures Dorémia : guide pour bien les choisir',url:'https://guide.example/paires',snippet:'Dorémia'},
                       {title:'Polos, chaussures et maroquinerie',url:'https://doremia.fr',snippet:''}];

@@ -4,6 +4,7 @@
 const buyingStudy = (() => {
   const fold = value => String(value || '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/œ/g,'oe');
   const words = value => fold(value).match(/[a-z0-9]+/g) || [];
+  const supportQuestion=text=>/\b(?:aides? (?:disponible|financiere|a l'achat)|subvention|remboursement|reparer|service apres.vente|demande de prise en charge)\b/.test(fold(text));
   async function documentedOffer(name) {
     const fetchJson=async url=>{
       const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
@@ -115,6 +116,7 @@ const buyingStudy = (() => {
       const q=String(text || '').replace(/\s+/g,' ').trim();
       if (q.length<14 || q.length>200 || !q.endsWith('?') || !cleanTopic(q,name,domain)) return;
       const normal=fold(q);
+      if (supportQuestion(q)) return;
       if (!/^(quel(?:le)?s?|comment|ou |combien|vaut.il|faut.il|que choisir|que vaut|lequel|laquelle|peut.on)\b/.test(normal)) return;
       if (!/\b(choisi\w*|achet\w*|compar\w*|meilleur\w*|conseill\w*|recommand\w*|prix|budget|privileg\w*|prefer\w*|opter|rapport qualite|plus adapt\w*|le moins cher|la moins chere)\b/.test(normal) &&
           !/^quel(?:le)?s?\b.{3,75}\bpour\b/.test(normal)) return;
@@ -216,12 +218,13 @@ const buyingStudy = (() => {
       };
       for (const part of parts) {
         const found=part.match(/^(quell?e?s?\b[^?!|:<>]{3,110}|comment (?:bien )?choisir\b[^?!|:<>]{3,110})\s*\?/iu) ||
-          part.match(/^(comment (?:bien )?choisir [\p{L}][\p{L} ’'-]{3,100})$/iu);
+          part.match(/^(comment (?:bien )?choisir [\p{L}][\p{L} ’'-]{3,100})$/iu) ||
+          part.match(/^(choisir (?:son|sa|ses|un|une|des) [\p{L}][\p{L}\d ’'-]{3,95})$/iu);
         if (!found) continue;
         const bare=withoutBrand(found[1]).replace(/\s*\?$/,'').trim();
-        const q=bare+' ?';
+        const q=(/^choisir /iu.test(bare)?'Comment '+bare.charAt(0).toLowerCase()+bare.slice(1):bare)+' ?';
         const normal=fold(q);
-        if (!/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
+        if (supportQuestion(q) || !/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
             !words(q).some(w=>/^[a-z]{4,}$/.test(w) && !ignored.has(w) && !/^(modeles?|gammes?|references?|faut|doit|annees?|selon|selection|options?|depuis|compar\w*|critere[s]?)$/.test(w)) ||
             /\b(?:oublie|notice|panne|reparer|occasion de)\b/.test(normal) ||
             q.split(/\s+/).slice(1).some(w=>/^[A-ZÀ-Þ][\p{L}\d-]*/u.test(w)) || !cleanTopic(q,name,site)) continue;
@@ -232,9 +235,10 @@ const buyingStudy = (() => {
         const phrase=part.match(/^(?:guide d['’]achat\s*(?:des?|du|pour les|pour|[:])?\s+|comparatif des?\s+)([\p{L}][\p{L}\s’'-]{3,90})/iu)?.[1] ||
           (brandMatches(name,part).length && /\b(?:guide|choisir|comparatif)\b/i.test(heading) ? part.match(/^(.{4,70}?)\s*:\s*/u)?.[1] : '');
         if (!phrase) continue;
-        const noun=withoutBrand(phrase).replace(/^guide (?:des|du|de la|de l[’']|de)\s*/iu,'').replace(/^(?:les|des|du|un|une|le|la)\s+/iu,'').replace(/\s+(?:en 20\d\d|pour tous les|dans ce guide).*$/iu,'').trim();
+        const noun=withoutBrand(phrase).replace(/^(?:guide (?:des|du|de la|de l[’']|de)|meilleur(?:e)?s?)\s*/iu,'').replace(/^(?:les|des|du|un|une|le|la)\s+/iu,'').replace(/\s+(?:en 20\d\d|pour tous les|dans ce guide).*$/iu,'').trim();
+        const sentenceCase=pages.some(p=>(p.snippet || '').includes(noun.toLocaleLowerCase('fr')));
         if (!noun || noun.split(/\s+/).length>8 || !words(noun).some(w=>w.length>=4 && !ignored.has(w)) ||
-            /(?:[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]|[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b)/u.test(noun) ||
+            (!sentenceCase && /[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]/u.test(noun)) || /[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b/iu.test(noun) ||
             !cleanTopic(noun,name,site)) continue;
         const join=/^[aeiouyàâéèêëîïôùûü]/iu.test(noun)?'d’':'de ';
         const q='Que me conseillez-vous pour l’achat '+join+noun.toLocaleLowerCase('fr')+' ?';
