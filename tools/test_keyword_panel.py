@@ -86,6 +86,26 @@ def verify(base, executable):
         assert "Citiz (citiz.coop) · Google · Nº 1 / 9" in text and "Getaround (getaround.com) · Google · Absent / 9" in text
         page.locator("#engine").select_option("overview")
         assert "Aperçu IA Google" in page.locator("#peer-result").inner_text()
+        # A rephrased live query can still compare AI answers when Google is unavailable.
+        page.route("https://mcp.litescrape.com/**", lambda route: route.fulfill(status=429, json={"error":"quota"}))
+        page.route("https://api.tavily.com/**", lambda route: route.fulfill(json={"answer":"Getaround.", "results":[]}))
+        page.goto(base + "/?lang=fr")
+        page.locator("#brand").fill("Citiz")
+        page.locator("#continue").click()
+        page.locator("#observation[data-state=complete]").wait_for()
+        page.locator("#edit-question").click()
+        page.locator("#live-question").fill(readings["mobilite-precision"]["question"])
+        page.locator("#run").click()
+        page.locator("#observation[data-state=complete]").wait_for()
+        page.locator("#peer summary").click()
+        page.locator("#peer-brand").fill("Getaround")
+        page.locator("#peer-domain").fill("getaround.com")
+        page.locator("#peer-form button").click()
+        partial = page.locator("#peer-result").inner_text()
+        assert "Getaround (getaround.com) · Google · Indisponible · Citée" in partial
+        page.locator("#saved-match").click()
+        page.locator("#observation[data-state=complete]").wait_for()
+        assert "releve=mobilite-precision" in page.url and page.locator("#rank").inner_text() == "Nº 1"
         assert not errors, errors
         browser.close()
         print(json.dumps({"base":base,"brands":subjects,"complete_numeric_reports":len(subjects),"csv_rows":len(records),"source_combinations":30,"errors":errors},ensure_ascii=False))

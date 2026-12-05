@@ -414,17 +414,29 @@ function completeReading() {
   el('report-type').textContent = t('Relevé du ','Observed ')+now.toLocaleString(english?'en-GB':'fr-FR',{dateStyle:'short',timeStyle:'short'});
   el('edit-question').hidden = false;
   updateProgress();
-  if (!english && (!snapshot.google || !(snapshot.ai?.answer || snapshot.google?.overview))) offerSavedReading(snapshot);
+  if (!english && (!snapshot.google?.rows?.length || !engineAnswer()?.answer)) offerSavedReading(snapshot);
 }
 
 async function offerSavedReading(current) {
   const slug=brand.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   if (!slug) return;
-  if(selectedSource?.panel && current.origin===selectedSource && current.question===selectedSource.original && new URL(selectedSource.url).searchParams.get('domaine')===site) {
-    const link=el('saved-match');
-    link.href=selectedSource.url;link.textContent=t('Ouvrir le relevé vérifié du 5 décembre','Read the verified 5 December observation');link.hidden=false;
-    return;
-  }
+  try {
+    const response=await fetch(archiveFile('intentions'));
+    if (snapshot!==current) return;
+    if (response.ok) {
+      const packet=await response.json();
+      if (snapshot!==current) return;
+      const entry=Object.entries(packet.readings).find(([key,record])=>
+        record.question===current.question && panelReading(packet,key,site));
+      if (entry) {
+        const link=el('saved-match');
+        link.href='/analyse.html?'+new URLSearchParams({lang:'fr',serie:'intentions',releve:entry[0],domaine:site,moteur:currentEngine()});
+        link.textContent=t('Ouvrir le relevé vérifié du 5 décembre','Read the verified 5 December observation');
+        link.hidden=false;
+        return;
+      }
+    }
+  } catch { /* Older observations may still be available. */ }
   const sets=[['comparaisons','complet'],['lecture','http'],['terrain','']];
   for (const [file,series] of sets) {
     try {
@@ -496,7 +508,7 @@ function peerNotes() {
   })];
 }
 function renderPeer() {
-  el('peer').hidden=!(snapshot?.google?.rows?.length && site);
+  el('peer').hidden=!(site && (snapshot?.google?.rows?.length || engineAnswer()?.answer));
   el('peer-result').textContent=peerNotes().join('\n');
 }
 el('peer-form').addEventListener('submit',event=>{
