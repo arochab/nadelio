@@ -42,6 +42,7 @@ function clearReading() {
 }
 
 async function searchTavily(question, options = {}) {
+  const frenchStudy=query.get('mode')==='achat' && !english;
   const request = new AbortController();
   if (!options.include_domains) tavilyRequests.add(request);
   const timer = setTimeout(() => request.abort(), 22000);
@@ -49,10 +50,13 @@ async function searchTavily(question, options = {}) {
     const response = await fetch('https://api.tavily.com/search', {
       method:'POST', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', cache:'no-store',
       headers:{'Content-Type':'application/json','X-Tavily-Access-Mode':'keyless'},
-      body:JSON.stringify({query:question,search_depth:'basic',max_results:5,include_answer:'basic',...options}),
+      body:JSON.stringify({query:question,search_depth:'basic',max_results:5,include_answer:'basic',...(frenchStudy ? {language:'fr',filter_by_language:true,country:'france'} : {}),...options}),
       signal:request.signal
     });
-    if (!response.ok) throw new Error([429,432,433,434].includes(response.status) ? 'quota' : 'service');
+    if (!response.ok) {
+      const code=await response.json().then(body=>body.error?.code).catch(()=>'');
+      throw new Error([429,432,433,434].includes(response.status) || code==='daily_cap_reached' ? 'quota' : 'service');
+    }
     const data = await response.json();
     if (!Array.isArray(data.results)) throw new Error('service');
     const pages = [];
@@ -100,6 +104,7 @@ let siteEdited = false;
 let siteSearch = '';
 let siteSource = '';
 let identifyError = '';
+let suggestedHosts = [];
 let sitePages = [];
 let lookupCompleted = false;
 let snapshot = null;
@@ -554,6 +559,7 @@ async function identifySite(version) {
     lookupCompleted = true;
     sitePages = result.pages;
     const named = result.answer.match(/(?:https?:\/\/|www\.)[^\s<>"()[\]]+/giu) || [];
+    suggestedHosts=[...new Set(named.map(s=>domainOf(s.replace(/[.,]+$/,''))).filter(host=>host && namedDomain(brand,host)))].slice(0,3);
     const cited = named.map(s => domainOf(s.replace(/[.,]+$/,''))).find(host =>
       host && result.pages.some(p => domainOf(p.url) === host) &&
       (suggestedDomain(brand,[{url:'https://'+host}]) ||

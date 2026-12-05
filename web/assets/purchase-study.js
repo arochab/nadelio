@@ -34,25 +34,28 @@ async function runPurchaseStudy() {
   const google=q=>searchGoogle(q,'fr','fr',AbortSignal.timeout(70000));
   function render(row) {
     const article=document.createElement('article');
-    const s=querySignals(row,brand,site,'tavily');
+    row.engine=!row.ai?.answer && row.google?.overview?.answer?'overview':'tavily';
+    const engine=row.engine==='overview'?'Aperçu IA Google':'Tavily';
+    const s=querySignals(row,brand,site,row.engine);
     const metrics=create('div','');metrics.className='purchase-metrics';
     const rank=s.total ? signalRank(s)+' sur '+s.total+' résultats' : row.googleError==='quota'?'Quota gratuit atteint':'Indisponible';
     const mention=s.text?mentionText(s):row.aiError==='quota'?'Quota gratuit atteint':'Réponse indisponible';
-    for (const [label,value] of [['Google France',rank],['Tavily · réponse IA',mention]]) {
+    for (const [label,value] of [['Google France',rank],[engine+' · réponse IA',mention]]) {
       const box=create('div','');box.append(create('small',label),create('strong',value));metrics.append(box);
     }
     article.append(create('small',row.form),create('h3',row.question),metrics);
     const details=document.createElement('details');
     details.append(create('summary','Lire la réponse et les pages reçues'));
     if (s.text) details.append(create('blockquote',s.text));
-    if (s.sources.length) {details.append(create('h4','Pages renvoyées par Tavily'));addLinks(details,s.sources);}
+    if (s.sources.length) {details.append(create('h4','Pages sources · '+engine));addLinks(details,s.sources);}
+    if (row.engine==='overview') details.append(create('p',row.aiError==='quota'?'Quota gratuit de Tavily atteint. Google a fourni cet aperçu IA.':'Tavily n’a pas fourni de réponse. Google a fourni cet aperçu IA.'));
     if (row.google?.rows.length) {details.append(create('h4','Résultats naturels Google'));addLinks(details,row.google.rows);}
     if (!s.text && !s.total) details.append(create('p','Aucun résultat exploitable reçu pour cette formulation.'));
     if (s.text) {
       const passage=sourcePassage(s) || s.text.match(/^[\s\S]{1,240}(?:[.!?](?:\s|$)|$)/u)?.[0] || s.text.slice(0,200)+'…';
       article.append(create('p',passage.trim()));
     }
-    const replay='/analyse.html?lang=fr#'+new URLSearchParams({marque:brand,site,question:row.question});
+    const replay='/analyse.html?lang=fr&mode=achat&moteur='+row.engine+'#'+new URLSearchParams({marque:brand,site,question:row.question});
     const replayLink=document.createElement('a');replayLink.href=replay;replayLink.textContent='Rejouer ces mots';
     details.append(replayLink);
     article.append(details);list.append(article);
@@ -61,17 +64,48 @@ async function runPurchaseStudy() {
   try {
     status.textContent='Recherche du site et de son offre…';
     await identifySite(revision);
+    if (identifyError==='quota') errors.add('Tavily');
+    let catalogue={answer:'',pages:[]};
+    if (!site && !errors.has('Tavily')) {
+      const lookup=brand+' France site officiel catalogue boutique produits et services';
+      const options={max_results:7};
+      if (suggestedHosts.length) options.include_domains=suggestedHosts;
+      try {
+        catalogue=await searchTavily(lookup,options);
+        const official=catalogue.pages.filter(p=>brandMatches(brand,p.title).length && namedDomain(brand,domainOf(p.url)));
+        site=suggestedHosts.find(host=>official.some(p=>belongsToSite(domainOf(p.url),host))) || suggestedDomain(brand,official,'fr') || '';
+        report.discovery.push({service:'Tavily',query:lookup,domains:suggestedHosts,pages:official.map(({title,url})=>({title,url}))});
+      } catch(e) {report.discovery.push({service:'Tavily',query:lookup,error:noteError('Tavily',e)});}
+    }
+    if (!site) {
+      const lookup=brand+' France site officiel catalogue';
+      try {
+        const found=await google(lookup);
+        const pages=found.rows.filter(p=>p.url && brandMatches(brand,p.title).length && namedDomain(brand,p.domain));
+        site=suggestedDomain(brand,pages,'fr') || '';
+        sitePages=sitePages.concat(pages);
+        report.discovery.push({service:'Google',query:lookup,pages:pages.map(({title,url})=>({title,url}))});
+      } catch(e) {report.discovery.push({service:'Google',query:lookup,error:noteError('Google',e)});}
+    }
     report.site=site;
     if (!site) {finish('empty','Le site officiel n’a pas pu être identifié. Impossible d’attribuer un rang à cette marque.');return;}
     const source=el('purchase-source');
     const categoryQuery='Quels types de produits ou de services propose '+brand+' en France ? Reprenez en français les noms de catégories utilisés dans son catalogue.';
-    let catalogue={answer:'',pages:[]};
-    if (identifyError==='quota') errors.add('Tavily');
-    if (!errors.has('Tavily')) {
+    if (!errors.has('Tavily') && !catalogue.pages.some(p=>belongsToSite(domainOf(p.url),site))) {
       try {catalogue=await searchTavily(categoryQuery,{include_domains:[site],max_results:6});}
       catch(e) {report.catalogueError=noteError('Tavily',e);}
     }
-    const topic=buyingStudy.topics([...new Map([...catalogue.pages,...sitePages].map(p=>[p.url,p])).values()],catalogue.answer,brand,site);
+    const pages=[...new Map([...catalogue.pages,...sitePages].map(p=>[p.url,p])).values()];
+    let topic=buyingStudy.topics(pages,catalogue.answer,brand,site);
+    if (!topic && !errors.has('Google')) {
+      const lookup='site:'+site+' catalogue collections produits services en français -inurl:/en/';
+      try {
+        const result=await google(lookup);
+        const french=result.rows.filter(p=>p.url && belongsToSite(p.domain,site));
+        topic=buyingStudy.topics(french,'',brand,site);
+        report.discovery.push({service:'Google',query:lookup,pages:french.map(({title,url})=>({title,url}))});
+      } catch(e) {report.discovery.push({service:'Google',query:lookup,error:noteError('Google',e)});}
+    }
     if (!topic) {finish('empty','Le site identifié est '+site+'. Les pages reçues ne permettent pas de choisir une catégorie à tester.');return;}
     report.topic={words:topic.seed,page:{url:topic.evidence.url,title:topic.evidence.title}};
     source.append(create('p','Mots repérés sur '+site+' : '+topic.seed+'. '));
@@ -80,6 +114,7 @@ async function runPurchaseStudy() {
     status.textContent='Recherche de questions publiées sur cette catégorie…';
     let candidates=[];
     try {
+      if (errors.has('Google')) throw Error('quota');
       const results=await google(queryText);
       const url='https://www.google.fr/search?'+new URLSearchParams({q:queryText,hl:'fr',gl:'fr'});
       candidates=buyingStudy.collect({query:queryText,url,related:results.related,pages:results.rows},topic,brand,site);
@@ -125,26 +160,29 @@ async function runPurchaseStudy() {
     const idx=signals.findIndex(s=>s.total && s.text && (!s.hit || !s.bodyMatches.length));
     const chosenIndex=idx>=0?idx:Math.max(0,signals.findIndex(s=>s.total && s.text));
     const row=report.readings[chosenIndex], s=signals[chosenIndex];
-    const plan=comparisonPlan({...row,engine:'Tavily'},brand,site,false,'fr');
+    const engine=row.engine==='overview'?'Aperçu IA Google':'Tavily';
+    const plan=comparisonPlan({...row,ai:row.engine==='overview'?row.google.overview:row.ai,engine},brand,site,false,'fr');
     report.action={question:row.question,title:plan.title,action:plan.action,comparison:plan.comparison,check:plan.check};
     action.hidden=false;
-    const answered=signals.filter(s=>s.text), mentioned=answered.filter(s=>s.bodyMatches.length);
-    const conclusion=answered.length ? 'Mentions de '+brand+' dans les réponses de Tavily : '+mentioned.length+' sur '+answered.length+'.'
-      : 'Aucune réponse IA reçue.';
+    const counts=['tavily','overview'].map(id=>{
+      const group=signals.filter((s,i)=>s.text && report.readings[i].engine===id);
+      return group.length ? (id==='tavily'?'Tavily':'Aperçu IA Google')+' cite '+brand+' dans '+group.filter(s=>s.bodyMatches.length).length+' réponse(s) sur '+group.length+'.' : '';
+    }).filter(Boolean);
+    const conclusion=counts.join(' ') || 'Aucune réponse IA reçue.';
     action.append(create('h2',complete ? 'Que faire ensuite ?' : 'Relevé à compléter'),create('p',conclusion),
       create('h3',plan.title),create('p',plan.action));
     if (complete) {
       action.append(create('p','Question à examiner : '+row.question));
       const peerIndex=report.readings.findIndex((r,i)=>i!==chosenIndex && r.intent===row.intent);
-      if (peerIndex>=0 && signals[peerIndex].total && signals[peerIndex].text) {
+      if (peerIndex>=0 && signals[peerIndex].total && signals[peerIndex].text && report.readings[peerIndex].engine===row.engine) {
         const peer=signals[peerIndex];
-        action.append(create('p','Pour l’autre formulation, '+site+' est '+(peer.hit?'au rang '+peer.hit.position:signalRank(peer).toLowerCase())+' sur '+peer.total+' résultats Google. Marque '+mentionText(peer).toLowerCase()+' par Tavily.'));
+        action.append(create('p','Pour l’autre formulation, '+site+' est '+(peer.hit?'au rang '+peer.hit.position:signalRank(peer).toLowerCase())+' sur '+peer.total+' résultats Google. Marque '+mentionText(peer).toLowerCase()+' dans la réponse de '+engine+'.'));
       }
       if (plan.target?.url) action.append(link(plan.target,'Ouvrir la page de '+site));
       else action.append(link(topic.evidence,'Ouvrir le catalogue de '+site));
       if (plan.comparison?.url) action.append(link(plan.comparison,'Comparer avec '+domainOf(plan.comparison.url)));
       if (s.text) action.append(create('p','Après la vérification, rejouez les mêmes formulations et comparez séparément les rangs et les mentions.'));
     }
-    finish(complete===tests.length?'complete':'partial',complete+' / '+tests.length+' formulations avec résultats Google et réponse Tavily · '+new Date(date).toLocaleDateString('fr-FR')+'.');
+    finish(complete===tests.length?'complete':'partial',complete+' / '+tests.length+' formulations avec résultats Google et réponse IA · '+new Date(date).toLocaleDateString('fr-FR')+'.');
   } catch(e) {finish('partial',report.readings.length?'Recherche interrompue. Les relevés reçus restent consultables.':'La recherche n’a pas pu aboutir. Aucun résultat de visibilité établi.');}
 }

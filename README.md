@@ -8,7 +8,7 @@ In the French public search, enter a brand and select **Comparer**. Nadelio iden
 
 Open a result to inspect the organic positions and the full Tavily answer. The report links to the question's source and suggests a page to check. Download the JSON to keep the wording, sources and readings. A question reported by Google or printed in a guide establishes where the wording came from. Its monthly volume and the identity of the people who searched for it are unknown.
 
-Each study tests up to two discovered questions. Anonymous provider quotas and unavailable source data can leave it incomplete. Each answer is one observation of Tavily. The configured Flask audit described below is a separate workflow.
+Each study tests up to two discovered questions. Anonymous provider quotas and unavailable source data can leave it incomplete. If Tavily has no answer and Google supplies an AI Overview for the same query, the report displays that text with its own label. Each wording is sampled once per engine. The configured Flask audit described below is a separate workflow.
 
 ![Nadelio demo](demo.gif)
 

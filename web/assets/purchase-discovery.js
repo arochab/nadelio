@@ -27,8 +27,17 @@ const buyingStudy = (() => {
   function topics(pages, answer, name, domain) {
     const found=new Map(), reply=new Set(words(answer).map(stem));
     const excluded=new Set([...words(name),...words(domain),...words('base gamme utilisation contenu condition politique besoin marques notre votre savoir découvrez partir côté propos type types produit disponible monde utilisation FAQ site page large catalogue général')]);
-    for (const p of pages.filter(p=>belongsToSite(domainOf(p.url),domain))) {
-      const titleWords=words(p.title), seen=new Set();
+    const french=pages.filter(p=>{
+      if (!belongsToSite(domainOf(p.url),domain)) return false;
+      const path=new URL(p.url).pathname;
+      if (/\/(?:en|de|it|es|ja)(?:[-_][a-z]{2})?(?:\/|$)/i.test(path) || /conditions.generales|mentions.legales|politique de|politique-de|general.terms|confidentialit|conditions de vente/i.test(fold(p.title)+' '+path)) return false;
+      return /(?:^|\/)fr(?:[-_][a-z]{2})?(?:\/|$)/i.test(path) || /[àéèêôçœ]|\b(les|nos|aux|du|pour|des|une|avec|de)\b/i.test(p.title) || domain.endsWith('.fr');
+    });
+    const vocabulary=new Set(french.flatMap(p=>words(p.title+' '+(p.snippet || '').slice(0,600))));
+    for (const p of french) {
+      const segments=p.title.split(/\s+[|·–—-]\s+|\s*[|]\s*/u);
+      const content=segments.filter(s=>!(segments.length>1 && brandMatches(name,s).length && words(s).length<=3));
+      const titleWords=words(content.join(' ')), seen=new Set();
       for (const [i,w] of titleWords.entries()) {
         const key=stem(w);
         if (w.length<3 || excluded.has(w) || ignored.has(w) || !/^[a-z]+$/.test(w) || seen.has(key)) continue;
@@ -49,13 +58,13 @@ const buyingStudy = (() => {
       for (const match of matches) {
         const tail=fold(match[2]);
         if (stem(fold(match[1]))!==lead.stem || ignored.has(tail) || excluded.has(tail) || !cleanTopic(match[0],name,domain)) continue;
-        return {seed:match[0].toLocaleLowerCase('fr'),keys:[lead.stem,stem(tail)],evidence};
+        return {seed:match[0].toLocaleLowerCase('fr'),keys:[lead.stem,stem(tail)],evidence,vocabulary};
       }
     }
     const companion=sorted.find(item=>item!==lead && reply.has(item.stem) && lead.pages.some(p=>item.pages.includes(p)));
     const evidence=(companion && lead.pages.find(p=>companion.pages.includes(p))) || lead.pages[0];
     const spelling=term=>evidence.title.match(/[\p{L}]+/gu)?.find(w=>stem(fold(w))===term.stem)?.toLocaleLowerCase('fr') || term.term;
-    return {seed:[lead,companion].filter(Boolean).map(spelling).join(' '), keys:[lead.stem,...(companion?[companion.stem]:[])],evidence};
+    return {seed:[lead,companion].filter(Boolean).map(spelling).join(' '), keys:[lead.stem,...(companion?[companion.stem]:[])],evidence,vocabulary};
   }
   function collect(discovery, topic, name, domain) {
     const choices=new Map();
@@ -68,6 +77,8 @@ const buyingStudy = (() => {
           !/^quel(?:le)?s?\b.{3,75}\bpour\b/.test(normal)) return;
       const tokens=words(q).map(stem);
       if (!tokens.includes(topic.keys[0])) return;
+      const proper=q.split(/\s+/).slice(1).filter(w=>/^[A-ZÀ-Þ][\p{L}\d-]+/u.test(w));
+      if (proper.some(w=>words(w).some(k=>!topic.vocabulary.has(k)))) return;
       const score=(topic.keys.length>1 && tokens.includes(topic.keys[1])?4:0)+(/\bpour\b|budget|moins de|\bsans\b/.test(normal)?3:0)+(origin.kind==='Page publiée'?2:0)+(/\b(?:choisir|acheter|comparer|privilegier|recommandez|conseillez)\b/.test(normal)?7:0);
       if (!choices.has(normal) || choices.get(normal).score<score) choices.set(normal,{question:q,origin,score});
     }
