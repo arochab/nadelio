@@ -34,40 +34,86 @@ async function runPurchaseStudy() {
   const google=q=>searchGoogle(q,'fr','fr',AbortSignal.timeout(70000));
   const engineLabel=row=>row.engine==='horde'?'Llama 3.2 · AI Horde':row.engine==='tavily'?'Tavily':'IA indépendante';
   const paired=(s,row)=>Boolean(s.total && s.text && row.horde?.finish!=='length');
-  function render(row) {
-    const article=document.createElement('article');
-    row.engine=row.ai?.answer?'tavily':row.horde?.answer?'horde':'none';
-    const engine=engineLabel(row);
-    const s=querySignals(row,brand,site,row.engine);
-    const metrics=create('div','');metrics.className='purchase-metrics';
-    const rank=s.total ? signalRank(s)+' sur '+s.total+' résultats' : row.googleError==='quota'?'Quota gratuit atteint':'Indisponible';
-    const mention=s.text?'Marque '+mentionText(s).toLowerCase():row.aiError==='quota'?'Quota gratuit atteint':'Réponse indisponible';
-    for (const [label,value] of [['Google France · '+site,rank],[engine+' · réponse IA',mention]]) {
-      const box=create('div','');box.append(create('small',label),create('strong',value));metrics.append(box);
-    }
+  function startReading(row) {
+    const article=create('article','');
+    const metrics=create('div','');
+    metrics.className='purchase-metrics';
     article.append(create('small',row.form),create('h3',row.question),metrics);
-    const details=document.createElement('details');
-    details.append(create('summary','Lire la réponse et les pages reçues'));
-    if (s.text) details.append(create('blockquote',s.text));
-    if (s.sources.length) {details.append(create('h4','Pages sources · '+engine));addLinks(details,s.sources);}
-    if (row.horde?.finish==='length') article.append(create('p','Réponse interrompue. Cette formulation est exclue du bilan.'));
-    if (row.horde) details.append(create('p','Modèle : '+row.horde.model+'. Réponse sans recherche web.'+(row.horde.finish==='length'?' Texte interrompu à la limite du modèle.':'')));
-    if (row.google?.overview?.answer) {
-      const extra=create('details','');extra.append(create('summary','Aperçu IA de Google · hors comparaison'),create('p',row.google.overview.answer));details.append(extra);
+    list.append(article);
+
+    function slot(id) {
+      const section=create('div','');
+      section.dataset.engine=id;
+      metrics.append(section);
+      return section;
     }
-    if (row.google?.rows.length) {details.append(create('h4','Résultats naturels Google'));addLinks(details,row.google.rows);}
-    if (!s.text && !s.total) details.append(create('p','Aucun résultat exploitable reçu pour cette formulation.'));
-    if (s.text) {
-      const paragraph=s.text.split(/\n+/).map(line=>line.trim()).find(line=>line.length>=36) || s.text;
-      const passage=paragraph.match(/^.{36,260}?[.!?](?:\s|$)/u)?.[0] || paragraph;
-      const excerpt=passage.length>270?passage.slice(0,260).replace(/\s+\S*$/u,'')+'…':passage;
-      article.append(create('p',excerpt.trim()));
+    const googleSlot=slot('google'), tavilySlot=slot('tavily'), llamaSlot=slot('horde'), overviewSlot=slot('overview');
+    function entry(target,label,value,inspect,context) {
+      const line=create(inspect?'summary':'div','');
+      line.className='engine-line';
+      const provider=create('span',label);
+      if (context) provider.append(create('small',context));
+      line.append(provider,create('strong',value));
+      if (!inspect) {target.replaceChildren(line);return;}
+      line.append(create('span',inspect));line.lastChild.className='sr-only';
+      const details=create('details','');
+      details.append(line);
+      target.replaceChildren(details);
+      return details;
     }
-    const replay='/analyse.html?lang=fr&mode=achat&moteur='+row.engine+'#'+new URLSearchParams({marque:brand,site,question:row.question});
-    const replayLink=document.createElement('a');replayLink.href=row.engine==='tavily'?replay:'/?lang=fr';replayLink.textContent=row.engine==='tavily'?'Rejouer ces mots':'Revenir à la recherche';
-    details.append(replayLink);
-    article.append(details);list.append(article);
-    return s;
+    function answer(target,label,packet,options={}) {
+      const text=packet?.answer || '', pages=packet?.pages || [];
+      if (!text && !pages.length) {
+        entry(target,label,options.error==='quota'?'Quota gratuit atteint':'Aucune réponse reçue');
+        return;
+      }
+      const signals=querySignals(row,brand,site,target.dataset.engine);
+      const verdict=text?'Marque '+mentionText(signals).toLowerCase():'Pages seules';
+      const context=target===llamaSlot?'Sans recherche web':pages.length?(pages.length===1?'1 page':pages.length+' pages'):'Sources non fournies';
+      const details=entry(target,label,options.truncated?'Réponse interrompue':verdict,'Lire la réponse et les sources',context);
+      if (text) details.append(create('blockquote',text));
+      if (pages.length) {
+        details.append(create('h4',options.sourceTitle+' ('+pages.length+')'));
+        addLinks(details,pages);
+      } else {
+        details.append(create('p',target===llamaSlot?'Llama répond sans recherche web.':'Aucune page source reçue.'));
+      }
+      if (target===llamaSlot && packet?.model) details.append(create('small',packet.model+' / AI Horde'));
+      if (target===tavilySlot && text) {
+        const replay=create('a','Rejouer ces mots');
+        replay.href='/analyse.html?lang=fr&mode=achat&moteur=tavily#'+new URLSearchParams({marque:brand,site,question:row.question});
+        details.append(replay);
+      }
+      if (options.truncated) details.append(create('p','Le modèle a interrompu sa réponse. Ce texte est exclu du bilan.'));
+      if (text) {
+        const passage=text.length>380 && signals.bodyMatches.length ? sourcePassage(signals) : '';
+        const visibleText=passage || text;
+        const excerpt=visibleText.length>380 ? visibleText.slice(0,365).replace(/\s+\S*$/u,'')+'…' : visibleText;
+        const preview=create('p',excerpt);
+        preview.className='engine-excerpt';
+        target.append(preview);
+      }
+    }
+    entry(googleSlot,'Google France','Recherche en cours…');
+    entry(tavilySlot,'Tavily','Recherche en cours…');
+    return {
+      googleReady() {
+        const s=querySignals(row,brand,site,'tavily');
+        if (s.total) {
+          const rank=s.hit?signalRank(s):s.unknown?'Rang incertain':'Absent des '+s.total+' résultats';
+          const details=entry(googleSlot,'Google France',rank,'Voir les pages classées',site);
+          details.append(create('h4',site+' dans les résultats naturels'));
+          if (s.unknown) details.append(create('p','Le domaine de '+s.unknown+' résultat(s) reste inconnu.'));
+          addLinks(details,row.google.rows);
+        } else entry(googleSlot,'Google France',row.googleError==='quota'?'Quota gratuit atteint':'Résultats indisponibles');
+        if (row.google?.overview?.answer) answer(overviewSlot,'Aperçu IA de Google',row.google.overview,{sourceTitle:'Sources de l’aperçu'});
+      },
+      tavilyReady() {
+        answer(tavilySlot,'Tavily',row.ai,{error:row.aiError,sourceTitle:'Pages renvoyées par Tavily'});
+      },
+      llamaPending() {entry(llamaSlot,'Llama 3.2','Réponse en cours…');},
+      llamaReady() {answer(llamaSlot,'Llama 3.2',row.horde,{error:row.hordeError,truncated:row.horde?.finish==='length'});}
+    };
   }
   try {
     status.textContent='Recherche du site et de son offre…';
@@ -192,17 +238,28 @@ async function runPurchaseStudy() {
       const q=test.question;
       status.textContent='Formulation '+(i+1)+' sur '+tests.length+' · Google et réponse IA…';
       const row={...test,observed:new Date().toISOString()};
-      const jobs=[['Google','google',q=>searchGoogle(q,'fr','fr',AbortSignal.timeout(70000),true)],['Tavily','ai',searchTavily]];
-      await Promise.all(jobs.map(async ([name,key,get])=>{
-        if(errors.has(name)) {row[key+'Error']='quota';return;}
+      const view=startReading(row);
+      async function receive(name,key,get) {
+        if (errors.has(name)) {row[key+'Error']='quota';return;}
         try {row[key]=await get(q);}
         catch(e) {row[key+'Error']=noteError(name,e);}
-      }));
-      if (!row.ai?.answer && !errors.has('AI Horde')) {
-        status.textContent='Formulation '+(i+1)+' sur '+tests.length+' · réponse de Llama en cours…';
-        try {row.horde=await askHorde(q,brand,site);} catch(e) {row.hordeError=noteError('AI Horde',e);}
       }
-      report.readings.push(row);signals.push(render(row));
+      async function independent() {
+        await receive('Tavily','ai',searchTavily);
+        view.tavilyReady();
+        if (!row.ai?.answer) {
+          view.llamaPending();
+          await receive('AI Horde','horde',q=>askHorde(q,brand,site));
+          view.llamaReady();
+        }
+      }
+      await Promise.all([
+        receive('Google','google',q=>searchGoogle(q,'fr','fr',AbortSignal.timeout(70000),true)).then(view.googleReady),
+        independent()
+      ]);
+      row.engine=row.ai?.answer?'tavily':row.horde?.answer?'horde':'none';
+      report.readings.push(row);
+      signals.push(querySignals(row,brand,site,row.engine));
       if (errors.has('Google') && errors.has('Tavily') && errors.has('AI Horde')) break;
     }
     const complete=signals.filter((s,i)=>paired(s,report.readings[i])).length;
@@ -235,12 +292,15 @@ async function runPurchaseStudy() {
       plan.target=peer.hit;
       plan.action='« '+peer.hit.title+' » ressort au rang '+peer.hit.position+' pour « '+report.readings[peerIndex].question+' ». Son site est absent des '+s.total+' résultats reçus avec les autres mots. Dans Search Console, filtrez sur cette page et comparez ses impressions sur les deux expressions. Vérifiez ensuite si elle répond au critère de choix cité dans la réponse IA avant de la modifier.';
     }
-    if (!complete) {plan.title='Compléter la comparaison';plan.action=s.total?'Rejouez la question pour obtenir une réponse complète d’un moteur indépendant.':'Rejouez la question pour obtenir le rang du site sur Google France.';plan.target=null;plan.comparison=null;}
+    if (!complete) {plan.title='Compléter la comparaison';plan.action=s.total?'Relancez la recherche pour obtenir une réponse complète d’un moteur indépendant.':'Relancez la recherche pour obtenir le rang du site sur Google France.';plan.target=null;plan.comparison=null;}
     report.action={question:row.question,title:plan.title,action:plan.action,passage:plan.passage,target:plan.target,comparison:plan.comparison,check:plan.check};
     action.hidden=false;
     const counts=['tavily','horde'].map(id=>{
       const group=signals.filter((s,i)=>s.text && report.readings[i].engine===id && report.readings[i].horde?.finish!=='length');
-      return group.length ? (id==='tavily'?'Tavily':'Llama')+' cite '+brand+' dans '+group.filter(s=>s.bodyMatches.length).length+' des '+group.length+' réponses reçues.' : '';
+      if (!group.length) return '';
+      const name=id==='tavily'?'Tavily':'Llama', mentions=group.filter(s=>s.bodyMatches.length).length;
+      if (group.length===1) return name+(mentions?' cite ':' ne cite pas ')+brand+' dans sa réponse.';
+      return name+' cite '+brand+' dans '+mentions+' réponses sur '+group.length+'.';
     }).filter(Boolean);
     const conclusion=counts.join(' ') || (signals.some(v=>v.text)?'Seul un texte incomplet a été reçu.':'Aucune réponse IA indépendante reçue.');
     action.append(create('h2',complete ? 'Que faire ensuite ?' : 'Relevé à compléter'),create('p',conclusion),

@@ -161,7 +161,8 @@ const buyingStudy = (() => {
     if (select) {
       const forms={quel:['un','Lequel'],quelle:['une','Laquelle'],quels:['des','Lesquels'],quelles:['des','Lesquelles']};
       const [article,pronoun]=forms[select[1].toLocaleLowerCase('fr')];
-      return [original,'Je cherche '+article+' '+select[2]+select[4]+'. '+pronoun+' me conseillez-vous ?'];
+      const objet=(select[2]+select[4]).replace(/\bvos\b/giu,'mes');
+      return [original,'Je cherche '+article+' '+objet+'. '+pronoun+' me conseillez-vous ?'];
     }
     const need=q.match(/^(quels?|quelles?) (.+?) pour (.+)$/iu);
     if (need) return [original,'Pour '+need[3]+', '+need[1].toLocaleLowerCase('fr')+' '+need[2]+' me conseillez-vous ?'];

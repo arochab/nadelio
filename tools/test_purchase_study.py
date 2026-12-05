@@ -15,11 +15,12 @@ def verify(base, browser_path):
     owned = {"position": 4, "link": "https://doremia.fr/valises", "title": "Nos valises"}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=browser_path)
-        for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "guide", "truncated", "empty"):
+        for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "guide", "truncated", "pages_only", "empty"):
             context = browser.new_context(locale="fr-FR", viewport={"width": 390, "height": 844})
             page = context.new_page()
             calls = {"Google": [], "Tavily": [], "Horde": []}
             errors = []
+            pending_tavily = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
 
             def tavily(route):
@@ -42,7 +43,12 @@ def verify(base, browser_path):
                     if scenario in ("quota", "overview", "guide", "truncated"):
                         route.fulfill(status=429, json={})
                         return
-                    payload = {"answer": "Alvia est recommandée." if len(calls["Tavily"]) == 1 else "Dorémia et Alvia.", "results": []}
+                    payload = {"answer": "Alvia est recommandée." if len(calls["Tavily"]) == 1 else "Dorémia et Alvia.", "results": [{"url":"https://guide.example/achat", "title":"Guide des bagages"}]}
+                    if scenario == "pages_only":
+                        payload["answer"] = ""
+                    if scenario == "complete" and len(calls["Tavily"]) == 1:
+                        pending_tavily.append((route, payload))
+                        return
                 route.fulfill(json=payload)
 
             def google(route):
@@ -69,7 +75,7 @@ def verify(base, browser_path):
                 data = {"search_metadata": {"status": "Success"}, "search_parameters": params, "organic_results": rows,
                         "related_questions": [{"question": v} for v in related]}
                 if scenario in ("overview", "catalogue") and not is_discovery:
-                    data["ai_overview"] = {"text_blocks":[{"type":"paragraph","snippet":"Alvia pour le train."}]}
+                    data["ai_overview"] = {"text_blocks":[{"type":"paragraph","snippet":"Alvia pour le train."}],"references":[{"link":"https://rail.example/valises","title":"Bagages à bord"}]}
                 route.fulfill(json={"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": data}})
 
             def horde(route):
@@ -102,7 +108,21 @@ def verify(base, browser_path):
             page.goto(base + "/?lang=fr")
             page.locator("#brand").fill(brand)
             page.locator("#continue").click()
-            state = {"quota":"partial", "directory":"complete", "overview":"partial", "guide":"complete", "truncated":"partial", "catalogue":"complete", "documented":"complete"}.get(scenario, scenario)
+            first = page.locator("#purchase-readings article").first
+            google_result = first.locator('[data-engine="google"]')
+            if scenario == "complete":
+                google_result.locator("summary").wait_for()
+                google_result.locator("summary").press("Enter")
+                assert google_result.get_by_text("Nos valises").is_visible()
+                assert "Recherche en cours" in first.locator('[data-engine="tavily"]').inner_text()
+                for _ in range(50):
+                    if pending_tavily:
+                        break
+                    page.wait_for_timeout(50)
+                assert pending_tavily, "Tavily request never reached the test"
+                waiting, payload = pending_tavily.pop()
+                waiting.fulfill(json=payload)
+            state = {"quota":"partial", "directory":"complete", "overview":"partial", "guide":"complete", "truncated":"partial", "pages_only":"complete", "catalogue":"complete", "documented":"complete"}.get(scenario, scenario)
             page.locator("#purchase-study[data-state=" + state + "]").wait_for(timeout=15000)
             with page.expect_download() as job:
                 page.locator("#purchase-export").click()
@@ -120,7 +140,18 @@ def verify(base, browser_path):
                 if scenario=="documented":
                     assert record["topic"]["page"]["url"].endswith("Q123#P1056")
                     assert record["discovery"][0]["entity"]=="Q123"
-                if scenario in ("quota", "overview", "catalogue", "guide", "truncated"):
+                if scenario == "pages_only":
+                    assert calls["Tavily"] == calls["Horde"] == questions
+                    links = first.locator('[data-engine="tavily"]')
+                    links.locator("summary").press("Enter")
+                    assert "Pages seules" in links.inner_text()
+                    assert links.get_by_role("link", name="Guide des bagages").is_visible()
+                    assert links.locator("blockquote").count() == 0
+                    llama = first.locator('[data-engine="horde"]')
+                    llama.locator("summary").press("Enter")
+                    assert llama.locator("blockquote").text_content() == record["readings"][0]["horde"]["answer"]
+                    assert llama.locator("a").count() == 0
+                elif scenario in ("quota", "overview", "catalogue", "guide", "truncated"):
                     assert calls["Tavily"] == ([] if scenario=="catalogue" else questions[:1]) and all(r["aiError"] == "quota" for r in record["readings"])
                     assert calls["Horde"]==questions
                     n=len(questions)
@@ -132,16 +163,32 @@ def verify(base, browser_path):
                         assert "Adaptation" in record["originals"][0]["kind"]
                         assert record["readings"][0]["horde"]["answer"]=="Alvia convient aux trajets en train."
                     if scenario=="overview":
-                        assert record["readings"][0]["google"]["overview"]["answer"]=="Alvia pour le train."
+                        overview = first.locator('[data-engine="overview"]')
+                        overview.locator("summary").press("Enter")
+                        assert overview.locator("blockquote").inner_text() == record["readings"][0]["google"]["overview"]["answer"]
+                        assert overview.get_by_role("link", name="Bagages à bord").is_visible()
+                        assert not first.locator('[data-engine="horde"] summary').count()
+                    if not none:
+                        llama = first.locator('[data-engine="horde"]')
+                        llama.locator("summary").press("Enter")
+                        assert llama.locator("blockquote").inner_text() == record["readings"][0]["horde"]["answer"]
+                        assert llama.get_by_text("Llama répond sans recherche web.").is_visible()
+                        assert llama.locator("a").count() == 0
                 else:
                     assert not calls["Horde"]
                     assert calls["Tavily"] == questions
                     first = page.locator("#purchase-readings article").first
                     assert "Nº 4" in first.inner_text() and "Marque non citée" in first.inner_text()
-                    first.locator("summary").click()
-                    assert first.locator("blockquote").inner_text() == "Alvia est recommandée."
+                    tavily_result = first.locator('[data-engine="tavily"]')
+                    tavily_result.locator("summary").press("Enter")
+                    assert tavily_result.locator("blockquote").inner_text() == "Alvia est recommandée."
+                    assert tavily_result.get_by_role("link", name="Guide des bagages").is_visible()
+                    assert not google_result.get_by_text("Guide des bagages").count()
+                    if scenario == "complete":
+                        assert google_result.get_by_text("Nos valises").is_visible()
                     assert record["action"]["question"] in questions
                     assert record["action"]["target"]["url"] == owned["link"] and questions[0] in record["action"]["action"]
+            assert page.evaluate("buyingStudy.variants('Quelle lampe frontale choisir pour vos sorties nocturnes ?')[1]") == "Je cherche une lampe frontale pour mes sorties nocturnes. Laquelle me conseillez-vous ?"
             assert not errors, errors
             if scenario=="quota":
                 sibling=page.context.new_page()
