@@ -104,15 +104,19 @@ async function runPurchaseStudy() {
     }
     const pages=[...new Map([...catalogue.pages,...sitePages].map(p=>[p.url,p])).values()];
     let topic=documented?.topic || buyingStudy.topics(pages,catalogue.answer,brand,site);
+    let catalogueQuestions=[];
     if (topic?.kind==='wikidata' && topic.keys.length===1) {
-      const lookup='site:'+site+' '+topic.seed+' France';
+      const lookup=brand+' '+topic.seed+' comment choisir en France';
       let context=[];
       try {
         const found=await google(lookup);
-        context=found.rows.filter(p=>p.url && belongsToSite(p.domain,site));
-        report.discovery.push({service:'Google',query:lookup,pages:context.map(({title,url})=>({title,url}))});
+        context=found.rows.filter(p=>p.url);
+        const url='https://www.google.fr/search?'+new URLSearchParams({q:lookup,hl:'fr',gl:'fr'});
+        topic=buyingStudy.narrow(topic,context,brand,site);
+        catalogueQuestions=buyingStudy.collect({query:lookup,url,related:found.related,pages:context},topic,brand,site);
+        report.discovery.push({service:'Google',query:lookup,related:found.related,pages:context.map(({title,url})=>({title,url})),count:catalogueQuestions.length});
       } catch(e) {report.discovery.push({service:'Google',query:lookup,error:noteError('Google',e)});}
-      topic=buyingStudy.narrow(topic,context,brand,site);
+      if (!topic.anchors) topic=buyingStudy.narrow(topic,context,brand,site);
     }
     if (!topic && !errors.has('Google')) {
       const lookup='site:'+site+' (inurl:collections OR inurl:produits OR inurl:products OR inurl:services OR inurl:solutions OR inurl:catalogue) -inurl:/en/';
@@ -125,8 +129,9 @@ async function runPurchaseStudy() {
     }
     if (!topic) {finish('empty','Le site identifié est '+site+'. Les pages reçues ne permettent pas de choisir une catégorie à tester.');return;}
     report.topic={words:topic.seed,page:{url:topic.evidence.url,title:topic.evidence.title}};
-    source.append(create('p',topic.kind==='wikidata'?'Produit associé à '+brand+' sur Wikidata : '+topic.seed+'. ':'Mots repérés sur '+site+' : '+topic.seed+'. '));
+    source.append(create('p',topic.kind==='wikidata'?'Produit associé à '+brand+' sur Wikidata : '+topic.evidence.title+'. ':'Mots repérés sur '+site+' : '+topic.seed+'. '));
     source.lastChild.append(link(topic.evidence,topic.kind==='wikidata'?'Voir le produit documenté':'Voir la page du catalogue'));
+    if (topic.anchors) source.append(create('p','Mots utilisés pour chercher une question dans cette catégorie : '+topic.seed+'. Les recherches et leurs sources figurent dans l’export.'));
     const queryText=topic.seed+' comment choisir guide d’achat';
     status.textContent='Recherche de questions publiées sur cette catégorie…';
     let candidates=[];
@@ -137,6 +142,7 @@ async function runPurchaseStudy() {
       candidates=buyingStudy.collect({query:queryText,url,related:results.related,pages:results.rows},topic,brand,site);
       report.discovery.push({service:'Google',query:queryText,observed:results.time,related:results.related,pages:results.rows.map(({title,url})=>({title,url})),count:candidates.length});
     } catch(e) {report.discovery.push({service:'Google',query:queryText,error:noteError('Google',e)});}
+    if (!candidates.length) candidates=catalogueQuestions;
     if (!candidates.length && !errors.has('Tavily')) {
       const search='En France, '+topic.seed+' : quels critères comparer avant achat ? guides de choix, questions et discussions en français';
       try {

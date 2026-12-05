@@ -173,10 +173,20 @@ const buyingStudy = (() => {
     const selected=catalogue || topic;
     const material=pages.filter(p=>p.url && belongsToSite(domainOf(p.url),site)).map(p=>p.title).join(' ');
     const stop=new Set(words('même nom suisse créée située ancienne entreprise française marque commerciale industrie société collection page nouvelle questions fréquentes aide livraison retours produit produits nom officielle officiel France comment choisir quand utilisation utilisations tous nos meilleur bien nouvelle grandes grands marques monde dans avec elles elle leurs entre avant quels quelles achat quelle quelles meilleures des plus prix propose marques après'));
-    const anchors=[...words(material+' '+topic.qualifier),...topic.vocabulary].filter(w=>w.length>=4 && !ignored.has(w) && !stop.has(w) && !words(name).includes(w)).map(stem);
+    const usable=w=>w.length>=4 && !ignored.has(w) && !stop.has(w) && !words(name).includes(w);
+    const witnesses=new Map();
+    for (const p of pages.filter(p=>p.url && brandMatches(name,p.title).length)) {
+      for (const w of new Set(words(p.title).filter(usable))) {
+        const k=stem(w), domains=witnesses.get(k) || new Set();
+        domains.add(domainOf(p.url));witnesses.set(k,domains);
+      }
+    }
+    const repeated=[...witnesses].filter(([k,hosts])=>!topic.keys.includes(k) && hosts.size>=2).sort((a,b)=>b[1].size-a[1].size).map(([k])=>k);
+    const anchors=[...words(material+' '+topic.qualifier),...topic.vocabulary].filter(usable).map(stem).concat(repeated);
     const primary=selected.keys[0];
+    const commonWord=pages.flatMap(p=>p.title.match(/[\p{L}]+/gu) || []).find(w=>stem(fold(w))===repeated[0]);
     return {...selected,anchors:new Set(anchors.filter(k=>k!==primary)),
-      seed:catalogue?catalogue.seed:[topic.seed,topic.qualifier].filter(Boolean).join(' ')};
+      seed:catalogue?catalogue.seed:[topic.seed,commonWord || topic.qualifier].filter(Boolean).join(' ')};
   }
   return {topics,collect,variants,cleanTopic,shortlist,documentedOffer,narrow};
 })();

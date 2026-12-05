@@ -120,6 +120,10 @@ def verify(base, browser_path):
                     const product={seed:'capsules',keys:['capsule'],kind:'wikidata',qualifier:'café',
                       vocabulary:new Set(['capsules','espresso']),evidence:{title:'Capsules',url:'https://example.org'}};
                     const scoped=buyingStudy.narrow(product,[],'Dorémia','doremia.fr');
+                    const titles=['a.example','b.example'].map(host=>({url:'https://'+host,title:'Capsules Dorémia décaféinées'}));
+                    const triangulated=buyingStudy.narrow(product,titles,'Dorémia','doremia.fr');
+                    if (!triangulated.seed.includes('décaféinées')) throw Error('missing catalogue context');
+                    if (buyingStudy.narrow(product,[titles[0],titles[0]],'Dorémia','doremia.fr').seed.includes('décaféinées')) throw Error('duplicate source');
                     const related=['Quelles capsules de lessive choisir ?', 'Quelles capsules pour un espresso choisir ?'];
                     return buyingStudy.collect({related,query:'capsules café',url:'https://www.google.fr/'},scoped,'Dorémia','doremia.fr').map(x=>x.question);
                 }""")
