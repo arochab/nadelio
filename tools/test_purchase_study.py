@@ -143,6 +143,12 @@ def verify(base, browser_path):
             assert not errors, errors
             if scenario=="documented":
                 assert page.evaluate("""() => {
+                    const guides=[{title:"Guide d'achat de synthétiseurs pour débutants - Magasin",url:'https://guide.example/synthes',snippet:'Dorémia'}];
+                    const [found]=buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr');
+                    return found.question==='Que me conseillez-vous pour l’achat de synthétiseurs pour débutants ?' &&
+                        buyingStudy.variants(found.question)[1].includes('synthétiseurs pour débutants');
+                }""")
+                assert page.evaluate("""() => {
                     const title='Dorémia : quel modèle choisir en 2026 ?';
                     const guides=[{title,url:'https://guide.example/achat',snippet:'Dorémia'},
                       {title:'⇒ Comment choisir une montre Dorémia ? Conseils',url:'https://guide.example/montres',snippet:''}];

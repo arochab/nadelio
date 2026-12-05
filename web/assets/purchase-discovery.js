@@ -147,6 +147,8 @@ const buyingStudy = (() => {
   }
   function variants(original) {
     const q=original.replace(/\s*\?$/u,'').trim();
+    const category=q.match(/^Que me conseillez-vous pour l’achat (de |d’)(.+)$/u);
+    if (category) return [original,'Comment choisir parmi les options de la catégorie « '+category[2]+' » ?'];
     if (/\bou quel(?:le)?s?\b/iu.test(q)) return [original,'Pour faire mon choix, '+q.charAt(0).toLowerCase()+q.slice(1)+' ?'];
     const prefix=q.match(/^comment (?:bien )?choisir (.+)$/iu);
     if (prefix) return [original,'Quels critères regarder pour choisir '+prefix[1]+' ?'];
@@ -226,7 +228,7 @@ const buyingStudy = (() => {
         choices.push({question:q,origin:{kind:q===found[0]?'Question publiée':'Adaptation d’un titre publié',url:page.url,title:page.title,original:found[0]},score:4+Number(/\bpour\b/.test(normal))+Number(/\b(?:de [a-z]{4,}|pour|avec|sans|moins de)\b/.test(normal))});
       }
       // Product headings also identify an intent. Keep the published words and distinguish the generated question.
-      for (const part of parts) {
+      for (const part of heading.split(/\s+[|–—-]\s+|\|/u)) {
         const phrase=part.match(/^(?:guide d['’]achat\s*(?:des?|du|pour les|pour|[:])?\s+|comparatif des?\s+)([\p{L}][\p{L}\s’'-]{3,90})/iu)?.[1] ||
           (brandMatches(name,part).length && /\b(?:guide|choisir|comparatif)\b/i.test(heading) ? part.match(/^(.{4,70}?)\s*:\s*/u)?.[1] : '');
         if (!phrase) continue;
@@ -234,7 +236,8 @@ const buyingStudy = (() => {
         if (!noun || noun.split(/\s+/).length>8 || !words(noun).some(w=>w.length>=4 && !ignored.has(w)) ||
             /(?:[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]|[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b)/u.test(noun) ||
             !cleanTopic(noun,name,site)) continue;
-        const q='Quels critères comparer avant l’achat de '+noun.toLocaleLowerCase('fr')+' ?';
+        const join=/^[aeiouyàâéèêëîïôùûü]/iu.test(noun)?'d’':'de ';
+        const q='Que me conseillez-vous pour l’achat '+join+noun.toLocaleLowerCase('fr')+' ?';
         choices.push({question:q,origin:{kind:'Question construite depuis un guide',url:page.url,title:page.title,original:heading},score:2});
       }
     }
