@@ -4,6 +4,42 @@
 const buyingStudy = (() => {
   const fold = value => String(value || '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/œ/g,'oe');
   const words = value => fold(value).match(/[a-z0-9]+/g) || [];
+  async function documentedOffer(name) {
+    const fetchJson=async url=>{
+      const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
+      if (!r.ok) throw Error('source');
+      return r.json();
+    };
+    const wiki=args=>'https://www.wikidata.org/w/api.php?'+new URLSearchParams({...args,format:'json',origin:'*'});
+    const intro=await fetchJson('https://fr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name));
+    if (intro.type!=='standard' || !/^Q[1-9]\d*$/.test(intro.wikibase_item || '') ||
+        words(intro.title.replace(/\s*\([^)]*\)$/,'')).join('')!==words(name).join('')) return null;
+    const item=intro.wikibase_item;
+    const claims=async property=>{
+      const result=await fetchJson(wiki({action:'wbgetclaims',entity:item,property}));
+      return (result.claims?.[property] || []).filter(c=>c.rank!=='deprecated' && c.mainsnak.snaktype==='value').map(c=>c.mainsnak.datavalue.value);
+    };
+    const [urls,products]=await Promise.all([claims('P856'),claims('P1056')]);
+    const hosts=[...new Set(urls.filter(u=>typeof u==='string' && /^https?:\/\//.test(u)).map(domainOf).filter(Boolean))];
+    const site=hosts.length===1?hosts[0]:suggestedDomain(name,hosts.map(domain=>({domain})),'fr');
+    if (!site) return null;
+    const record={site,item,topic:null};
+    const ids=[...new Set(products.map(product=>product.id).filter(id=>/^Q[1-9]\d*$/.test(id)))].slice(0,12);
+    if (!ids.length) return record;
+    const packet=await fetchJson(wiki({action:'wbgetentities',ids:ids.join('|'),props:'labels',languages:'fr'}));
+    const context=new Set(words(intro.extract+' '+intro.description).map(stem));
+    const candidates=ids.map(id=>({id,label:packet.entities?.[id]?.labels?.fr?.value})).filter(p=>
+      p.label && p.label.length<70 && cleanTopic(p.label,name,site) && !p.label.includes('(') && !words(p.label).every(w=>ignored.has(w)));
+    const overlap=p=>words(p.label).filter(w=>context.has(stem(w))).length;
+    candidates.sort((a,b)=>overlap(b)-overlap(a));
+    const product=candidates[0];
+    if (product) {
+      const terms=words(product.label).filter(w=>!ignored.has(w));
+      record.topic={seed:product.label,keys:terms.map(stem),vocabulary:new Set(words(product.label+' '+intro.extract)),kind:'wikidata',
+        evidence:{title:product.label,url:'https://www.wikidata.org/wiki/'+item+'#P1056'},labelUrl:'https://www.wikidata.org/wiki/'+product.id};
+    }
+    return record;
+  }
   const stem = word => word.length > 4 ? word.replace(/(?:aux|eux)$/,'al').replace(/s$/,'') : word;
   const ignored = new Set(words("a avec de du des le la les l d et en au aux nos votre vos son ses pour une un par plus tous toutes sur the of and to our for is fr en accueil découvrez découvrir retrouvez retrouve découvre meilleur meilleures meilleurs meilleure comment quel quelle quels quelles choisir achat acheter boutique guide magasin officiel officielle site marque france français française collection gamme produits produit services service prix ligne question questions shop conseils tous nouveautés offres offre suisse suisses international monde découvrez découvrir fabrique fabricant spécialiste vente propose proposent depuis livraison gratuit gratuite avis savoir histoire bien FAQ pourquoi concernant contact actualités informations maison grâce faire avons avez sont est nous vous que cette ces ce qui dont aussi sans très chez dans tout premier première première fois page home welcome website official frequently asked questions unsere und our with and suisse marques comparatif comparatifs comparaisons comparer best vos peut entre acheter vente"));
   function cleanTopic(text, name, domain) {
@@ -33,8 +69,12 @@ const buyingStudy = (() => {
       if (/\/(?:en|de|it|es|ja)(?:[-_][a-z]{2})?(?:\/|$)/i.test(path) || /conditions.generales|mentions.legales|politique de|politique-de|general.terms|confidentialit|conditions de vente/i.test(fold(p.title)+' '+path)) return false;
       return /(?:^|\/)fr(?:[-_][a-z]{2})?(?:\/|$)/i.test(path) || /[àéèêôçœ]|\b(les|nos|aux|du|pour|des|une|avec|de)\b/i.test(p.title) || domain.endsWith('.fr');
     });
-    const vocabulary=new Set(french.flatMap(p=>words(p.title+' '+(p.snippet || '').slice(0,600))));
-    for (const p of french) {
+    const cataloguePath=p=>/\/(?:products?|produits?|collections?|categories?|catalog(?:ue)?|solutions?|services?|gammes?|shop|boutique)(?:\/|-|$)/i.test(new URL(p.url).pathname);
+    const categoryPages=french.filter(cataloguePath);
+    const selected=categoryPages.length?categoryPages:french.filter(p=>new URL(p.url).pathname.split('/').filter(s=>s && !/^fr(?:[-_]fr)?$/i.test(s)).length);
+    if (!selected.length) return null;
+    const vocabulary=new Set(selected.flatMap(p=>words(p.title+' '+(p.snippet || '').slice(0,600))));
+    for (const p of selected) {
       const segments=p.title.split(/\s+[|·–—-]\s+|\s*[|]\s*/u);
       const content=segments.filter(s=>!(segments.length>1 && brandMatches(name,s).length && words(s).length<=3));
       const titleWords=words(content.join(' ')), seen=new Set();
@@ -43,7 +83,8 @@ const buyingStudy = (() => {
         if (w.length<3 || excluded.has(w) || ignored.has(w) || !/^[a-z]+$/.test(w) || seen.has(key)) continue;
         seen.add(key);
         const info=found.get(key) || {term:w,score:0,pages:[],stem:key};
-        info.score+=2+(reply.has(key)?4:0)+(i<4?1:0);
+        const pathWords=words(new URL(p.url).pathname).map(stem);
+        info.score+=2+(reply.has(key)?4:0)+(i<4?1:0)+(pathWords.includes(key)?5:0);
         info.pages.push(p); found.set(key,info);
       }
     }
@@ -77,6 +118,7 @@ const buyingStudy = (() => {
           !/^quel(?:le)?s?\b.{3,75}\bpour\b/.test(normal)) return;
       const tokens=words(q).map(stem);
       if (!tokens.includes(topic.keys[0])) return;
+      if (topic.kind==='wikidata' && topic.keys.length>1 && !topic.keys.slice(1).some(k=>tokens.includes(k))) return;
       const proper=q.split(/\s+/).slice(1).filter(w=>/^[A-ZÀ-Þ][\p{L}\d-]+/u.test(w));
       if (proper.some(w=>words(w).some(k=>!topic.vocabulary.has(k)))) return;
       const score=(topic.keys.length>1 && tokens.includes(topic.keys[1])?4:0)+(/\bpour\b|budget|moins de|\bsans\b/.test(normal)?3:0)+(origin.kind==='Page publiée'?2:0)+(/\b(?:choisir|acheter|comparer|privilegier|recommandez|conseillez)\b/.test(normal)?7:0);
@@ -123,5 +165,5 @@ const buyingStudy = (() => {
     });
     return next?[first,next]:[first];
   }
-  return {topics,collect,variants,cleanTopic,shortlist};
+  return {topics,collect,variants,cleanTopic,shortlist,documentedOffer};
 })();

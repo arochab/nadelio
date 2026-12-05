@@ -63,7 +63,12 @@ async function runPurchaseStudy() {
   }
   try {
     status.textContent='Recherche du site et de son offre…';
-    await identifySite(revision);
+    let documented;
+    try {documented=await buyingStudy.documentedOffer(brand);} catch { /* Continue with the official catalogue. */ }
+    if (documented) {
+      site=documented.site;
+      report.discovery.push({service:'Wikidata',entity:documented.item,site,source:'https://www.wikidata.org/wiki/'+documented.item+'#P856'});
+    } else await identifySite(revision);
     if (identifyError==='quota') errors.add('Tavily');
     let catalogue={answer:'',pages:[]};
     if (!site && !errors.has('Tavily')) {
@@ -91,14 +96,14 @@ async function runPurchaseStudy() {
     if (!site) {finish('empty','Le site officiel n’a pas pu être identifié. Impossible d’attribuer un rang à cette marque.');return;}
     const source=el('purchase-source');
     const categoryQuery='Quels types de produits ou de services propose '+brand+' en France ? Reprenez en français les noms de catégories utilisés dans son catalogue.';
-    if (!errors.has('Tavily') && !catalogue.pages.some(p=>belongsToSite(domainOf(p.url),site))) {
+    if (!documented?.topic && !errors.has('Tavily') && !catalogue.pages.some(p=>belongsToSite(domainOf(p.url),site))) {
       try {catalogue=await searchTavily(categoryQuery,{include_domains:[site],max_results:6});}
       catch(e) {report.catalogueError=noteError('Tavily',e);}
     }
     const pages=[...new Map([...catalogue.pages,...sitePages].map(p=>[p.url,p])).values()];
-    let topic=buyingStudy.topics(pages,catalogue.answer,brand,site);
+    let topic=documented?.topic || buyingStudy.topics(pages,catalogue.answer,brand,site);
     if (!topic && !errors.has('Google')) {
-      const lookup='site:'+site+' catalogue collections produits services en français -inurl:/en/';
+      const lookup='site:'+site+' (inurl:collections OR inurl:produits OR inurl:products OR inurl:services OR inurl:solutions OR inurl:catalogue) -inurl:/en/';
       try {
         const result=await google(lookup);
         const french=result.rows.filter(p=>p.url && belongsToSite(p.domain,site));
@@ -108,8 +113,8 @@ async function runPurchaseStudy() {
     }
     if (!topic) {finish('empty','Le site identifié est '+site+'. Les pages reçues ne permettent pas de choisir une catégorie à tester.');return;}
     report.topic={words:topic.seed,page:{url:topic.evidence.url,title:topic.evidence.title}};
-    source.append(create('p','Mots repérés sur '+site+' : '+topic.seed+'. '));
-    source.lastChild.append(link(topic.evidence,'Voir la page du catalogue'));
+    source.append(create('p',topic.kind==='wikidata'?'Produit associé à '+brand+' sur Wikidata : '+topic.seed+'. ':'Mots repérés sur '+site+' : '+topic.seed+'. '));
+    source.lastChild.append(link(topic.evidence,topic.kind==='wikidata'?'Voir le produit documenté':'Voir la page du catalogue'));
     const queryText=topic.seed+' comment choisir guide d’achat';
     status.textContent='Recherche de questions publiées sur cette catégorie…';
     let candidates=[];
@@ -162,7 +167,14 @@ async function runPurchaseStudy() {
     const row=report.readings[chosenIndex], s=signals[chosenIndex];
     const engine=row.engine==='overview'?'Aperçu IA Google':'Tavily';
     const plan=comparisonPlan({...row,ai:row.engine==='overview'?row.google.overview:row.ai,engine},brand,site,false,'fr');
-    report.action={question:row.question,title:plan.title,action:plan.action,comparison:plan.comparison,check:plan.check};
+    const rival=row.google?.rows.find(r=>r.url && r.domain && !belongsToSite(r.domain,site));
+    if (s.total && s.text && !s.hit && !s.unknown && !s.links.length && rival) {
+      plan.title='Comparer votre offre à la page déjà visible';
+      plan.target=topic.kind==='wikidata'?{url:'https://'+site,title:site}:topic.evidence;
+      plan.comparison=rival;
+      plan.action='Ouvrez « '+rival.title+' », au rang '+rival.position+' sur Google. Quel critère aide le lecteur à choisir ? Vérifiez si votre catalogue donne ce renseignement pour un produit précis. Si la réponse manque, ajoutez-la sur la fiche concernée et liez-la depuis le catalogue.';
+    }
+    report.action={question:row.question,title:plan.title,action:plan.action,target:plan.target,comparison:plan.comparison,check:plan.check};
     action.hidden=false;
     const counts=['tavily','overview'].map(id=>{
       const group=signals.filter((s,i)=>s.text && report.readings[i].engine===id);
@@ -179,7 +191,7 @@ async function runPurchaseStudy() {
         action.append(create('p','Pour l’autre formulation, '+site+' est '+(peer.hit?'au rang '+peer.hit.position:signalRank(peer).toLowerCase())+' sur '+peer.total+' résultats Google. Marque '+mentionText(peer).toLowerCase()+' dans la réponse de '+engine+'.'));
       }
       if (plan.target?.url) action.append(link(plan.target,'Ouvrir la page de '+site));
-      else action.append(link(topic.evidence,'Ouvrir le catalogue de '+site));
+      else action.append(link({url:'https://'+site},'Ouvrir le site de '+brand));
       if (plan.comparison?.url) action.append(link(plan.comparison,'Comparer avec '+domainOf(plan.comparison.url)));
       if (s.text) action.append(create('p','Après la vérification, rejouez les mêmes formulations et comparez séparément les rangs et les mentions.'));
     }

@@ -15,7 +15,7 @@ def verify(base, browser_path):
     owned = {"position": 4, "link": "https://doremia.fr/valises", "title": "Nos valises"}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=browser_path)
-        for scenario in ("complete", "quota", "overview", "directory", "empty"):
+        for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "empty"):
             page = browser.new_page(locale="fr-FR", viewport={"width": 390, "height": 844})
             calls = {"Google": [], "Tavily": []}
             errors = []
@@ -25,6 +25,9 @@ def verify(base, browser_path):
                 body = route.request.post_data_json
                 q = body["query"]
                 if "site officiel" in q:
+                    if scenario == "catalogue":
+                        route.fulfill(status=429, json={})
+                        return
                     if scenario == "directory" and not body.get("include_domains"):
                         payload = {"answer": "https://doremia.fr", "results": [{"url":"https://guide.example/id", "title":brand}]}
                     else:
@@ -44,6 +47,11 @@ def verify(base, browser_path):
             def google(route):
                 params = route.request.post_data_json["params"]["arguments"]
                 q = params["q"]
+                if scenario=="catalogue" and (q.startswith("site:") or "site officiel" in q):
+                    page_info={"position":1,"link":proof["url"],"title":proof["title"]} if q.startswith("site:") else {"position":1,"link":"https://doremia.fr","title":"Dorémia | Artisan du luxe"}
+                    data={"search_metadata":{"status":"Success"},"search_parameters":params,"organic_results":[page_info]}
+                    route.fulfill(json={"jsonrpc":"2.0","id":1,"result":{"structuredContent":data}})
+                    return
                 is_discovery = "guide d’achat" in q
                 related = ["Quelles valises Dorémia choisir ?", "Quels vélos choisir ?", "Quel Game Valises acheter ?"]
                 if scenario != "empty":
@@ -53,17 +61,30 @@ def verify(base, browser_path):
                 rows = [other] if is_discovery or len(calls["Google"]) != 1 else [other, owned]
                 data = {"search_metadata": {"status": "Success"}, "search_parameters": params, "organic_results": rows,
                         "related_questions": [{"question": v} for v in related]}
-                if scenario == "overview" and not is_discovery:
+                if scenario in ("overview", "catalogue") and not is_discovery:
                     data["ai_overview"] = {"text_blocks":[{"type":"paragraph","snippet":"Alvia pour le train."}]}
                 route.fulfill(json={"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": data}})
 
             page.route("https://mcp.litescrape.com/**", google)
             page.route("https://api.tavily.com/**", tavily)
-            page.route("https://www.wikidata.org/**", lambda route: route.fulfill(json={"search":[]}))
+            def wikidata(route):
+                if scenario!="documented":
+                    route.fulfill(json={"search":[]})
+                    return
+                from urllib.parse import parse_qs, urlparse
+                params=parse_qs(urlparse(route.request.url).query)
+                prop=params.get("property", [""])[0]
+                if prop:
+                    value="https://doremia.fr" if prop=="P856" else {"id":"Q456"}
+                    route.fulfill(json={"claims":{prop:[{"rank":"normal","mainsnak":{"snaktype":"value","datavalue":{"value":value}}}]}})
+                else:
+                    route.fulfill(json={"entities":{"Q456":{"labels":{"fr":{"value":category}}}}})
+            page.route("https://www.wikidata.org/**", wikidata)
+            page.route("https://fr.wikipedia.org/**", lambda r: r.fulfill(json={"type":"standard","title":brand,"wikibase_item":"Q123","extract":category}) if scenario=="documented" else r.fulfill(status=404,json={}))
             page.goto(base + "/?lang=fr")
             page.locator("#brand").fill(brand)
             page.locator("#continue").click()
-            state = {"quota":"partial", "directory":"complete", "overview":"complete"}.get(scenario, scenario)
+            state = {"quota":"partial", "directory":"complete", "overview":"complete", "catalogue":"complete", "documented":"complete"}.get(scenario, scenario)
             page.locator("#purchase-study[data-state=" + state + "]").wait_for(timeout=15000)
             with page.expect_download() as job:
                 page.locator("#purchase-export").click()
@@ -77,10 +98,13 @@ def verify(base, browser_path):
                 assert all("doremia" not in q.lower() and "dorémia" not in q.lower() for q in questions)
                 assert [r["intent"] for r in record["readings"]] == [1, 1, 2, 2]
                 assert record["originals"][0]["question"] == original
-                if scenario in ("quota", "overview"):
-                    assert calls["Tavily"] == questions[:1] and all(r["aiError"] == "quota" for r in record["readings"])
+                if scenario=="documented":
+                    assert record["topic"]["page"]["url"].endswith("Q123#P1056")
+                    assert record["discovery"][0]["entity"]=="Q123"
+                if scenario in ("quota", "overview", "catalogue"):
+                    assert calls["Tavily"] == ([] if scenario=="catalogue" else questions[:1]) and all(r["aiError"] == "quota" for r in record["readings"])
                     assert ("0 / 4" if scenario=="quota" else "4 / 4") in page.locator("#purchase-status").inner_text()
-                    if scenario=="overview":
+                    if scenario!="quota":
                         assert all(r["engine"]=="overview" for r in record["readings"])
                 else:
                     assert calls["Tavily"] == questions

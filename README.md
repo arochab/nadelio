@@ -4,7 +4,7 @@
 
 ### [Try a brand on Nadelio](https://www.nadelio.com/?lang=fr)
 
-In the French public search, enter a brand and select **Comparer**. Nadelio identifies its website, uses catalogue terms to find buying questions in French, then sends each question and one rewording verbatim to Google France (desktop, via Litescrape) and Tavily Search. The customer's input is just the brand. Its name is excluded from all measured questions.
+In the French public search, enter a brand and select **Comparer**. Nadelio looks for a French Wikipedia entry with a matching name and a Wikidata item that identifies the official site and a product. If those records are incomplete, it looks for product terms on the official site. It uses that evidence to find buying questions in French, then sends each question and one rewording verbatim to Google France (desktop, via Litescrape) and Tavily Search. The customer's input is just the brand. Its name is excluded from all measured questions.
 
 Open a result to inspect the organic positions and the full Tavily answer. The report links to the question's source and suggests a page to check. Download the JSON to keep the wording, sources and readings. A question reported by Google or printed in a guide establishes where the wording came from. Its monthly volume and the identity of the people who searched for it are unknown.
 
