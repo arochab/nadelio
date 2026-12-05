@@ -122,7 +122,7 @@ const buyingStudy = (() => {
           !/^quel(?:le)?s?\b.{3,75}\bpour\b/.test(normal)) return;
       const tokens=words(q).map(stem);
       if (!tokens.includes(topic.keys[0])) return;
-      if (topic.kind==='wikidata' && topic.keys.length>1 && !topic.keys.slice(1).some(k=>tokens.includes(k))) return;
+      if (topic.kind==='wikidata' && !topic.keys.every(k=>tokens.includes(k))) return;
       if (topic.anchors && !tokens.some(k=>topic.anchors.has(k))) return;
       const proper=q.split(/\s+/).slice(1).filter(w=>/^[A-ZÀ-Þ][\p{L}\d-]+/u.test(w));
       if (proper.some(w=>words(w).some(k=>!topic.vocabulary.has(k)))) return;
@@ -237,8 +237,10 @@ const buyingStudy = (() => {
         if (!phrase) continue;
         const noun=withoutBrand(phrase).replace(/^(?:guide (?:des|du|de la|de l[’']|de)|meilleur(?:e)?s?)\s*/iu,'').replace(/^(?:les|des|du|un|une|le|la)\s+/iu,'').replace(/\s+(?:en 20\d\d|pour tous les|dans ce guide).*$/iu,'').trim();
         const sentenceCase=pages.some(p=>(p.snippet || '').includes(noun.toLocaleLowerCase('fr')));
+        const pluralCategory=/^meilleur(?:e)?s\s+/iu.test(phrase) && words(noun).length>=2 &&
+          words(noun).every(w=>/[sx]$/.test(w) || ignored.has(w));
         if (!noun || noun.split(/\s+/).length>8 || !words(noun).some(w=>w.length>=4 && !ignored.has(w)) ||
-            (!sentenceCase && /[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]/u.test(noun)) || /[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b/iu.test(noun) ||
+            (!sentenceCase && !pluralCategory && /[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]/u.test(noun)) || /[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b/iu.test(noun) ||
             !cleanTopic(noun,name,site)) continue;
         const join=/^[aeiouyàâéèêëîïôùûü]/iu.test(noun)?'d’':'de ';
         const q='Que me conseillez-vous pour l’achat '+join+noun.toLocaleLowerCase('fr')+' ?';

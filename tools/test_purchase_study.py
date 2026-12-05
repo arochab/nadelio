@@ -161,6 +161,12 @@ def verify(base, browser_path):
                     sibling.close()
             if scenario=="documented":
                 assert page.evaluate("""() => {
+                    const guides=[{title:"Meilleurs Pianos Numériques Dorémia : Guide d'Achat 2026",url:'https://guide.example/pianos',snippet:''}];
+                    const topic={keys:['instrument','musique','electronique'],kind:'wikidata',vocabulary:new Set(['instrument','musique','electronique'])};
+                    const tooBroad=buyingStudy.collect({related:['Quel instrument de musique choisir ?']},topic,'Dorémia','doremia.fr');
+                    return !tooBroad.length && buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr')[0].question==='Que me conseillez-vous pour l’achat de pianos numériques ?';
+                }""")
+                assert page.evaluate("""() => {
                     const guides=[{title:"Choisir son premier instrument en 2026 : guide d'achat",url:'https://guide.example/achat',snippet:'Dorémia'}];
                     const unwanted=buyingStudy.collect({related:["Quelle est l'aide disponible pour l'achat d'un instrument de musique ?"]},
                       {keys:['instrument'],vocabulary:new Set(['musique'])},'Dorémia','doremia.fr');
