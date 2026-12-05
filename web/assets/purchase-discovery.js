@@ -205,7 +205,7 @@ const buyingStudy = (() => {
     const choices=[];
     for (const page of pages) {
       if (!belongsToSite(domainOf(page.url),site) && !brandMatches(name,page.title+' '+page.snippet).length) continue;
-      const heading=page.title.replace(/\s+/g,' ').trim();
+      const heading=page.title.replace(/\s+/g,' ').replace(/^[^\p{L}\d]+/u,'').trim();
       const parts=[heading,...heading.split(/\s+[|:–—-]\s+/u)];
       const withoutBrand=value=>{
         let text=value;
@@ -220,7 +220,7 @@ const buyingStudy = (() => {
         const q=bare+' ?';
         const normal=fold(q);
         if (!/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
-            !words(q).some(w=>w.length>=4 && !ignored.has(w) && !/^(modeles?|gammes?|faut|doit|annee|selection|option[s]?)$/.test(w)) ||
+            !words(q).some(w=>/^[a-z]{4,}$/.test(w) && !ignored.has(w) && !/^(modeles?|gammes?|references?|faut|doit|annees?|selon|selection|options?|depuis|compar\w*|critere[s]?)$/.test(w)) ||
             /\b(?:oublie|notice|panne|reparer|occasion de)\b/.test(normal) ||
             q.split(/\s+/).slice(1).some(w=>/^[A-ZÀ-Þ][\p{L}\d-]*/u.test(w)) || !cleanTopic(q,name,site)) continue;
         choices.push({question:q,origin:{kind:q===found[0]?'Question publiée':'Adaptation d’un titre publié',url:page.url,title:page.title,original:found[0]},score:4+Number(/\bpour\b/.test(normal))+Number(/\b(?:de [a-z]{4,}|pour|avec|sans|moins de)\b/.test(normal))});
@@ -247,10 +247,10 @@ const buyingStudy = (() => {
       if (!res.ok) throw Error('source');
       return res.json();
     };
-    const search=await api({action:'wbsearchentities',language:'fr',search:name,limit:'12'});
+    const search=await api({action:'wbsearchentities',language:'fr',uselang:'fr',search:name,limit:'12'});
     const candidates=(search.search || []).filter(r=>/^Q\d+$/.test(r.id) &&
       [r.label,r.match?.text].some(v=>fold(v).replace(/\s*\(.*?\)$/,'')===fold(name)) &&
-      /\b(?:marque|societe|entreprise|fabricant|manufacture|compagnie|equipementier|manufacturier|groupe|constructeur)\b/.test(fold(r.description)));
+      /\b(?:marque|societe|entreprise|fabricant|manufacture|compagnie|equipementier|manufacturier|groupe|constructeur|horlogerie|manufacturer|company|brand|corporation)\b/.test(fold(r.description)));
     if (!candidates.length) return;
     const packet=await api({action:'wbgetentities',ids:candidates.map(r=>r.id).join('|'),props:'claims'});
     const options=candidates.flatMap(r=>{

@@ -143,6 +143,12 @@ def verify(base, browser_path):
             assert not errors, errors
             if scenario=="documented":
                 assert page.evaluate("""() => {
+                    const title='Dorémia : quel modèle choisir en 2026 ?';
+                    const guides=[{title,url:'https://guide.example/achat',snippet:'Dorémia'},
+                      {title:'⇒ Comment choisir une montre Dorémia ? Conseils',url:'https://guide.example/montres',snippet:''}];
+                    return buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr')[0].question==='Comment choisir une montre ?';
+                }""")
+                assert page.evaluate("""() => {
                     const q='Quelle raquette ou quel cordage choisir ?';
                     const forms=buyingStudy.variants(q);
                     const topic={keys:['ustensile','cuisine'],kind:'wikidata',vocabulary:new Set(['ustensiles','cuisine'])};

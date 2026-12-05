@@ -215,11 +215,16 @@ async function runPurchaseStudy() {
     const engine=engineLabel(row);
     const plan=comparisonPlan({...row,ai:row.engine==='horde'?row.horde:row.ai,engine},brand,site,false,'fr');
     const rival=row.google?.rows.find(r=>r.url && r.domain && !belongsToSite(r.domain,site));
-    if (s.total && s.text && !s.hit && !s.unknown && !s.links.length && rival) {
+    if (paired(s,row) && !s.hit && !s.unknown && !s.links.length && rival) {
       plan.title='Comparer votre offre à la page déjà visible';
       plan.target=!belongsToSite(domainOf(topic.evidence.url),site)?{url:'https://'+site,title:site}:topic.evidence;
       plan.comparison=rival;
       plan.action='Ouvrez « '+rival.title+' », au rang '+rival.position+' sur Google. Quel critère aide le lecteur à choisir ? Vérifiez si votre catalogue donne ce renseignement pour un produit précis. Si la réponse manque, ajoutez-la sur la fiche concernée et liez-la depuis le catalogue.';
+      if (s.bodyMatches.length) {
+        plan.title='Relier la recommandation à une page trouvable';
+        plan.passage=sourcePassage(s);
+        plan.action=engine+' nomme '+brand+' dans le passage ci-dessous. Ouvrez la fiche de votre offre qui répond à ce besoin. Vérifiez le conseil sur cette fiche, puis comparez son titre et les critères qu’elle explique avec « '+rival.title+' », au rang '+rival.position+' sur Google.';
+      }
     }
     if (s.hit?.url && s.bodyMatches.length && s.sharedPages.length && s.sharedPages.some(p=>comparablePage(p.url)===comparablePage(s.hit.url))) {
       plan.title='Mesurer ce que rapporte cette page';
@@ -231,7 +236,7 @@ async function runPurchaseStudy() {
       plan.action='« '+peer.hit.title+' » ressort au rang '+peer.hit.position+' pour « '+report.readings[peerIndex].question+' ». Son site est absent des '+s.total+' résultats reçus avec les autres mots. Dans Search Console, filtrez sur cette page et comparez ses impressions sur les deux expressions. Vérifiez ensuite si elle répond au critère de choix cité dans la réponse IA avant de la modifier.';
     }
     if (!complete) {plan.title='Compléter la comparaison';plan.action=s.total?'Rejouez la question pour obtenir une réponse complète d’un moteur indépendant.':'Rejouez la question pour obtenir le rang du site sur Google France.';plan.target=null;plan.comparison=null;}
-    report.action={question:row.question,title:plan.title,action:plan.action,target:plan.target,comparison:plan.comparison,check:plan.check};
+    report.action={question:row.question,title:plan.title,action:plan.action,passage:plan.passage,target:plan.target,comparison:plan.comparison,check:plan.check};
     action.hidden=false;
     const counts=['tavily','horde'].map(id=>{
       const group=signals.filter((s,i)=>s.text && report.readings[i].engine===id && report.readings[i].horde?.finish!=='length');
@@ -241,6 +246,7 @@ async function runPurchaseStudy() {
     action.append(create('h2',complete ? 'Que faire ensuite ?' : 'Relevé à compléter'),create('p',conclusion),
       create('h3',plan.title),create('p',plan.action));
     if (complete) {
+      if (plan.passage) action.append(create('blockquote',plan.passage));
       action.append(create('p','Question à examiner : '+row.question));
       if (peerIndex>=0 && paired(signals[peerIndex],report.readings[peerIndex]) && report.readings[peerIndex].engine===row.engine) {
         action.append(create('p','Pour l’autre formulation, '+site+' est '+(peer.hit?'au rang '+peer.hit.position:signalRank(peer).toLowerCase())+' sur '+peer.total+' résultats Google. La marque '+(peer.bodyMatches.length?'apparaît aussi':'n’apparaît pas')+' dans le texte de cette réponse.'));
