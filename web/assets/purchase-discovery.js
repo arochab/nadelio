@@ -247,14 +247,21 @@ const buyingStudy = (() => {
         const sentenceCase=pages.some(p=>(p.snippet || '').includes(noun.toLocaleLowerCase('fr')));
         const pluralCategory=/^meilleur(?:e)?s\s+/iu.test(phrase) && words(noun).length>=2 &&
           words(noun).every(w=>/[sx]$/.test(w) || ignored.has(w));
-        if (!noun || noun.split(/\s+/).length>8 || !words(noun).some(w=>w.length>=4 && !ignored.has(w)) ||
+        if (!noun || /^(?:achat|vente|choisir|acheter)\b/iu.test(noun) || noun.split(/\s+/).length>8 || !words(noun).some(w=>w.length>=4 && !ignored.has(w)) ||
             (!sentenceCase && !pluralCategory && /[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]/u.test(noun)) || /[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b/iu.test(noun) ||
             !cleanTopic(noun,name,site)) continue;
         const join=/^[aeiouyàâéèêëîïôùûü]/iu.test(noun)?'d’':'de ';
         const q='Que me conseillez-vous pour l’achat '+join+noun.toLocaleLowerCase('fr')+' ?';
-        const nouns=words(noun).filter(w=>w.length>=4 && !ignored.has(w));
-        const ownPage=pages.find(p=>belongsToSite(domainOf(p.url),site) && nouns.some(w=>words(p.title).map(stem).includes(stem(w))));
-        choices.push({question:q,origin:{kind:'Question construite depuis un guide',url:page.url,title:page.title,original:heading},score:2+Number(Boolean(ownPage))});
+        const category=words(noun.split(/\s+(?:pour|avec|sans)\s+/iu)[0]).filter(w=>!ignored.has(w)).map(stem);
+        const ownPage=pages.find(p=>{
+          if (!category.length || !belongsToSite(domainOf(p.url),site)) return false;
+          const titleWords=words(p.title).map(stem);
+          return category.every(word=>titleWords.includes(word));
+        });
+        if (!ownPage && !belongsToSite(domainOf(page.url),site)) continue;
+        const origin={kind:'Question construite depuis un guide',url:page.url,title:page.title,original:heading};
+        if (ownPage && ownPage.url!==page.url) origin.catalogue={url:ownPage.url,title:ownPage.title};
+        choices.push({question:q,origin,score:2+Number(Boolean(ownPage))});
       }
     }
     return choices.sort((a,b)=>b.score-a.score).slice(0,1);

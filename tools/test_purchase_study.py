@@ -222,8 +222,14 @@ def verify(base, browser_path):
                 finally:
                     sibling.close()
             if scenario=="documented":
+                assert page.evaluate("""() => buyingStudy.guideQuestions([
+                    {title:'Achat panneau solaire Dorémia : guide et aides 2026',url:'https://guide.example/achat',snippet:'achat panneau solaire'},
+                    {title:'Fenêtres de toit',url:'https://doremia.fr/',snippet:''}
+                ],'Dorémia','doremia.fr').length===0""")
                 assert page.evaluate("""() => {
                     const guides=[{title:"Meilleurs Pianos Numériques Dorémia : Guide d'Achat 2026",url:'https://guide.example/pianos',snippet:''}];
+                    if (buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr').length) return false;
+                    guides.push({title:'Pianos numériques',url:'https://doremia.fr/pianos'});
                     const topic={keys:['instrument','musique','electronique'],kind:'wikidata',vocabulary:new Set(['instrument','musique','electronique'])};
                     const tooBroad=buyingStudy.collect({related:['Quel instrument de musique choisir ?']},topic,'Dorémia','doremia.fr');
                     return !tooBroad.length && buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr')[0].question==='Que me conseillez-vous pour l’achat de pianos numériques ?';
@@ -241,9 +247,9 @@ def verify(base, browser_path):
                     return buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr')[0].question==='Que me conseillez-vous pour l’achat de chaussures ?';
                 }""")
                 assert page.evaluate("""() => {
-                    const guides=[{title:"Guide d'achat de synthétiseurs pour débutants - Magasin",url:'https://guide.example/synthes',snippet:'Dorémia'}];
+                    const guides=[{title:"Guide d'achat de synthétiseurs pour débutants - Magasin",url:'https://guide.example/synthes',snippet:'Dorémia'},{title:'Synthétiseurs',url:'https://doremia.fr/catalogue'}];
                     const [found]=buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr');
-                    return found.question==='Que me conseillez-vous pour l’achat de synthétiseurs pour débutants ?' &&
+                    return found.origin.catalogue.url==='https://doremia.fr/catalogue' && found.question==='Que me conseillez-vous pour l’achat de synthétiseurs pour débutants ?' &&
                         buyingStudy.variants(found.question)[1].includes('synthétiseurs pour débutants');
                 }""")
                 assert page.evaluate("""() => {

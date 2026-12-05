@@ -241,6 +241,7 @@ async function runPurchaseStudy() {
     for (const [index,item] of intents.entries()) {
       source.append(create('p','Question '+(index+1)+' · '+item.question+' · '+item.origin.kind+' · '));
       source.lastChild.append(link(item.origin,'Voir la source'));
+      if (item.origin.catalogue) source.lastChild.append(document.createTextNode(' / '),link(item.origin.catalogue,'Voir la catégorie sur le site de la marque'));
       const forms=buyingStudy.variants(item.question);
       if (new Set(forms).size!==2 || !forms.every(q=>buyingStudy.cleanTopic(q,brand,site))) throw Error('neutrality');
       tests.push(...forms.map((question,i)=>({question,intent:index+1,form:(i?'Reformulation':item.origin.kind)+' · '+(index+1)})));
