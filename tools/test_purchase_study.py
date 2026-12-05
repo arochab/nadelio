@@ -224,6 +224,7 @@ def verify(base, browser_path):
             if scenario=="documented":
                 assert page.evaluate("""() => buyingStudy.guideQuestions([
                     {title:'Achat panneau solaire Dorémia : guide et aides 2026',url:'https://guide.example/achat',snippet:'achat panneau solaire'},
+                    {title:'Guide exhaustif sur Dorémia : comment choisir la dimension idéale',url:'https://guide.example/dimensions',snippet:'Dorémia'},
                     {title:'Fenêtres de toit',url:'https://doremia.fr/',snippet:''}
                 ],'Dorémia','doremia.fr').length===0""")
                 assert page.evaluate("""() => {

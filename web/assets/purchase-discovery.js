@@ -208,6 +208,7 @@ const buyingStudy = (() => {
   }
   function guideQuestions(pages,name,site) {
     const choices=[];
+    const generic= new Set(words('comment quel quelle quelles quels idéal idéale idéals idéales bon bonne meilleur meilleure parfaitement bien parfait parfaite choisir acheter comparer préférer déterminer savoir trouver rechercher dimension dimensions taille tailles largeur longueur profondeur hauteur prix budget coût modèle gamme référence option critère qualité rapport adapté adaptée premier première selon parmi faut doit pour quand avant année choisir choix utilisation besoin besoins vous nous notre votre leurs').map(stem));
     for (const page of pages) {
       if (!belongsToSite(domainOf(page.url),site) && !brandMatches(name,page.title+' '+page.snippet).length) continue;
       const heading=page.title.replace(/\s+/g,' ').replace(/^[^\p{L}\d]+/u,'').trim();
@@ -233,7 +234,7 @@ const buyingStudy = (() => {
         if (/\b(?:ou|et|pour|chez|avec|de|du|un|une|le|la|les)\s*\?$/iu.test(q) ||
             (/\bentre\b/u.test(normal) && !/\b(?:et|ou)\b/u.test(normal)) ||
             supportQuestion(q) || !/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
-            !words(q).some(w=>/^[a-z]{4,}$/.test(w) && !ignored.has(w) && !/^(modeles?|gammes?|references?|faut|doit|annees?|selon|selection|options?|depuis|compar\w*|critere[s]?)$/.test(w)) ||
+            !words(q).some(w=>/^[a-z]{4,}$/.test(w) && !ignored.has(w) && !generic.has(stem(w)) && !/^(modeles?|gammes?|references?|faut|doit|annees?|selon|selection|options?|depuis|compar\w*|critere[s]?)$/.test(w)) ||
             /\b(?:oublie|notice|panne|reparer|occasion de)\b/.test(normal) ||
             q.split(/\s+/).slice(1).some(w=>/^[A-ZÀ-Þ][\p{L}\d-]*/u.test(w)) || !cleanTopic(q,name,site)) continue;
         choices.push({question:q,origin:{kind:q===found[0]?'Question publiée':'Adaptation d’un titre publié',url:page.url,title:page.title,original:found[0]},score:4+Number(/\bpour\b/.test(normal))+Number(/\b(?:de [a-z]{4,}|pour|avec|sans|moins de)\b/.test(normal))});
