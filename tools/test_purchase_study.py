@@ -16,7 +16,8 @@ def verify(base, browser_path):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=browser_path)
         for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "guide", "truncated", "empty"):
-            page = browser.new_page(locale="fr-FR", viewport={"width": 390, "height": 844})
+            context = browser.new_context(locale="fr-FR", viewport={"width": 390, "height": 844})
+            page = context.new_page()
             calls = {"Google": [], "Tavily": [], "Horde": []}
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -141,6 +142,22 @@ def verify(base, browser_path):
                     assert record["action"]["question"] in questions
                     assert record["action"]["target"]["url"] == owned["link"] and questions[0] in record["action"]["action"]
             assert not errors, errors
+            if scenario=="quota":
+                sibling=page.context.new_page()
+                outgoing=[]
+                def reject_call(route):
+                    outgoing.append(route.request.url)
+                    route.abort()
+                sibling.route("https://api.tavily.com/**",reject_call)
+                try:
+                    sibling.goto(base+"/analyse.html?lang=fr&mode=achat")
+                    assert sibling.evaluate("""async () => {
+                        try {await searchTavily('Question publique');return false;}
+                        catch(e) {return e.message==='quota' && Number(localStorage.getItem('tavily-available-at'))>Date.now();}
+                    }""")
+                    assert not outgoing
+                finally:
+                    sibling.close()
             if scenario=="documented":
                 assert page.evaluate("""() => {
                     const guides=[{title:"Guide d'achat de synthétiseurs pour débutants - Magasin",url:'https://guide.example/synthes',snippet:'Dorémia'}];
@@ -181,7 +198,7 @@ def verify(base, browser_path):
                 }""")
                 assert accepted == ['Quelles capsules pour un espresso choisir ?'], accepted
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            page.close()
+            context.close()
             print(scenario + " OK")
         browser.close()
 
