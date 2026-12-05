@@ -109,10 +109,11 @@ def verify(base, browser_path):
                 else:
                     assert calls["Tavily"] == questions
                     first = page.locator("#purchase-readings article").first
-                    assert "Nº 4" in first.inner_text() and "Non citée" in first.inner_text()
+                    assert "Nº 4" in first.inner_text() and "Marque non citée" in first.inner_text()
                     first.locator("summary").click()
                     assert first.locator("blockquote").inner_text() == "Alvia est recommandée."
                     assert record["action"]["question"] in questions
+                    assert record["action"]["target"]["url"] == owned["link"] and questions[0] in record["action"]["action"]
             assert not errors, errors
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.close()

@@ -39,7 +39,7 @@ async function runPurchaseStudy() {
     const s=querySignals(row,brand,site,row.engine);
     const metrics=create('div','');metrics.className='purchase-metrics';
     const rank=s.total ? signalRank(s)+' sur '+s.total+' résultats' : row.googleError==='quota'?'Quota gratuit atteint':'Indisponible';
-    const mention=s.text?mentionText(s):row.aiError==='quota'?'Quota gratuit atteint':'Réponse indisponible';
+    const mention=s.text?'Marque '+mentionText(s).toLowerCase():row.aiError==='quota'?'Quota gratuit atteint':'Réponse indisponible';
     for (const [label,value] of [['Google France',rank],[engine+' · réponse IA',mention]]) {
       const box=create('div','');box.append(create('small',label),create('strong',value));metrics.append(box);
     }
@@ -52,8 +52,10 @@ async function runPurchaseStudy() {
     if (row.google?.rows.length) {details.append(create('h4','Résultats naturels Google'));addLinks(details,row.google.rows);}
     if (!s.text && !s.total) details.append(create('p','Aucun résultat exploitable reçu pour cette formulation.'));
     if (s.text) {
-      const passage=sourcePassage(s) || s.text.match(/^[\s\S]{1,240}(?:[.!?](?:\s|$)|$)/u)?.[0] || s.text.slice(0,200)+'…';
-      article.append(create('p',passage.trim()));
+      const paragraph=s.text.split(/\n+/).map(line=>line.trim()).find(line=>line.length>=36) || s.text;
+      const passage=paragraph.match(/^.{36,260}?[.!?](?:\s|$)/u)?.[0] || paragraph;
+      const excerpt=passage.length>270?passage.slice(0,260).replace(/\s+\S*$/u,'')+'…':passage;
+      article.append(create('p',excerpt.trim()));
     }
     const replay='/analyse.html?lang=fr&mode=achat&moteur='+row.engine+'#'+new URLSearchParams({marque:brand,site,question:row.question});
     const replayLink=document.createElement('a');replayLink.href=replay;replayLink.textContent='Rejouer ces mots';
@@ -162,9 +164,12 @@ async function runPurchaseStudy() {
       if (errors.size===2) break;
     }
     const complete=signals.filter(s=>s.total && s.text).length;
-    const idx=signals.findIndex(s=>s.total && s.text && (!s.hit || !s.bodyMatches.length));
+    const gap=signals.findIndex((s,i)=>s.total && s.text && !s.hit && !s.unknown && signals.some((peer,j)=>peer.hit?.url && report.readings[j].intent===report.readings[i].intent));
+    const idx=gap>=0?gap:signals.findIndex(s=>s.total && s.text && (!s.hit || !s.bodyMatches.length));
     const chosenIndex=idx>=0?idx:Math.max(0,signals.findIndex(s=>s.total && s.text));
     const row=report.readings[chosenIndex], s=signals[chosenIndex];
+    const peerIndex=report.readings.findIndex((r,i)=>i!==chosenIndex && r.intent===row.intent);
+    const peer=signals[peerIndex];
     const engine=row.engine==='overview'?'Aperçu IA Google':'Tavily';
     const plan=comparisonPlan({...row,ai:row.engine==='overview'?row.google.overview:row.ai,engine},brand,site,false,'fr');
     const rival=row.google?.rows.find(r=>r.url && r.domain && !belongsToSite(r.domain,site));
@@ -174,21 +179,28 @@ async function runPurchaseStudy() {
       plan.comparison=rival;
       plan.action='Ouvrez « '+rival.title+' », au rang '+rival.position+' sur Google. Quel critère aide le lecteur à choisir ? Vérifiez si votre catalogue donne ce renseignement pour un produit précis. Si la réponse manque, ajoutez-la sur la fiche concernée et liez-la depuis le catalogue.';
     }
+    if (s.hit?.url && s.bodyMatches.length && s.sharedPages.length && s.sharedPages.some(p=>comparablePage(p.url)===comparablePage(s.hit.url))) {
+      plan.title='Mesurer ce que rapporte cette page';
+      plan.action='« '+s.hit.title+' » ressort sur Google et figure dans les sources de la réponse IA. Dans Search Console, regardez quelles recherches envoient des visiteurs sur cette page. Mesurez ensuite combien poursuivent vers une offre ou une prise de contact avant de créer un autre guide.';
+    }
+    if (s.total && !s.hit && !s.unknown && peer?.hit?.url) {
+      plan.title='Vérifier la page qui ressort déjà';
+      plan.target=peer.hit;
+      plan.action='« '+peer.hit.title+' » ressort au rang '+peer.hit.position+' pour « '+report.readings[peerIndex].question+' ». Son site est absent des '+s.total+' résultats reçus avec les autres mots. Dans Search Console, filtrez sur cette page et comparez ses impressions sur les deux expressions. Vérifiez ensuite si elle répond au critère de choix cité dans la réponse IA avant de la modifier.';
+    }
     report.action={question:row.question,title:plan.title,action:plan.action,target:plan.target,comparison:plan.comparison,check:plan.check};
     action.hidden=false;
     const counts=['tavily','overview'].map(id=>{
       const group=signals.filter((s,i)=>s.text && report.readings[i].engine===id);
-      return group.length ? (id==='tavily'?'Tavily':'Aperçu IA Google')+' cite '+brand+' dans '+group.filter(s=>s.bodyMatches.length).length+' réponse(s) sur '+group.length+'.' : '';
+      return group.length ? (id==='tavily'?'Tavily':'L’aperçu IA Google')+' cite '+brand+' dans '+group.filter(s=>s.bodyMatches.length).length+' des '+group.length+' réponses reçues.' : '';
     }).filter(Boolean);
     const conclusion=counts.join(' ') || 'Aucune réponse IA reçue.';
     action.append(create('h2',complete ? 'Que faire ensuite ?' : 'Relevé à compléter'),create('p',conclusion),
       create('h3',plan.title),create('p',plan.action));
     if (complete) {
       action.append(create('p','Question à examiner : '+row.question));
-      const peerIndex=report.readings.findIndex((r,i)=>i!==chosenIndex && r.intent===row.intent);
       if (peerIndex>=0 && signals[peerIndex].total && signals[peerIndex].text && report.readings[peerIndex].engine===row.engine) {
-        const peer=signals[peerIndex];
-        action.append(create('p','Pour l’autre formulation, '+site+' est '+(peer.hit?'au rang '+peer.hit.position:signalRank(peer).toLowerCase())+' sur '+peer.total+' résultats Google. Marque '+mentionText(peer).toLowerCase()+' dans la réponse de '+engine+'.'));
+        action.append(create('p','Pour l’autre formulation, '+site+' est '+(peer.hit?'au rang '+peer.hit.position:signalRank(peer).toLowerCase())+' sur '+peer.total+' résultats Google. La marque '+(peer.bodyMatches.length?'apparaît aussi':'n’apparaît pas')+' dans le texte de cette réponse.'));
       }
       if (plan.target?.url) action.append(link(plan.target,'Ouvrir la page de '+site));
       else action.append(link({url:'https://'+site},'Ouvrir le site de '+brand));
