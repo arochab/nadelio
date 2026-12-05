@@ -15,7 +15,7 @@ def verify(base, browser_path):
     owned = {"position": 4, "link": "https://doremia.fr/valises", "title": "Nos valises"}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=browser_path)
-        for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "guide", "truncated", "pages_only", "empty"):
+        for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "guide", "truncated", "pages_only", "regional", "empty"):
             context = browser.new_context(locale="fr-FR", viewport={"width": 390, "height": 844})
             page = context.new_page()
             calls = {"Google": [], "Tavily": [], "Horde": []}
@@ -72,6 +72,12 @@ def verify(base, browser_path):
                 if not is_discovery:
                     calls["Google"].append(q)
                 rows = [other] if is_discovery or len(calls["Google"]) != 1 else [other, owned]
+                if scenario == "regional" and not is_discovery:
+                    rows = [
+                        {"position":1,"link":"https://doremia.com/valises","title":"Valises"},
+                        {"position":2,"link":"https://shop.doremia.com/guide","title":"Guide"},
+                        {"position":3,"link":"https://doremia-outlet.com","title":"Autre magasin"}
+                    ]
                 data = {"search_metadata": {"status": "Success"}, "search_parameters": params, "organic_results": rows,
                         "related_questions": [{"question": v} for v in related]}
                 if scenario in ("overview", "catalogue") and not is_discovery:
@@ -122,7 +128,7 @@ def verify(base, browser_path):
                 assert pending_tavily, "Tavily request never reached the test"
                 waiting, payload = pending_tavily.pop()
                 waiting.fulfill(json=payload)
-            state = {"quota":"partial", "directory":"complete", "overview":"partial", "guide":"complete", "truncated":"partial", "pages_only":"complete", "catalogue":"complete", "documented":"complete"}.get(scenario, scenario)
+            state = {"quota":"partial", "directory":"complete", "overview":"partial", "guide":"complete", "truncated":"partial", "regional":"complete", "pages_only":"complete", "catalogue":"complete", "documented":"complete"}.get(scenario, scenario)
             page.locator("#purchase-study[data-state=" + state + "]").wait_for(timeout=15000)
             with page.expect_download() as job:
                 page.locator("#purchase-export").click()
@@ -140,7 +146,12 @@ def verify(base, browser_path):
                 if scenario=="documented":
                     assert record["topic"]["page"]["url"].endswith("Q123#P1056")
                     assert record["discovery"][0]["entity"]=="Q123"
-                if scenario == "pages_only":
+                if scenario == "regional":
+                    assert "Absent des 3 résultats" in google_result.inner_text()
+                    assert google_result.get_by_text("doremia.com au rang 1").is_visible()
+                    assert [p["domain"] for p in record["readings"][0]["otherNamedDomains"]] == ["doremia.com"]
+                    assert record["action"]["title"] == "Confirmer le site à suivre en France"
+                elif scenario == "pages_only":
                     assert calls["Tavily"] == calls["Horde"] == questions
                     assert record["action"]["passage"] == ""
                     assert "résultats Google" in record["action"]["evidenceNote"]
@@ -192,6 +203,7 @@ def verify(base, browser_path):
                     assert record["action"]["question"] in questions
                     assert record["action"]["target"]["url"] == owned["link"] and questions[0] in record["action"]["action"]
             assert page.evaluate("buyingStudy.variants('Quelle lampe frontale choisir pour vos sorties nocturnes ?')[1]") == "Je cherche une lampe frontale pour mes sorties nocturnes. Laquelle me conseillez-vous ?"
+            assert page.evaluate("""() => buyingStudy.guideQuestions([{title:'Comment choisir son store pour fenêtre de toit ou Dorémia ?',url:'https://guide.example/store',snippet:''}], 'Dorémia','doremia.fr')[0].question""") == "Comment choisir son store pour fenêtre de toit ?"
             assert not errors, errors
             if scenario=="quota":
                 sibling=page.context.new_page()

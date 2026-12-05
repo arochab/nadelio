@@ -214,7 +214,12 @@ const buyingStudy = (() => {
       const parts=[heading,...heading.split(/\s+[|:–—-]\s+/u)];
       const withoutBrand=value=>{
         let text=value;
-        for (const m of brandMatches(name,text).reverse()) text=text.slice(0,m.index)+text.slice(m.index+m[0].length);
+        for (const m of brandMatches(name,text).reverse()) {
+          const tail=text.slice(m.index+m[0].length);
+          let head=text.slice(0,m.index);
+          if (!tail.trim()) head=head.replace(/\s+(?:ou|et)\s*$/iu,'');
+          text=head+tail;
+        }
         return text.replace(/\s+/g,' ').replace(/\s+([,.])/g,'$1').trim();
       };
       for (const part of parts) {
@@ -225,7 +230,9 @@ const buyingStudy = (() => {
         const bare=withoutBrand(found[1]).replace(/\s*\?$/,'').trim();
         const q=(/^choisir /iu.test(bare)?'Comment '+bare.charAt(0).toLowerCase()+bare.slice(1):bare)+' ?';
         const normal=fold(q);
-        if (supportQuestion(q) || !/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
+        if (/\b(?:ou|et|pour|chez|avec|de|du|un|une|le|la|les)\s*\?$/iu.test(q) ||
+            (/\bentre\b/u.test(normal) && !/\b(?:et|ou)\b/u.test(normal)) ||
+            supportQuestion(q) || !/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
             !words(q).some(w=>/^[a-z]{4,}$/.test(w) && !ignored.has(w) && !/^(modeles?|gammes?|references?|faut|doit|annees?|selon|selection|options?|depuis|compar\w*|critere[s]?)$/.test(w)) ||
             /\b(?:oublie|notice|panne|reparer|occasion de)\b/.test(normal) ||
             q.split(/\s+/).slice(1).some(w=>/^[A-ZÀ-Þ][\p{L}\d-]*/u.test(w)) || !cleanTopic(q,name,site)) continue;

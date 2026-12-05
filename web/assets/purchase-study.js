@@ -105,6 +105,18 @@ async function runPurchaseStudy() {
           details.append(create('h4',site+' dans les résultats naturels'));
           if (s.unknown) details.append(create('p','Le domaine de '+s.unknown+' résultat(s) reste inconnu.'));
           addLinks(details,row.google.rows);
+          const otherSites=new Map();
+          for (const result of row.google.rows) {
+            const domain=namedDomain(brand,result.domain);
+            if (domain && !belongsToSite(result.domain,site) && !otherSites.has(domain)) otherSites.set(domain,{...result,domain});
+          }
+          row.otherNamedDomains=[...otherSites.values()];
+          for (const result of row.otherNamedDomains) {
+            const note=create('p','Autre domaine au nom de la marque : ');
+            note.className='regional-rank';
+            note.append(link(result,result.domain+' au rang '+result.position));
+            googleSlot.append(note);
+          }
         } else entry(googleSlot,'Google France',row.googleError==='quota'?'Quota gratuit atteint':'Résultats indisponibles');
         if (row.google?.overview?.answer) answer(overviewSlot,'Aperçu IA de Google',row.google.overview,{sourceTitle:'Sources de l’aperçu'});
       },
@@ -306,6 +318,14 @@ async function runPurchaseStudy() {
       plan.action='« '+peer.hit.title+' » ressort au rang '+peer.hit.position+' pour « '+report.readings[peerIndex].question+' ». Son site est absent des '+s.total+' résultats reçus avec les autres mots. Dans Search Console, filtrez sur cette page et comparez ses impressions sur les deux expressions.';
     }
     if (!complete) {plan.title='Compléter la comparaison';plan.action=s.total?'Relancez la recherche pour obtenir une réponse complète d’un moteur indépendant.':'Relancez la recherche pour obtenir le rang du site sur Google France.';plan.target=null;plan.comparison=null;plan.passage='';}
+    const alternate=row.otherNamedDomains?.[0];
+    if (paired(s,row) && !s.hit && alternate) {
+      plan.title='Confirmer le site à suivre en France';
+      plan.target={url:'https://'+site,title:site};
+      plan.comparison=alternate;
+      plan.passage='';
+      plan.action='Le relevé suit '+site+'. '+alternate.domain+' apparaît au rang '+alternate.position+' pour la même question. Si ce site est le vôtre, ouvrez la page classée et regardez dans Search Console quelles recherches lui apportent des clics.';
+    }
     const evidenceNote=unsupported?'Cette réponse IA est fournie sans source. L’action proposée s’appuie sur les résultats Google.':'';
     report.action={question:row.question,title:plan.title,action:plan.action,passage:plan.passage,target:plan.target,comparison:plan.comparison,check:plan.check,evidenceNote};
     action.hidden=false;
@@ -328,7 +348,7 @@ async function runPurchaseStudy() {
       }
       if (plan.target?.url) action.append(link(plan.target,'Ouvrir la page de '+site));
       else action.append(link({url:'https://'+site},'Ouvrir le site de '+brand));
-      if (plan.comparison?.url) action.append(link(plan.comparison,'Comparer avec '+domainOf(plan.comparison.url)));
+      if (plan.comparison?.url) action.append(link(plan.comparison,(plan.comparison===alternate?'Ouvrir ':'Comparer avec ')+domainOf(plan.comparison.url)));
       if (s.text && !unsupported) action.append(create('p','Après la vérification, rejouez les mêmes formulations et comparez séparément les rangs et les mentions.'));
     }
     finish(complete===tests.length?'complete':'partial',complete+' / '+tests.length+' formulations avec résultats Google et réponse IA indépendante · '+new Date(date).toLocaleDateString('fr-FR')+'.');

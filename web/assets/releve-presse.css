@@ -16,6 +16,7 @@ body.report { min-height:100svh; background:var(--paper); }
 #purchase-readings summary.engine-line:hover strong,#purchase-readings details[open] > summary strong { text-decoration:underline; text-decoration-color:var(--signal); text-underline-offset:.2em; }
 #purchase-readings .engine-excerpt { margin:0 0 14px; max-width:64ch; line-height:1.45; }
 .purchase-metrics details[open] + .engine-excerpt { display:none; }
+.purchase-metrics .regional-rank { margin:0 0 12px; font-size:14px; }
 .purchase-metrics details[open] { padding-bottom:12px; }
 .purchase-metrics h4 { margin:8px 0; }
 .purchase-metrics ol { margin:0; padding-left:2em; }
