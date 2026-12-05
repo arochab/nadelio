@@ -269,7 +269,7 @@ function renderAnswer() {
     sentences.find(s=>brandMatches(brand,s).length) || sentences[0] || answer;
   const excerpt = passage.length > 420 ? passage.slice(0,400).replace(/\s+\S*$/,'')+'…' : passage;
   showAnswer(el('excerpt'),excerpt,brandMatches(brand,excerpt));
-  el('answer-label').textContent = excerpt === answer ? t('Réponse · ','Answer · ')+engine : t('Extrait de la réponse','From the answer');
+  el('answer-label').textContent = (excerpt === answer ? t('Réponse de ','Answer from ') : t('Extrait de ','Excerpt from '))+engine;
   el('full-reading').hidden = !answer;
   el('no-answer').hidden = Boolean(answer);
   el('no-answer').textContent = aiError ? failure(aiError) : ai ? t('Aucune réponse reçue.','No answer received.') : t('En attente du texte…','Waiting for the answer…');
@@ -597,7 +597,8 @@ async function measure(question, version) {
   if (selectedSource) {
     const label=selectedSource.panel ? t('Question testée par Nadelio · ','Question tested by Nadelio · ')+selectedSource.checked : selectedSource.google ? t('Question associée sur Google','Related question on Google') : selectedSource.official ? t('Question publiée par ','Question published by ')+domainOf(selectedSource.url) :
       (selectedSource.fr && !english ? t('Question traduite de ','Question translated from ') : t('Question de ','Question from '))+selectedSource.forum;
-    el('question-credit').replaceChildren(sourceLink({url:selectedSource.url,title:label}));
+    const reader=selectedSource.author && !selectedSource.fr ? selectedSource.author+' · '+selectedSource.forum+(selectedSource.posted ? ' · '+selectedSource.posted : '') : '';
+    el('question-credit').replaceChildren(sourceLink({url:selectedSource.url,title:reader ? t('Question de ','Question by ')+reader : label}));
   }
   showQuestion(question);
   el('edit-question').hidden = true;
@@ -842,7 +843,7 @@ async function discover() {
   if (revision !== version) return;
   const score=row=>{
     const title=citation(row).title;
-    return (brandMatches(brand,title).length ? 0 : 8) + (row.official ? 2 : 0) +
+    return (row.author && !row.productPage && publishedTitle(title) ? 16 : 0) + (brandMatches(brand,title).length ? 0 : 8) + (row.official ? 2 : 0) +
       (/choisir|compar|alternativ|choose|which|meilleur|best/i.test(title) ? 4 : 0);
   };
   questionChoices.sort((a,b)=>score(b)-score(a));

@@ -39,6 +39,13 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             if url.hostname == "api.stackexchange.com" and request.method == "GET":
                 if live:
                     return route.continue_()
+                if url.path == "/2.3/search/advanced":
+                    assert parse_qs(url.query)["title"] and parse_qs(url.query)["site"] == ["superuser"]
+                    if mode["tavily"] == "native-reader":
+                        post=dict(title="Which Solenia bike fits on the train?",link="https://superuser.com/questions/234",content_license="CC BY-SA 4.0",owner={"display_name":"Reader"},creation_date=1609459200,view_count=17,answer_count=1,tags=["solenia"])
+                        unrelated=dict(post,title="Which Solenia street is nearby?",tags=["maps"],view_count=100)
+                        return route.fulfill(json={"items":[unrelated,post]})
+                    return route.fulfill(json={"items":[]})
                 assert mode["tavily"] == "forum" and url.path == "/2.3/questions/123"
                 return route.fulfill(json={"items":[{"title":"Does Solenia support offline maps?","link":"https://superuser.com/questions/123","content_license":"CC BY-SA 4.0","owner":{"display_name":"Fixture"},"view_count":392,"answer_count":2}]})
             hosts = {"api.tavily.com": ("/search", "tavily"), "mcp.litescrape.com": ("/mcp", "google")}
@@ -223,12 +230,22 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             p.locator("#brand").fill("Solenia")
             p.locator("#continue").click()
             p.locator("#observation[data-state=complete]").wait_for()
-            assert requests["google"][-1] == "Quelles marques choisir pour un vélo pliant ?"
+            assert requests["google"][-1] == requests["tavily"][-1] == "Does Solenia support offline maps?"
+            expect(p.locator("#excerpt")).to_be_visible()
+            expect(p.locator("#question-credit")).to_contain_text("Fixture")
+            expect(p.locator("#decision-title")).to_contain_text("Vérifier le conseil")
             p.locator("#back-questions").click()
             p.get_by_role("button", name="Does Solenia support offline maps?").click()
             p.locator("#observation[data-state=complete]").wait_for()
             expect(p.locator("#rank")).to_have_text("Nº 7")
             assert requests["google"][-1] == requests["tavily"][-1] == "Does Solenia support offline maps?"
+            mode["tavily"] = "native-reader"
+            p.goto(base+"/?lang=fr")
+            p.locator("#brand").fill("Solenia")
+            p.locator("#continue").click()
+            p.locator("#observation[data-state=complete]").wait_for()
+            assert requests["google"][-1] == requests["tavily"][-1] == "Which Solenia bike fits on the train?"
+            expect(p.locator("#question-credit")).to_contain_text("Reader · superuser.com · 2021-01-01")
             mode["tavily"] = "directory"
             p.goto(base+"/?lang=fr")
             p.goto(base+"/analyse.html?lang=fr#marque=Solenia")

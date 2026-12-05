@@ -29,7 +29,6 @@ body.report { min-height:100svh; background:var(--paper); }
 #question-credit { margin-top:7px; }
 #source-insight { margin:0 var(--gutter) 14px; padding:14px 0 0; border-top:1px solid var(--ink); }
 #source-insight p { margin:7px 0; }
-.report-body:has(#observation:not([hidden])) .extract { display:none; }
 #source-insight { margin:0; padding:clamp(15px,2.7vh,30px) var(--gutter) 8px; border:0; display:grid; grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr); gap:8px 4vw; }
 #source-insight h3 { font:600 clamp(21px,2.4vw,36px)/1.07 Archivo,Arial,sans-serif; letter-spacing:-.04em; max-width:27ch; }
 #source-insight>p { font:400 clamp(15px,1.22vw,19px)/1.4 Archivo,Arial,sans-serif; max-width:69ch; margin:0; }
@@ -66,10 +65,10 @@ body.report { min-height:100svh; background:var(--paper); }
 #google-action { align-self:flex-start; text-align:left; font-size:14px; }
 .pair section:has(#google-action:not([hidden])) .metric { margin-block:.12em; }
 .pair .prompted { max-width:32ch; font:600 clamp(16px,1.72vw,25px)/1.12 Archivo,Arial,sans-serif; letter-spacing:-.03em; }
-.extract { display:grid; grid-template-columns:minmax(135px,20%) minmax(0,63ch); gap:12px 24px; padding:clamp(16px,3.5vh,42px) var(--gutter); }
+.extract { display:grid; grid-template-columns:minmax(110px,16%) minmax(0,80ch); gap:8px 24px; padding:14px var(--gutter); border-bottom:1px solid var(--ink); }
 .extract:has(blockquote:empty) { display:none; }
 blockquote { margin:0; }
-#excerpt { font:600 clamp(18px,2vw,33px)/1.17 Archivo,Arial,sans-serif; letter-spacing:-.035em; }
+#excerpt { font:500 clamp(17px,1.35vw,23px)/1.28 Archivo,Arial,sans-serif; letter-spacing:-.02em; }
 mark { background:transparent; color:inherit; text-decoration:underline solid var(--signal) .12em; text-underline-offset:.10em; }
 .reading-actions { margin:0 var(--gutter); border-top:1px solid var(--ink); padding:12px 0; display:flex; flex-wrap:wrap; gap:0 22px; align-items:center; }
 .reading-actions a { display:inline-flex; align-items:center; min-height:44px; text-underline-offset:.2em; }

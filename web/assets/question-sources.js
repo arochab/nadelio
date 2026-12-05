@@ -31,17 +31,28 @@ async function forumQuestions(brand, search) {
     grouped.get(site).add(id);
   }
   const collected = [];
+  let canSearch=true;
+  function collect(items, fromTitleSearch=false) {
+    for (const row of items) {
+      const original=decodeTitle(row.title);
+      if (!brandMatches(brand,original).length || !row.content_license || !row.owner || !Number.isInteger(row.view_count)) continue;
+      if (fromTitleSearch && (!publishedTitle(original) || !row.tags?.some(tag=>brandMatches(brand,tag).length))) continue;
+      collected.push({original,url:row.link,author:decodeTitle(row.owner.display_name),authorUrl:row.owner.link,
+        license:row.content_license,views:row.view_count,answers:row.answer_count,forum:new URL(row.link).hostname,
+        posted:row.creation_date ? new Date(row.creation_date*1000).toISOString().slice(0,10) : '',checked:new Date().toISOString().slice(0,10)});
+    }
+  }
   for (const [site,ids] of [...grouped].slice(0,2)) {
     const response = await fetch('https://api.stackexchange.com/2.3/questions/'+[...ids].join(';')+'?site='+encodeURIComponent(site),{credentials:'omit',signal:AbortSignal.timeout(8000)});
-    if (!response.ok) continue;
+    if (!response.ok) { canSearch=false; break; }
     const packet = await response.json();
-    for (const row of packet.items || []) {
-      const original = decodeTitle(row.title);
-      if (!brandMatches(brand,original).length || !row.content_license || !row.owner || !Number.isInteger(row.view_count)) continue;
-      collected.push({original,url:row.link,author:decodeTitle(row.owner.display_name),authorUrl:row.owner.link,
-        license:row.content_license,views:row.view_count,answers:row.answer_count,forum:new URL(row.link).hostname,checked:new Date().toISOString().slice(0,10)});
-    }
-    if (packet.backoff) break;
+    collect(packet.items || []);
+    if (packet.backoff || packet.quota_remaining===0) { canSearch=false; break; }
+  }
+  if (!collected.length && canSearch) {
+    const params=new URLSearchParams({site:'superuser',title:brand,sort:'relevance',order:'desc',pagesize:'15'});
+    const response=await fetch('https://api.stackexchange.com/2.3/search/advanced?'+params,{credentials:'omit',signal:AbortSignal.timeout(8000)});
+    if (response.ok) collect((await response.json()).items || [],true);
   }
   return collected.sort((a,b)=>b.views-a.views).slice(0,3);
 }

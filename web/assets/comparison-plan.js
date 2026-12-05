@@ -48,6 +48,14 @@ function comparisonPlan(reading, brandName, domain, confirmed, language) {
         local(`Dans la propriété ${domain} de Search Console, filtrez sur cette recherche pour identifier la page qui reçoit des impressions. Rejouez ensuite la question pour compléter la partie IA.`,
         `In the ${domain} Search Console property, filter by this query to identify the page that gets impressions. Repeat the question to complete the AI reading.`);
     }
+  } else if (named && !commercial && reading.origin?.author && target?.url) {
+    title=local('Vérifier le conseil donné à cet utilisateur','Check the advice given to this user');
+    const linked=owned.length ? local(`La réponse renvoie vers ${domain} (${owned.length} lien${owned.length>1?'s':''} sur ${pages.length}).`,
+      `The answer links to ${domain} (${owned.length} of ${pages.length} links).`) :
+      pages.length ? local(`Aucun des ${pages.length} liens ne renvoie vers ${domain}.`,`None of the ${pages.length} links point to ${domain}.`) : '';
+    action=[linked,local('Ouvrez votre page et suivez le conseil de l’IA comme le ferait ce lecteur. Si une étape manque ou a changé, corrigez-la dans le guide et indiquez la version concernée.',
+      'Open your page and follow the AI’s advice as this reader would. If a step has changed or is missing, update the guide and state the version it covers.')].filter(Boolean).join(' ');
+    check=local('La personne nomme déjà la marque. Ce test porte sur l’aide qu’elle reçoit après avoir identifié le produit.', 'The reader already names the brand. This checks the guidance they receive after identifying the product.');
   } else if (named) {
     title=local('Tester si la marque ressort spontanément','Test whether the brand appears unprompted');
     action=local(`La recherche contient déjà « ${brandName} ». Essayez les mots d’un client qui connaît son besoin mais hésite encore entre plusieurs marques.`,
