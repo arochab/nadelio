@@ -15,7 +15,7 @@ function querySignals(reading, name, domain, engine) {
   const rows=reading?.google?.rows || [];
   const hit=domainRank(rows,domain);
   const unknown=rows.filter(row=>!row.domain);
-  const ai=engine==='overview' ? reading?.google?.overview : reading?.ai;
+  const ai=engine==='overview' ? reading?.google?.overview : engine==='horde' ? reading?.horde : reading?.ai;
   const text=ai?.answer || '';
   const matches=text ? brandMatches(name,text) : [];
   const prompt=reading?.question?.trim();

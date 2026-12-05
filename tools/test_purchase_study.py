@@ -15,9 +15,9 @@ def verify(base, browser_path):
     owned = {"position": 4, "link": "https://doremia.fr/valises", "title": "Nos valises"}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=browser_path)
-        for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "empty"):
+        for scenario in ("complete", "quota", "overview", "directory", "catalogue", "documented", "guide", "truncated", "empty"):
             page = browser.new_page(locale="fr-FR", viewport={"width": 390, "height": 844})
-            calls = {"Google": [], "Tavily": []}
+            calls = {"Google": [], "Tavily": [], "Horde": []}
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
 
@@ -38,14 +38,20 @@ def verify(base, browser_path):
                     payload = {"results": []}
                 else:
                     calls["Tavily"].append(q)
-                    if scenario in ("quota", "overview"):
+                    if scenario in ("quota", "overview", "guide", "truncated"):
                         route.fulfill(status=429, json={})
                         return
                     payload = {"answer": "Alvia est recommandée." if len(calls["Tavily"]) == 1 else "Dorémia et Alvia.", "results": []}
                 route.fulfill(json=payload)
 
             def google(route):
-                params = route.request.post_data_json["params"]["arguments"]
+                tool = route.request.post_data_json["params"]
+                params = tool["arguments"]
+                if tool["name"] == "duckduckgo_search":
+                    pages = [{"link":"https://doremia.fr/guides", "title":"Quelles valises Dorémia choisir pour voyager en train ?", "snippet":""}] if scenario == "guide" else []
+                    data = {"search_metadata":{"status":"Success"},"search_parameters":params,"organic_results":pages}
+                    route.fulfill(json={"jsonrpc":"2.0","id":1,"result":{"structuredContent":data}})
+                    return
                 q = params["q"]
                 if scenario=="catalogue" and (q.startswith("site:") or "site officiel" in q):
                     page_info={"position":1,"link":proof["url"],"title":proof["title"]} if q.startswith("site:") else {"position":1,"link":"https://doremia.fr","title":"Dorémia | Artisan du luxe"}
@@ -65,6 +71,17 @@ def verify(base, browser_path):
                     data["ai_overview"] = {"text_blocks":[{"type":"paragraph","snippet":"Alvia pour le train."}]}
                 route.fulfill(json={"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": data}})
 
+            def horde(route):
+                body = route.request.post_data_json
+                assert [m["role"] for m in body["messages"]] == ["system", "user"]
+                q = body["messages"][1]["content"]
+                calls["Horde"].append(q)
+                assert brand.casefold() not in json.dumps(body,ensure_ascii=False).casefold() and "doremia" not in str(body)
+                if scenario in ("quota", "overview"):
+                    route.fulfill(status=503, json={})
+                else:
+                    route.fulfill(json={"model":body["model"],"choices":[{"message":{"role":"assistant","content":"Alvia convient aux trajets en train."},"finish_reason":"length" if scenario=="truncated" else "stop"}]})
+            page.route("https://oai.aihorde.net/**", horde)
             page.route("https://mcp.litescrape.com/**", google)
             page.route("https://api.tavily.com/**", tavily)
             def wikidata(route):
@@ -84,7 +101,7 @@ def verify(base, browser_path):
             page.goto(base + "/?lang=fr")
             page.locator("#brand").fill(brand)
             page.locator("#continue").click()
-            state = {"quota":"partial", "directory":"complete", "overview":"complete", "catalogue":"complete", "documented":"complete"}.get(scenario, scenario)
+            state = {"quota":"partial", "directory":"complete", "overview":"partial", "guide":"complete", "truncated":"partial", "catalogue":"complete", "documented":"complete"}.get(scenario, scenario)
             page.locator("#purchase-study[data-state=" + state + "]").wait_for(timeout=15000)
             with page.expect_download() as job:
                 page.locator("#purchase-export").click()
@@ -94,19 +111,28 @@ def verify(base, browser_path):
                 assert not any(calls.values()) and not record["readings"]
             else:
                 questions = [r["question"] for r in record["readings"]]
-                assert questions == calls["Google"] and len(set(questions)) == 4, questions
+                assert questions == calls["Google"] and len(set(questions)) == (2 if scenario=="guide" else 4), questions
                 assert all("doremia" not in q.lower() and "dorémia" not in q.lower() for q in questions)
-                assert [r["intent"] for r in record["readings"]] == [1, 1, 2, 2]
-                assert record["originals"][0]["question"] == original
+                assert [r["intent"] for r in record["readings"]] == ([1, 1] if scenario=="guide" else [1, 1, 2, 2])
+                assert record["originals"][0]["question"] == ("Quelles valises choisir pour voyager en train ?" if scenario=="guide" else original)
                 if scenario=="documented":
                     assert record["topic"]["page"]["url"].endswith("Q123#P1056")
                     assert record["discovery"][0]["entity"]=="Q123"
-                if scenario in ("quota", "overview", "catalogue"):
+                if scenario in ("quota", "overview", "catalogue", "guide", "truncated"):
                     assert calls["Tavily"] == ([] if scenario=="catalogue" else questions[:1]) and all(r["aiError"] == "quota" for r in record["readings"])
-                    assert ("0 / 4" if scenario=="quota" else "4 / 4") in page.locator("#purchase-status").inner_text()
-                    if scenario!="quota":
-                        assert all(r["engine"]=="overview" for r in record["readings"])
+                    assert calls["Horde"]==questions
+                    n=len(questions)
+                    none=scenario in ("quota","overview")
+                    assert f"{0 if none or scenario=='truncated' else n} / {n}" in page.locator("#purchase-status").inner_text()
+                    assert all(r["engine"]==("none" if none else "horde") for r in record["readings"])
+                    if scenario=="guide":
+                        assert "Dorémia" in record["originals"][0]["title"]
+                        assert "Adaptation" in record["originals"][0]["kind"]
+                        assert record["readings"][0]["horde"]["answer"]=="Alvia convient aux trajets en train."
+                    if scenario=="overview":
+                        assert record["readings"][0]["google"]["overview"]["answer"]=="Alvia pour le train."
                 else:
+                    assert not calls["Horde"]
                     assert calls["Tavily"] == questions
                     first = page.locator("#purchase-readings article").first
                     assert "Nº 4" in first.inner_text() and "Marque non citée" in first.inner_text()

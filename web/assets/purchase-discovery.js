@@ -194,5 +194,63 @@ const buyingStudy = (() => {
     return {...topic,anchors:new Set(anchors.filter(k=>!topic.keys.includes(k))),
       seed:[topic.seed,wordIn(pages,repeated[0]) || topic.qualifier].filter(Boolean).join(' ')};
   }
-  return {topics,collect,variants,cleanTopic,shortlist,documentedOffer,narrow};
+  function guideQuestions(pages,name,site) {
+    const choices=[];
+    for (const page of pages) {
+      if (!belongsToSite(domainOf(page.url),site) && !brandMatches(name,page.title+' '+page.snippet).length) continue;
+      const heading=page.title.replace(/\s+/g,' ').trim();
+      const parts=[heading,...heading.split(/\s+[|:–—-]\s+/u)];
+      const withoutBrand=value=>{
+        let text=value;
+        for (const m of brandMatches(name,text).reverse()) text=text.slice(0,m.index)+text.slice(m.index+m[0].length);
+        return text.replace(/\s+/g,' ').replace(/\s+([,.])/g,'$1').trim();
+      };
+      for (const part of parts) {
+        const found=part.match(/^(quell?e?s?\b[^?!|:<>]{3,110}|comment (?:bien )?choisir\b[^?!|:<>]{3,110})\s*\?/iu);
+        if (!found) continue;
+        const q=withoutBrand(found[1])+' ?';
+        const normal=fold(q);
+        if (!/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
+            !words(q).some(w=>w.length>=4 && !ignored.has(w) && !/^(modeles?|gammes?|faut|doit|annee|selection|option[s]?)$/.test(w)) ||
+            /\b(?:oublie|notice|panne|reparer|occasion de)\b/.test(normal) ||
+            q.split(/\s+/).slice(1).some(w=>/^[A-ZÀ-Þ][\p{L}\d-]*/u.test(w)) || !cleanTopic(q,name,site)) continue;
+        choices.push({question:q,origin:{kind:q===found[0]?'Question publiée':'Adaptation d’un titre publié',url:page.url,title:page.title,original:found[0]},score:4+Number(/\bpour\b/.test(normal))});
+      }
+      // Product headings also identify an intent. Keep the published words and distinguish the generated question.
+      for (const part of parts) {
+        const phrase=part.match(/^(?:guide d['’]achat\s*(?:des?|du|pour les|pour|[:])?\s+|comparatif des?\s+)([\p{L}][\p{L}\s’'-]{3,90})/iu)?.[1] ||
+          (brandMatches(name,part).length && /\b(?:guide|choisir|comparatif)\b/i.test(heading) ? part.match(/^(.{4,70}?)\s*:\s*/u)?.[1] : '');
+        if (!phrase) continue;
+        const noun=withoutBrand(phrase).replace(/^(?:les|des|du|un|une|le|la)\s+/iu,'').replace(/\s+(?:en 20\d\d|pour tous les|dans ce guide).*$/iu,'').trim();
+        if (!noun || noun.split(/\s+/).length>8 || !words(noun).some(w=>w.length>=4 && !ignored.has(w)) ||
+            /(?:[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]|[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b)/u.test(noun) ||
+            !cleanTopic(noun,name,site)) continue;
+        const q='Quels critères comparer avant l’achat de '+noun.toLocaleLowerCase('fr')+' ?';
+        choices.push({question:q,origin:{kind:'Question construite depuis un guide',url:page.url,title:page.title,original:heading},score:2});
+      }
+    }
+    return choices.sort((a,b)=>b.score-a.score).slice(0,1);
+  }
+  async function brandEntitySite(name,pages) {
+    const api=async args=>{
+      const res=await fetch('https://www.wikidata.org/w/api.php?'+new URLSearchParams({...args,origin:'*',format:'json'}),
+        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)});
+      if (!res.ok) throw Error('source');
+      return res.json();
+    };
+    const search=await api({action:'wbsearchentities',language:'fr',search:name,limit:'12'});
+    const candidates=(search.search || []).filter(r=>/^Q\d+$/.test(r.id) &&
+      [r.label,r.match?.text].some(v=>fold(v).replace(/\s*\(.*?\)$/,'')===fold(name)) &&
+      /\b(?:marque|societe|entreprise|fabricant|manufacture|compagnie|equipementier|manufacturier|groupe|constructeur)\b/.test(fold(r.description)));
+    if (!candidates.length) return;
+    const packet=await api({action:'wbgetentities',ids:candidates.map(r=>r.id).join('|'),props:'claims'});
+    const options=candidates.flatMap(r=>{
+      const claims=packet.entities?.[r.id]?.claims?.P856 || [];
+      return claims.filter(c=>c.rank!=='deprecated' && c.mainsnak.snaktype==='value').map(c=>({domain:domainOf(c.mainsnak.datavalue.value),entity:r.id})).filter(c=>c.domain);
+    });
+    const corroborated=options.filter(c=>pages.some(p=>belongsToSite(domainOf(p.url),c.domain)));
+    const matches=corroborated.length?corroborated:options;
+    return new Set(matches.map(c=>c.domain)).size===1?matches[0]:null;
+  }
+  return {topics,collect,variants,cleanTopic,shortlist,documentedOffer,narrow,guideQuestions,brandEntitySite};
 })();

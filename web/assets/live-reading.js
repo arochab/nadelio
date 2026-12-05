@@ -43,6 +43,7 @@ function clearReading() {
 
 async function searchTavily(question, options = {}) {
   const frenchStudy=query.get('mode')==='achat' && !english;
+  if (frenchStudy && Number(sessionStorage.getItem('tavily-available-at'))>Date.now()) throw Error('quota');
   const request = new AbortController();
   if (!options.include_domains) tavilyRequests.add(request);
   const timer = setTimeout(() => request.abort(), 22000);
@@ -54,6 +55,8 @@ async function searchTavily(question, options = {}) {
       signal:request.signal
     });
     if (!response.ok) {
+      const delay=response.headers.get('Retry-After');
+      if (frenchStudy && response.status===429 && delay && /^\d+$/.test(delay)) sessionStorage.setItem('tavily-available-at',String(Date.now()+Number(delay)*1000));
       const code=await response.json().then(body=>body.error?.code).catch(()=>'');
       throw new Error([429,432,433,434].includes(response.status) || code==='daily_cap_reached' ? 'quota' : 'service');
     }

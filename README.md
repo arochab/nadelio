@@ -8,7 +8,7 @@ In the French public search, enter a brand and select **Comparer**. Nadelio look
 
 Open a result to inspect the organic positions and the full Tavily answer. The report links to the question's source and suggests a page to check. Download the JSON to keep the wording, sources and readings. A question reported by Google or printed in a guide establishes where the wording came from. Its monthly volume and the identity of the people who searched for it are unknown.
 
-Each study tests up to two discovered questions. Anonymous provider quotas and unavailable source data can leave it incomplete. If Tavily has no answer and Google supplies an AI Overview for the same query, the report displays that text with its own label. Each wording is sampled once per engine. The configured Flask audit described below is a separate workflow.
+The French study also searches buying guides via DuckDuckGo. It links to the original headline and labels adaptations and generated questions. If Tavily has no answer, the visitor's browser sends the neutral question and a fixed language instruction to Llama 3.2 3B through [AI Horde's anonymous chat endpoint](https://haidra-org.github.io/AI-Horde/how-to/add_chat_to_a_frontend/). The report displays the answer and exports the model, instruction and finish reason. An interrupted answer and a Google AI Overview are excluded from the count of completed independent comparisons. Anonymous quotas and volunteer availability can leave a study incomplete. Each wording is sampled once per engine. The configured Flask audit below is a separate workflow.
 
 ![Nadelio demo](demo.gif)
 

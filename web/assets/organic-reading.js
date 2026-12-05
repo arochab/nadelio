@@ -4,11 +4,15 @@
 async function searchGoogle(question, market, language, signal) {
   const request = {q:question, gl:market, hl:language, device:'desktop', google_domain:market === 'fr' ? 'google.fr' : 'google.com',
     result_groups:['organic_results','search_parameters','ai_overview','related_questions']};
+  return readGoogleList(await readSearchTool('google_search',request,signal),question,market,language);
+}
+
+async function readSearchTool(name,request,signal) {
   const response = await fetch('https://mcp.litescrape.com/mcp', {
     method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error', cache:'no-store',
     headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},
     body:JSON.stringify({jsonrpc:'2.0', id:1, method:'tools/call',
-      params:{name:'google_search',arguments:request}}), signal
+      params:{name,arguments:request}}), signal
   });
   if (!response.ok) throw new Error(response.status === 429 ? 'quota' : 'service');
   let envelope;
@@ -27,7 +31,13 @@ async function searchGoogle(question, market, language, signal) {
     const message = result.content?.map(item => item.text).join(' ') || '';
     throw new Error(/429|quota|limit reached|allowance.*(used|exhausted)|daily limit/i.test(message) ? 'quota' : 'service');
   }
-  return readGoogleList(result?.structuredContent,question,market,language);
+  return result?.structuredContent;
+}
+
+async function findGuidePages(q) {
+  const data=await readSearchTool('duckduckgo_search',{q,kl:'fr-fr',search_assist:false},AbortSignal.timeout(45000));
+  if (data?.search_parameters?.q!==q || data.search_parameters.kl!=='fr-fr' || data?.search_metadata?.status!=='Success') throw Error('service');
+  return (data.organic_results || []).filter(r=>r.link && domainOf(r.link)).map(r=>({url:r.link,title:String(r.title || ''),snippet:String(r.snippet || '')}));
 }
 
 function readGoogleList(data, question, market, language) {
