@@ -142,6 +142,9 @@ def verify(base, browser_path):
                     assert record["discovery"][0]["entity"]=="Q123"
                 if scenario == "pages_only":
                     assert calls["Tavily"] == calls["Horde"] == questions
+                    assert record["action"]["passage"] == ""
+                    assert "résultats Google" in record["action"]["evidenceNote"]
+                    assert page.locator("#purchase-action").get_by_text(record["action"]["evidenceNote"]).is_visible()
                     links = first.locator('[data-engine="tavily"]')
                     links.locator("summary").press("Enter")
                     assert "Pages seules" in links.inner_text()

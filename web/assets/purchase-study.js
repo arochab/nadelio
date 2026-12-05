@@ -277,7 +277,7 @@ async function runPurchaseStudy() {
       plan.target=!belongsToSite(domainOf(topic.evidence.url),site)?{url:'https://'+site,title:site}:topic.evidence;
       plan.comparison=rival;
       plan.action='Ouvrez « '+rival.title+' », au rang '+rival.position+' sur Google. Quel critère aide le lecteur à choisir ? Vérifiez si votre catalogue donne ce renseignement pour un produit précis. Si la réponse manque, ajoutez-la sur la fiche concernée et liez-la depuis le catalogue.';
-      if (s.bodyMatches.length) {
+      if (s.bodyMatches.length && s.sources.length) {
         plan.title='Relier la recommandation à une page trouvable';
         plan.passage=sourcePassage(s);
         plan.action=engine+' nomme '+brand+' dans le passage ci-dessous. Ouvrez la fiche de votre offre qui répond à ce besoin. Vérifiez le conseil sur cette fiche, puis comparez son titre et les critères qu’elle explique avec « '+rival.title+' », au rang '+rival.position+' sur Google.';
@@ -287,13 +287,27 @@ async function runPurchaseStudy() {
       plan.title='Mesurer ce que rapporte cette page';
       plan.action='« '+s.hit.title+' » ressort sur Google et figure dans les sources de la réponse IA. Dans Search Console, regardez quelles recherches envoient des visiteurs sur cette page. Mesurez ensuite combien poursuivent vers une offre ou une prise de contact avant de créer un autre guide.';
     }
+    const unsupported=paired(s,row) && !s.sources.length;
+    if (unsupported) {
+      plan.passage='';
+      if (s.hit?.url) {
+        plan.title='Vérifier la page classée sur Google';
+        plan.target=s.hit;
+        plan.action='« '+s.hit.title+' » apparaît au rang '+s.hit.position+'. Vérifiez si cette page répond à « '+row.question+' ». Dans Search Console, filtrez sur cette page pour voir quelles recherches lui apportent déjà des visites.';
+      } else if (s.unknown) {
+        plan.title='Vérifier les domaines manquants';
+        plan.action='Ouvrez les résultats Google de cette question. Certains domaines manquent au relevé. Vérifiez le site des pages concernées avant de conclure sur votre position.';
+        plan.comparison=null;
+      }
+    }
     if (paired(s,row) && !s.hit && !s.unknown && peer?.hit?.url) {
       plan.title='Vérifier la page qui ressort déjà';
       plan.target=peer.hit;
-      plan.action='« '+peer.hit.title+' » ressort au rang '+peer.hit.position+' pour « '+report.readings[peerIndex].question+' ». Son site est absent des '+s.total+' résultats reçus avec les autres mots. Dans Search Console, filtrez sur cette page et comparez ses impressions sur les deux expressions. Vérifiez ensuite si elle répond au critère de choix cité dans la réponse IA avant de la modifier.';
+      plan.action='« '+peer.hit.title+' » ressort au rang '+peer.hit.position+' pour « '+report.readings[peerIndex].question+' ». Son site est absent des '+s.total+' résultats reçus avec les autres mots. Dans Search Console, filtrez sur cette page et comparez ses impressions sur les deux expressions.';
     }
-    if (!complete) {plan.title='Compléter la comparaison';plan.action=s.total?'Relancez la recherche pour obtenir une réponse complète d’un moteur indépendant.':'Relancez la recherche pour obtenir le rang du site sur Google France.';plan.target=null;plan.comparison=null;}
-    report.action={question:row.question,title:plan.title,action:plan.action,passage:plan.passage,target:plan.target,comparison:plan.comparison,check:plan.check};
+    if (!complete) {plan.title='Compléter la comparaison';plan.action=s.total?'Relancez la recherche pour obtenir une réponse complète d’un moteur indépendant.':'Relancez la recherche pour obtenir le rang du site sur Google France.';plan.target=null;plan.comparison=null;plan.passage='';}
+    const evidenceNote=unsupported?'Cette réponse IA est fournie sans source. L’action proposée s’appuie sur les résultats Google.':'';
+    report.action={question:row.question,title:plan.title,action:plan.action,passage:plan.passage,target:plan.target,comparison:plan.comparison,check:plan.check,evidenceNote};
     action.hidden=false;
     const counts=['tavily','horde'].map(id=>{
       const group=signals.filter((s,i)=>s.text && report.readings[i].engine===id && report.readings[i].horde?.finish!=='length');
@@ -306,6 +320,7 @@ async function runPurchaseStudy() {
     action.append(create('h2',complete ? 'Que faire ensuite ?' : 'Relevé à compléter'),create('p',conclusion),
       create('h3',plan.title),create('p',plan.action));
     if (complete) {
+      if (evidenceNote) action.append(create('p',evidenceNote));
       if (plan.passage) action.append(create('blockquote',plan.passage));
       action.append(create('p','Question à examiner : '+row.question));
       if (peerIndex>=0 && paired(signals[peerIndex],report.readings[peerIndex]) && report.readings[peerIndex].engine===row.engine) {
@@ -314,7 +329,7 @@ async function runPurchaseStudy() {
       if (plan.target?.url) action.append(link(plan.target,'Ouvrir la page de '+site));
       else action.append(link({url:'https://'+site},'Ouvrir le site de '+brand));
       if (plan.comparison?.url) action.append(link(plan.comparison,'Comparer avec '+domainOf(plan.comparison.url)));
-      if (s.text) action.append(create('p',row.engine==='horde'?'Llama a répondu sans consulter le Web. Suivez les impressions et les clics de votre page dans Search Console pour évaluer vos changements.':'Après la vérification, rejouez les mêmes formulations et comparez séparément les rangs et les mentions.'));
+      if (s.text && !unsupported) action.append(create('p','Après la vérification, rejouez les mêmes formulations et comparez séparément les rangs et les mentions.'));
     }
     finish(complete===tests.length?'complete':'partial',complete+' / '+tests.length+' formulations avec résultats Google et réponse IA indépendante · '+new Date(date).toLocaleDateString('fr-FR')+'.');
   } catch(e) {finish('partial',report.readings.length?'Recherche interrompue. Les relevés reçus restent consultables.':'La recherche n’a pas pu aboutir. Aucun résultat de visibilité établi.');}
