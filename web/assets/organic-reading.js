@@ -1,13 +1,14 @@
 'use strict';
 
 // The provider returns real positions, including any gaps. Never derive them from array indexes.
-async function searchGoogle(question, market, language, signal) {
+async function searchGoogle(question, market, language, signal, organicOnly=false) {
   const request = {q:question, gl:market, hl:language, device:'desktop', google_domain:market === 'fr' ? 'google.fr' : 'google.com',
     result_groups:['organic_results','search_parameters','ai_overview','related_questions']};
+  if (organicOnly) {delete request.result_groups;request.fast_mode=true;}
   return readGoogleList(await readSearchTool('google_search',request,signal),question,market,language);
 }
 
-async function readSearchTool(name,request,signal) {
+async function readSearchTool(name,request,signal,retryBusy=true) {
   const response = await fetch('https://mcp.litescrape.com/mcp', {
     method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error', cache:'no-store',
     headers:{Accept:'application/json, text/event-stream','Content-Type':'application/json'},
@@ -29,6 +30,12 @@ async function readSearchTool(name,request,signal) {
   const result = envelope?.result;
   if (result?.isError) {
     const message = result.content?.map(item => item.text).join(' ') || '';
+    if (/concurrency_busy/i.test(message)) {
+      if (!retryBusy) throw Error('busy');
+      await new Promise(resolve=>setTimeout(resolve,4000));
+      signal.throwIfAborted();
+      return readSearchTool(name,request,signal,false);
+    }
     throw new Error(/429|quota|limit reached|allowance.*(used|exhausted)|daily limit/i.test(message) ? 'quota' : 'service');
   }
   return result?.structuredContent;

@@ -50,6 +50,7 @@ async function runPurchaseStudy() {
     details.append(create('summary','Lire la réponse et les pages reçues'));
     if (s.text) details.append(create('blockquote',s.text));
     if (s.sources.length) {details.append(create('h4','Pages sources · '+engine));addLinks(details,s.sources);}
+    if (row.horde?.finish==='length') article.append(create('p','Réponse interrompue. Cette formulation est exclue du bilan.'));
     if (row.horde) details.append(create('p','Modèle : '+row.horde.model+'. Réponse sans recherche web.'+(row.horde.finish==='length'?' Texte interrompu à la limite du modèle.':'')));
     if (row.google?.overview?.answer) {
       const extra=create('details','');extra.append(create('summary','Aperçu IA de Google · hors comparaison'),create('p',row.google.overview.answer));details.append(extra);
@@ -191,7 +192,7 @@ async function runPurchaseStudy() {
       const q=test.question;
       status.textContent='Formulation '+(i+1)+' sur '+tests.length+' · Google et réponse IA…';
       const row={...test,observed:new Date().toISOString()};
-      const jobs=[['Google','google',google],['Tavily','ai',searchTavily]];
+      const jobs=[['Google','google',q=>searchGoogle(q,'fr','fr',AbortSignal.timeout(70000),true)],['Tavily','ai',searchTavily]];
       await Promise.all(jobs.map(async ([name,key,get])=>{
         if(errors.has(name)) {row[key+'Error']='quota';return;}
         try {row[key]=await get(q);}
@@ -236,12 +237,12 @@ async function runPurchaseStudy() {
       const group=signals.filter((s,i)=>s.text && report.readings[i].engine===id && report.readings[i].horde?.finish!=='length');
       return group.length ? (id==='tavily'?'Tavily':'Llama')+' cite '+brand+' dans '+group.filter(s=>s.bodyMatches.length).length+' des '+group.length+' réponses reçues.' : '';
     }).filter(Boolean);
-    const conclusion=counts.join(' ') || 'Aucune réponse IA reçue.';
+    const conclusion=counts.join(' ') || (signals.some(v=>v.text)?'Seul un texte incomplet a été reçu.':'Aucune réponse IA indépendante reçue.');
     action.append(create('h2',complete ? 'Que faire ensuite ?' : 'Relevé à compléter'),create('p',conclusion),
       create('h3',plan.title),create('p',plan.action));
     if (complete) {
       action.append(create('p','Question à examiner : '+row.question));
-      if (peerIndex>=0 && signals[peerIndex].total && signals[peerIndex].text && report.readings[peerIndex].engine===row.engine) {
+      if (peerIndex>=0 && paired(signals[peerIndex],report.readings[peerIndex]) && report.readings[peerIndex].engine===row.engine) {
         action.append(create('p','Pour l’autre formulation, '+site+' est '+(peer.hit?'au rang '+peer.hit.position:signalRank(peer).toLowerCase())+' sur '+peer.total+' résultats Google. La marque '+(peer.bodyMatches.length?'apparaît aussi':'n’apparaît pas')+' dans le texte de cette réponse.'));
       }
       if (plan.target?.url) action.append(link(plan.target,'Ouvrir la page de '+site));

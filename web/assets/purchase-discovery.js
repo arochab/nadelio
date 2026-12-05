@@ -134,6 +134,12 @@ const buyingStudy = (() => {
         const heading=line.trim().replace(/^[\s#*>\d.)-]+/,'');
         const q=heading.match(/^([^?!|<>]{12,200}\?)(?:\s|$)/u)?.[1];
         if (q) offer(q,origin);
+        else if (line===page.title) {
+          const title=heading.split(/\s+[|–—-]\s+|\|/u)[0].trim();
+          if (/^comment (?:bien )?choisir [\p{L}][\p{L} ’'-]{3,110}$/iu.test(title)) {
+            offer(title+' ?',{...origin,kind:'Question tirée d’un titre',original:page.title});
+          }
+        }
       }
     }
     for (const q of discovery.related || []) offer(q,{kind:'Question associée sur Google',url:discovery.url,title:discovery.query});
@@ -141,6 +147,7 @@ const buyingStudy = (() => {
   }
   function variants(original) {
     const q=original.replace(/\s*\?$/u,'').trim();
+    if (/\bou quel(?:le)?s?\b/iu.test(q)) return [original,'Pour faire mon choix, '+q.charAt(0).toLowerCase()+q.slice(1)+' ?'];
     const prefix=q.match(/^comment (?:bien )?choisir (.+)$/iu);
     if (prefix) return [original,'Quels critères regarder pour choisir '+prefix[1]+' ?'];
     const best=q.match(/^quel(?:le)?s? (?:est|sont) (.+)$/iu);
@@ -206,15 +213,17 @@ const buyingStudy = (() => {
         return text.replace(/\s+/g,' ').replace(/\s+([,.])/g,'$1').trim();
       };
       for (const part of parts) {
-        const found=part.match(/^(quell?e?s?\b[^?!|:<>]{3,110}|comment (?:bien )?choisir\b[^?!|:<>]{3,110})\s*\?/iu);
+        const found=part.match(/^(quell?e?s?\b[^?!|:<>]{3,110}|comment (?:bien )?choisir\b[^?!|:<>]{3,110})\s*\?/iu) ||
+          part.match(/^(comment (?:bien )?choisir [\p{L}][\p{L} ’'-]{3,100})$/iu);
         if (!found) continue;
-        const q=withoutBrand(found[1])+' ?';
+        const bare=withoutBrand(found[1]).replace(/\s*\?$/,'').trim();
+        const q=bare+' ?';
         const normal=fold(q);
         if (!/\b(?:choisir|acheter|privilegier|meilleur\w*|pour|budget)\b/.test(normal) ||
             !words(q).some(w=>w.length>=4 && !ignored.has(w) && !/^(modeles?|gammes?|faut|doit|annee|selection|option[s]?)$/.test(w)) ||
             /\b(?:oublie|notice|panne|reparer|occasion de)\b/.test(normal) ||
             q.split(/\s+/).slice(1).some(w=>/^[A-ZÀ-Þ][\p{L}\d-]*/u.test(w)) || !cleanTopic(q,name,site)) continue;
-        choices.push({question:q,origin:{kind:q===found[0]?'Question publiée':'Adaptation d’un titre publié',url:page.url,title:page.title,original:found[0]},score:4+Number(/\bpour\b/.test(normal))});
+        choices.push({question:q,origin:{kind:q===found[0]?'Question publiée':'Adaptation d’un titre publié',url:page.url,title:page.title,original:found[0]},score:4+Number(/\bpour\b/.test(normal))+Number(/\b(?:de [a-z]{4,}|pour|avec|sans|moins de)\b/.test(normal))});
       }
       // Product headings also identify an intent. Keep the published words and distinguish the generated question.
       for (const part of parts) {

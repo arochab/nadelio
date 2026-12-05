@@ -142,6 +142,15 @@ def verify(base, browser_path):
                     assert record["action"]["target"]["url"] == owned["link"] and questions[0] in record["action"]["action"]
             assert not errors, errors
             if scenario=="documented":
+                assert page.evaluate("""() => {
+                    const q='Quelle raquette ou quel cordage choisir ?';
+                    const forms=buyingStudy.variants(q);
+                    const topic={keys:['ustensile','cuisine'],kind:'wikidata',vocabulary:new Set(['ustensiles','cuisine'])};
+                    const title='Comment bien choisir ses ustensiles de cuisine';
+                    const [found]=buyingStudy.collect({pages:[{title,url:'https://guide.example/cuisine'}]},topic,'Dorémia','doremia.fr');
+                    return forms[1]==='Pour faire mon choix, quelle raquette ou quel cordage choisir ?' &&
+                        found.question===title+' ?' && found.origin.original===title;
+                }""")
                 accepted=page.evaluate("""() => {
                     const product={seed:'capsules',keys:['capsule'],kind:'wikidata',qualifier:'café',
                       vocabulary:new Set(['capsules','espresso']),evidence:{title:'Capsules',url:'https://example.org'}};
