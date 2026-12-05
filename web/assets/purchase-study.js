@@ -104,6 +104,16 @@ async function runPurchaseStudy() {
     }
     const pages=[...new Map([...catalogue.pages,...sitePages].map(p=>[p.url,p])).values()];
     let topic=documented?.topic || buyingStudy.topics(pages,catalogue.answer,brand,site);
+    if (topic?.kind==='wikidata' && topic.keys.length===1) {
+      const lookup='site:'+site+' '+topic.seed+' France';
+      let context=[];
+      try {
+        const found=await google(lookup);
+        context=found.rows.filter(p=>p.url && belongsToSite(p.domain,site));
+        report.discovery.push({service:'Google',query:lookup,pages:context.map(({title,url})=>({title,url}))});
+      } catch(e) {report.discovery.push({service:'Google',query:lookup,error:noteError('Google',e)});}
+      topic=buyingStudy.narrow(topic,context,brand,site);
+    }
     if (!topic && !errors.has('Google')) {
       const lookup='site:'+site+' (inurl:collections OR inurl:produits OR inurl:products OR inurl:services OR inurl:solutions OR inurl:catalogue) -inurl:/en/';
       try {

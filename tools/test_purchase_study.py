@@ -115,6 +115,15 @@ def verify(base, browser_path):
                     assert record["action"]["question"] in questions
                     assert record["action"]["target"]["url"] == owned["link"] and questions[0] in record["action"]["action"]
             assert not errors, errors
+            if scenario=="documented":
+                accepted=page.evaluate("""() => {
+                    const product={seed:'capsules',keys:['capsule'],kind:'wikidata',qualifier:'café',
+                      vocabulary:new Set(['capsules','espresso']),evidence:{title:'Capsules',url:'https://example.org'}};
+                    const scoped=buyingStudy.narrow(product,[],'Dorémia','doremia.fr');
+                    const related=['Quelles capsules de lessive choisir ?', 'Quelles capsules pour un espresso choisir ?'];
+                    return buyingStudy.collect({related,query:'capsules café',url:'https://www.google.fr/'},scoped,'Dorémia','doremia.fr').map(x=>x.question);
+                }""")
+                assert accepted == ['Quelles capsules pour un espresso choisir ?'], accepted
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.close()
             print(scenario + " OK")

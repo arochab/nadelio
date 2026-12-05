@@ -26,7 +26,7 @@ const buyingStudy = (() => {
     const record={site,item,topic:null};
     const ids=[...new Set(products.map(product=>product.id).filter(id=>/^Q[1-9]\d*$/.test(id)))].slice(0,12);
     if (!ids.length) return record;
-    const packet=await fetchJson(wiki({action:'wbgetentities',ids:ids.join('|'),props:'labels',languages:'fr'}));
+    const packet=await fetchJson(wiki({action:'wbgetentities',ids:ids.join('|'),props:'labels|sitelinks',languages:'fr',sitefilter:'frwiki'}));
     const context=new Set(words(intro.extract+' '+intro.description).map(stem));
     const candidates=ids.map(id=>({id,label:packet.entities?.[id]?.labels?.fr?.value})).filter(p=>
       p.label && p.label.length<70 && cleanTopic(p.label,name,site) && !p.label.includes('(') && !words(p.label).every(w=>ignored.has(w)));
@@ -35,7 +35,9 @@ const buyingStudy = (() => {
     const product=candidates[0];
     if (product) {
       const terms=words(product.label).filter(w=>!ignored.has(w));
-      record.topic={seed:product.label,keys:terms.map(stem),vocabulary:new Set(words(product.label+' '+intro.extract)),kind:'wikidata',
+      const article=packet.entities?.[product.id]?.sitelinks?.frwiki?.title || '';
+      const qualifier=article.match(/\(([^()]+)\)\s*$/)?.[1] || '';
+      record.topic={seed:product.label,keys:terms.map(stem),vocabulary:new Set(words(product.label+' '+intro.extract+' '+qualifier)),qualifier,kind:'wikidata',
         evidence:{title:product.label,url:'https://www.wikidata.org/wiki/'+item+'#P1056'},labelUrl:'https://www.wikidata.org/wiki/'+product.id};
     }
     return record;
@@ -119,6 +121,7 @@ const buyingStudy = (() => {
       const tokens=words(q).map(stem);
       if (!tokens.includes(topic.keys[0])) return;
       if (topic.kind==='wikidata' && topic.keys.length>1 && !topic.keys.slice(1).some(k=>tokens.includes(k))) return;
+      if (topic.anchors && !tokens.some(k=>topic.anchors.has(k))) return;
       const proper=q.split(/\s+/).slice(1).filter(w=>/^[A-ZÀ-Þ][\p{L}\d-]+/u.test(w));
       if (proper.some(w=>words(w).some(k=>!topic.vocabulary.has(k)))) return;
       const score=(topic.keys.length>1 && tokens.includes(topic.keys[1])?4:0)+(/\bpour\b|budget|moins de|\bsans\b/.test(normal)?3:0)+(origin.kind==='Page publiée'?2:0)+(/\b(?:choisir|acheter|comparer|privilegier|recommandez|conseillez)\b/.test(normal)?7:0);
@@ -165,5 +168,15 @@ const buyingStudy = (() => {
     });
     return next?[first,next]:[first];
   }
-  return {topics,collect,variants,cleanTopic,shortlist,documentedOffer};
+  function narrow(topic,pages,name,site) {
+    const catalogue=topics(pages,topic.seed,name,site);
+    const selected=catalogue || topic;
+    const material=pages.filter(p=>p.url && belongsToSite(domainOf(p.url),site)).map(p=>p.title).join(' ');
+    const stop=new Set(words('même nom suisse créée située ancienne entreprise française marque commerciale industrie société collection page nouvelle questions fréquentes aide livraison retours produit produits nom officielle officiel France comment choisir quand utilisation utilisations tous nos meilleur bien nouvelle grandes grands marques monde dans avec elles elle leurs entre avant quels quelles achat quelle quelles meilleures des plus prix propose marques après'));
+    const anchors=[...words(material+' '+topic.qualifier),...topic.vocabulary].filter(w=>w.length>=4 && !ignored.has(w) && !stop.has(w) && !words(name).includes(w)).map(stem);
+    const primary=selected.keys[0];
+    return {...selected,anchors:new Set(anchors.filter(k=>k!==primary)),
+      seed:catalogue?catalogue.seed:[topic.seed,topic.qualifier].filter(Boolean).join(' ')};
+  }
+  return {topics,collect,variants,cleanTopic,shortlist,documentedOffer,narrow};
 })();
