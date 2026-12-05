@@ -11,7 +11,7 @@ if (english) {
   const language = document.getElementById('language');
   language.href = '/?lang=fr'; language.lang = language.hreflang = 'fr'; language.textContent = 'FR';
 }
-document.getElementById('try-example').href = '/terrain.html';
+document.getElementById('try-example').href = '/mots-cles.html';
 const questionField = document.getElementById('entry-question');
 const questionMode = document.getElementById('question-mode');
 const questionToggle = document.getElementById('question-toggle');

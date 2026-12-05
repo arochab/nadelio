@@ -142,5 +142,105 @@
         "url": "https://www.blablacar.fr/carpool/destinations/vannes"
       }
     ]
+  },
+  "smash": {
+    "site": "fromsmash.com",
+    "panel": "transfert",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Comment envoyer un gros fichier ?",
+      "precision": "Comment envoyer un gros fichier sans inscription ?",
+      "comparaison": "Smash ou SwissTransfer, lequel choisir pour envoyer un gros fichier sans inscription ?"
+    }
+  },
+  "swisstransfer": {
+    "site": "swisstransfer.com",
+    "panel": "transfert",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Comment envoyer un gros fichier ?",
+      "precision": "Comment envoyer un gros fichier sans inscription ?",
+      "comparaison": "Smash ou SwissTransfer, lequel choisir pour envoyer un gros fichier sans inscription ?"
+    }
+  },
+  "hellofresh": {
+    "site": "hellofresh.fr",
+    "panel": "repas",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Quelle box repas choisir ?",
+      "precision": "Quelle box repas choisir pour une famille végétarienne ?",
+      "comparaison": "HelloFresh ou Quitoque, quelle box repas choisir pour une famille végétarienne ?"
+    }
+  },
+  "quitoque": {
+    "site": "quitoque.fr",
+    "panel": "repas",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Quelle box repas choisir ?",
+      "precision": "Quelle box repas choisir pour une famille végétarienne ?",
+      "comparaison": "HelloFresh ou Quitoque, quelle box repas choisir pour une famille végétarienne ?"
+    }
+  },
+  "getaround": {
+    "site": "getaround.com",
+    "panel": "mobilite",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Comment louer une voiture à l’heure ?",
+      "precision": "Comment louer une voiture à l’heure à Lyon ?",
+      "comparaison": "Getaround ou Citiz, lequel choisir pour louer une voiture à l’heure à Lyon ?"
+    }
+  },
+  "citiz": {
+    "site": "citiz.coop",
+    "panel": "mobilite",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Comment louer une voiture à l’heure ?",
+      "precision": "Comment louer une voiture à l’heure à Lyon ?",
+      "comparaison": "Getaround ou Citiz, lequel choisir pour louer une voiture à l’heure à Lyon ?"
+    }
+  },
+  "i-run": {
+    "site": "i-run.fr",
+    "panel": "sport",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Où acheter des chaussures de trail ?",
+      "precision": "Où acheter des chaussures de trail pour terrain boueux ?",
+      "comparaison": "i-Run ou Snowleader, où acheter des chaussures de trail pour terrain boueux ?"
+    }
+  },
+  "snowleader": {
+    "site": "snowleader.com",
+    "panel": "sport",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Où acheter des chaussures de trail ?",
+      "precision": "Où acheter des chaussures de trail pour terrain boueux ?",
+      "comparaison": "i-Run ou Snowleader, où acheter des chaussures de trail pour terrain boueux ?"
+    }
+  },
+  "emmaüs": {
+    "site": "emmaus-france.org",
+    "panel": "solidarite",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Où donner des vêtements en bon état ?",
+      "precision": "Où donner des vêtements en bon état pour un entretien d’embauche ?",
+      "comparaison": "Emmaüs ou La Cravate Solidaire, où donner des vêtements pour un entretien d’embauche ?"
+    }
+  },
+  "la cravate solidaire": {
+    "site": "lacravatesolidaire.org",
+    "panel": "solidarite",
+    "checked": "2026-12-05",
+    "questions": {
+      "besoin": "Où donner des vêtements en bon état ?",
+      "precision": "Où donner des vêtements en bon état pour un entretien d’embauche ?",
+      "comparaison": "Emmaüs ou La Cravate Solidaire, où donner des vêtements pour un entretien d’embauche ?"
+    }
   }
 }

@@ -135,3 +135,9 @@ dialog #protocol { margin:0; padding-block:4px 8px; }
   #excerpt { font-size:16px; }
   .reading-actions { padding:3px 0; }
 }
+
+.peer { margin:0 var(--gutter) 18px; max-width:76ch; font-size:14px; }
+.peer summary { text-decoration:underline; text-underline-offset:.2em; }
+#peer-form { display:grid; grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto; gap:8px; align-items:center; }
+#peer-result,#word-result { white-space:pre-line; }
+@media(max-width:620px) { #peer-form { grid-template-columns:auto minmax(0,1fr); } #peer-form button { grid-column:2; } }

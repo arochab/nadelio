@@ -2,8 +2,8 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nadelio | Relevé Google et IA</title>
-<link rel="stylesheet" href="/assets/presse.css?v=4"><link rel="stylesheet" href="/assets/releve-presse.css?v=4">
-<script defer src="/assets/evidence-text.js?v=2"></script><script defer src="/assets/organic-reading.js?v=5"></script><script defer src="/assets/question-sources.js?v=2"></script><script defer src="/assets/comparison-plan.js?v=2"></script><script defer src="/assets/live-reading.js?v=10"></script>
+<link rel="stylesheet" href="/assets/presse.css?v=4"><link rel="stylesheet" href="/assets/releve-presse.css?v=5">
+<script defer src="/assets/evidence-text.js?v=2"></script><script defer src="/assets/organic-reading.js?v=5"></script><script defer src="/assets/question-sources.js?v=2"></script><script defer src="/assets/comparison-plan.js?v=2"></script><script defer src="/assets/query-evidence.js?v=1"></script><script defer src="/assets/live-reading.js?v=11"></script>
 </head><body class="report"><a class="skip" href="#report-title" data-en="Skip to the question">Aller à la question</a>
 <header class="rail"><a class="word" href="/" aria-label="Nadelio"><i aria-hidden="true"></i>nadelio.</a><nav><a id="back-home" href="/" data-en="← New search">← Nouvelle recherche</a></nav></header>
 <main class="report-body">
@@ -34,7 +34,10 @@
 <div class="reading-actions"><a id="saved-match" hidden></a>
 <button id="open-proof" class="action" aria-haspopup="dialog" type="button" data-en="Read answer and sources">Lire la réponse et les sources</button>
 <button id="save-live" class="link-button" disabled data-en="Download">Télécharger</button><a id="replay" data-en="Rerun the question">Rejouer la question</a>
-</div></div></main>
+</div><details id="peer" class="peer" hidden><summary data-en="Compare a competitor on this question">Comparer un concurrent sur cette question</summary>
+<form id="peer-form"><label data-en="Brand" for="peer-brand">Marque</label><input id="peer-brand" maxlength="160" required><label for="peer-domain" data-en="Website">Site web</label><input id="peer-domain" placeholder="exemple.fr" maxlength="253" required><button class="action" data-en="Compare">Comparer</button></form>
+<p id="peer-result" aria-live="polite"></p></details>
+<details id="word-change" class="peer" hidden><summary data-en="Compare these two searches">Comparer mes deux recherches</summary><p id="word-result"></p></details></div></main>
 <dialog id="proof" aria-labelledby="proof-title">
 <header class="proof-header"><h2 id="proof-title" data-en="Answer and sources">Réponse et sources</h2><form method="dialog"><button class="link-button" id="close-proof" autofocus data-en="Close ×">Fermer ×</button></form></header>
 <div class="evidence-grid"><section>

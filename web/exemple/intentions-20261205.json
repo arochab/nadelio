@@ -1,0 +1,2249 @@
+{
+  "country": "fr",
+  "device": "desktop",
+  "language": "fr",
+  "panels": [
+    {
+      "id": "transfert",
+      "sector": "Transfert de fichiers",
+      "brands": [
+        {
+          "name": "Smash",
+          "site": "fromsmash.com"
+        },
+        {
+          "name": "SwissTransfer",
+          "site": "swisstransfer.com"
+        }
+      ],
+      "focus": "sans inscription",
+      "queries": {
+        "besoin": "Comment envoyer un gros fichier ?",
+        "precision": "Comment envoyer un gros fichier sans inscription ?",
+        "comparaison": "Smash ou SwissTransfer, lequel choisir pour envoyer un gros fichier sans inscription ?"
+      },
+      "check": "Ouvrez les premières pages renvoyées pour « sans inscription ». Vérifiez où elles précisent si le destinataire doit aussi créer un compte. C’est une différence produit à rendre lisible au moment d’envoyer le fichier."
+    },
+    {
+      "id": "repas",
+      "sector": "Box repas",
+      "brands": [
+        {
+          "name": "HelloFresh",
+          "site": "hellofresh.fr"
+        },
+        {
+          "name": "Quitoque",
+          "site": "quitoque.fr"
+        }
+      ],
+      "focus": "pour une famille végétarienne",
+      "queries": {
+        "besoin": "Quelle box repas choisir ?",
+        "precision": "Quelle box repas choisir pour une famille végétarienne ?",
+        "comparaison": "HelloFresh ou Quitoque, quelle box repas choisir pour une famille végétarienne ?"
+      },
+      "check": "Pour une famille végétarienne, examinez la page de menus donnée en source. Un parent peut-il y vérifier le nombre de plats adaptés pour la semaine et le prix pour son foyer avant de s’abonner ?"
+    },
+    {
+      "id": "mobilite",
+      "sector": "Autopartage",
+      "brands": [
+        {
+          "name": "Getaround",
+          "site": "getaround.com"
+        },
+        {
+          "name": "Citiz",
+          "site": "citiz.coop"
+        }
+      ],
+      "focus": "à Lyon",
+      "queries": {
+        "besoin": "Comment louer une voiture à l’heure ?",
+        "precision": "Comment louer une voiture à l’heure à Lyon ?",
+        "comparaison": "Getaround ou Citiz, lequel choisir pour louer une voiture à l’heure à Lyon ?"
+      },
+      "check": "Sur la page locale de chaque opérateur, cherchez comment réserver une voiture pour deux heures à Lyon. Vérifiez le prix total, les conditions d’inscription et le lieu de retrait. Ce sont trois points qu’un client peut contrôler."
+    },
+    {
+      "id": "sport",
+      "sector": "Course à pied",
+      "brands": [
+        {
+          "name": "i-Run",
+          "site": "i-run.fr"
+        },
+        {
+          "name": "Snowleader",
+          "site": "snowleader.com"
+        }
+      ],
+      "focus": "pour terrain boueux",
+      "queries": {
+        "besoin": "Où acheter des chaussures de trail ?",
+        "precision": "Où acheter des chaussures de trail pour terrain boueux ?",
+        "comparaison": "i-Run ou Snowleader, où acheter des chaussures de trail pour terrain boueux ?"
+      },
+      "check": "Ouvrez la page classée sur le terrain boueux. Le client arrive-t-il sur une sélection adaptée au type de sol ? Vérifiez ensuite si les modèles qu’il voit figurent dans la réponse IA."
+    },
+    {
+      "id": "solidarite",
+      "sector": "Don de vêtements",
+      "brands": [
+        {
+          "name": "Emmaüs",
+          "site": "emmaus-france.org"
+        },
+        {
+          "name": "La Cravate Solidaire",
+          "site": "lacravatesolidaire.org"
+        }
+      ],
+      "focus": "pour un entretien d’embauche",
+      "queries": {
+        "besoin": "Où donner des vêtements en bon état ?",
+        "precision": "Où donner des vêtements en bon état pour un entretien d’embauche ?",
+        "comparaison": "Emmaüs ou La Cravate Solidaire, où donner des vêtements pour un entretien d’embauche ?",
+        "controle": "Où trouver les points de collecte d’Emmaüs France ?"
+      },
+      "check": "Une personne veut donner une tenue pour un entretien. Depuis la page citée, peut-elle trouver un point de dépôt qui accepte cette tenue ? Vérifiez l’adresse, les horaires et les pièces acceptées."
+    }
+  ],
+  "readings": {
+    "transfert-besoin": {
+      "panel": "transfert",
+      "angle": "besoin",
+      "question": "Comment envoyer un gros fichier ?",
+      "observed": "2026-12-05T13:09:27.377Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.grosfichiers.com/",
+            "title": "GrosFichiers - Envoi gratuit de gros fichiers, transfert de ...",
+            "domain": "grosfichiers.com"
+          },
+          {
+            "position": 2,
+            "url": "https://www.dropbox.com/fr/features/share/send-large-files",
+            "title": "Envoyez des fichiers volumineux de façon sécurisée",
+            "domain": "dropbox.com"
+          },
+          {
+            "position": 3,
+            "url": "https://fromsmash.com/fr",
+            "title": "Smash | Envoi de gros fichiers – Rapide, Sécurisé, Français",
+            "domain": "fromsmash.com"
+          },
+          {
+            "position": 4,
+            "url": "https://www.transfernow.net/fr",
+            "title": "TransferNow: Envoi de Gros Fichiers - Partage de Fichiers",
+            "domain": "transfernow.net"
+          },
+          {
+            "position": 5,
+            "url": "https://pro.orange.fr/lemag/les-4-meilleurs-outils-pour-transferer-vos-fichiers-volumineux-CNT000001Ax1QK.html",
+            "title": "Les 4 meilleurs outils pour transférer vos fichiers volumineux",
+            "domain": "pro.orange.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://bluefiles.com/fr/blog/article/comment-envoyer-fichier-trop-gros-email",
+            "title": "Comment envoyer un fichier trop gros par email en 2026 ?",
+            "domain": "bluefiles.com"
+          },
+          {
+            "position": 7,
+            "url": "https://wetransfer.com/fr-FR/explore/file-sharing",
+            "title": "Partage de dossiers et de fichiers : Transfert facile",
+            "domain": "wetransfer.com"
+          },
+          {
+            "position": 8,
+            "url": "https://transfert.free.fr/",
+            "title": "Free Transfert - Service d'envoi de fichiers",
+            "domain": "transfert.free.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour envoyer un gros fichier gratuitement, utilisez un service de transfert en ligne comme Smash ou TransferNow .\n\nServices recommandés\n\nSmash sans limite de taille en version gratuite (file d'attente au-delà de 2 Go), hébergé en France, protection par mot de passe gratuite.\nTransferNow jusqu'à 5 Go gratuitement sans inscription (jusqu'à 500 Go en offre payante), chiffrement, mot de passe et analyse antivirus.\nGrosFichiers jusqu'à 10 Go gratuitement sans inscription, serveurs en France, disponibilité 14 jours par défaut.\nSwissTransfer jusqu'à 50 Go gratuitement sans inscription, hébergement en Suisse, option mot de passe.\n\nÉtapes rapides\n\nOuvrez le service choisi dans votre navigateur.\nGlissez ou sélectionnez vos fichiers et dossiers.\nRenseignez l'e-mail du destinataire ou générez un lien de téléchargement.\nAjoutez un mot de passe si le fichier est sensible, puis lancez l'envoi.\n\nGros fichiers GrosFichiers - Envoi gratuit de gros fichiers, transfert de fichiers volumineux GrosFichiers: Service gratuit et sans inscription pour les entreprises et particuliers, permettant d'envoyer par email un fichier ...\nSmash Smash | Envoi de gros fichiers – Rapide, Sécurisé, Français Smash: Service français de transfert de gros fichiers sans limite de taille (2 Go, 20 Go, 50 Go, 100 Go et plus), gratuit et chiff...",
+          "pages": [
+            {
+              "title": "Smash | Envoi de gros fichiers – Rapide, Sécurisé, Français",
+              "url": "https://fromsmash.com/fr"
+            },
+            {
+              "title": "Envoi de Gros Fichiers - Partage de Fichiers - TransferNow",
+              "url": "https://www.transfernow.net/fr"
+            },
+            {
+              "title": "GrosFichiers - Envoi gratuit de gros fichiers, transfert de fichiers volumineux",
+              "url": "https://www.grosfichiers.com/"
+            },
+            {
+              "title": "SwissTransfer - Envoi sécurisé et gratuit de gros fichiers",
+              "url": "https://www.swisstransfer.com/fr"
+            },
+            {
+              "title": "Comment envoyer un gros fichier gratuitement ? | GrosFichiers",
+              "url": "https://www.grosfichiers.com/mode-d-emploi"
+            },
+            {
+              "title": "Les 4 meilleurs outils pour transférer vos fichiers volumineux",
+              "url": "https://pro.orange.fr/lemag/les-4-meilleurs-outils-pour-transferer-vos-fichiers-volumineux-CNT000001Ax1QK.html"
+            },
+            {
+              "title": "The Best Tools for Sending Large Files Online",
+              "url": "https://www.youtube.com/watch?v=dkq8RV73NAg"
+            },
+            {
+              "title": "France transfert - Résultat d'un envoi",
+              "url": "https://francetransfert.numerique.gouv.fr/"
+            }
+          ]
+        },
+        "related": [
+          "Comment envoyer un gros fichier gratuitement ?",
+          "Comment faire un WeTransfer gratuitement ?",
+          "Comment envoyer un fichier quand il est trop lourd ?",
+          "Comment faire pour envoyer un document trop volumineux par mail ?"
+        ],
+        "time": "2026-12-05 13:09:20 UTC"
+      },
+      "ai": {
+        "answer": "Pour envoyer un gros fichier, vous pouvez utiliser un service d’envoi de fichiers en ligne qui permet de charger vos fichiers jusqu’à 10 Go. Vous indiquez ensuite l’adresse du destinataire et le service lui envoie un e-mail pour lui signaler qu’un fichier est disponible à télécharger. Vous pouvez également compresser vos fichiers dans un dossier zip pour les envoyer par Gmail, ou utiliser des services gratuits comme GrosFichiers qui stockent les fichiers sur leurs serveurs et envoient un lien de téléchargement aux destinataires.",
+        "pages": [
+          {
+            "title": "Comment envoyer un gros fichier par email (photos, vidéos, etc.) sans limite de taille",
+            "url": "https://www.youtube.com/watch?v=nkmiq3HwDi0"
+          },
+          {
+            "title": "Comment envoyer un gros fichier ou partager une vidéo",
+            "url": "https://www.grosfichiers.com/fr/mode-d-emploi.html"
+          },
+          {
+            "title": "Comment envoyer un gros fichier par Gmail ?",
+            "url": "https://mailmeteor.com/fr/blog/envoyer-fichier-volumineux-gmail"
+          },
+          {
+            "title": "Envoyer de gros fichiers par email",
+            "url": "https://www.arobase.org/pieces-jointes/envoyer-gros-fichier-par-email.htm"
+          },
+          {
+            "title": "Comment envoyer un gros fichier gratuitement",
+            "url": "https://www.youtube.com/watch?v=ZAU1jep4GmE"
+          }
+        ]
+      }
+    },
+    "transfert-precision": {
+      "panel": "transfert",
+      "angle": "precision",
+      "question": "Comment envoyer un gros fichier sans inscription ?",
+      "observed": "2026-12-05T13:11:43.931Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.transfernow.net/fr",
+            "title": "TransferNow: Envoi de Gros Fichiers - Partage de Fichiers",
+            "domain": "transfernow.net"
+          },
+          {
+            "position": 2,
+            "url": "https://www.grosfichiers.com/",
+            "title": "GrosFichiers - Envoi gratuit de gros fichiers, transfert de ...",
+            "domain": "grosfichiers.com"
+          },
+          {
+            "position": 3,
+            "url": "https://www.swisstransfer.com/fr",
+            "title": "SwissTransfer - Envoi sécurisé et gratuit de gros fichiers",
+            "domain": "swisstransfer.com"
+          },
+          {
+            "position": 4,
+            "url": "https://arpeje.fr/5-outils-de-transfert-de-fichiers-volumineux/",
+            "title": "5 outils de transfert de fichiers volumineux",
+            "domain": "arpeje.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://filevert.fr/",
+            "title": "FileVert - Le transfert de fichiers, vertueux et responsable",
+            "domain": "filevert.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://fromsmash.com/fr",
+            "title": "Smash | Envoi de gros fichiers – Rapide, Sécurisé, Français",
+            "domain": "fromsmash.com"
+          },
+          {
+            "position": 7,
+            "url": "https://wetransfer.com/fr-FR/explore/file-sharing",
+            "title": "Partage de dossiers et de fichiers : Transfert facile",
+            "domain": "wetransfer.com"
+          },
+          {
+            "position": 8,
+            "url": "https://transfert.free.fr/",
+            "title": "Free Transfert - Service d'envoi de fichiers",
+            "domain": "transfert.free.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour envoyer un gros fichier sans inscription, le plus simple est de passer par un service de transfert en ligne qui génère un lien de téléchargement : glissez votre fichier, lancez l'envoi, puis partagez le lien par e-mail ou messagerie.\n\nOptions gratuites sans compte\n\nSwissTransfer jusqu'à 50 Go , sans inscription, avec option de mot de passe, limite de téléchargements et date d'expiration.\nSmash sans limite de taille en version gratuite (les envois de plus de 2 Go passent simplement par une file d'attente).\nTransferNow jusqu'à 5 Go par transfert gratuit sans compte.\nGrosFichiers envoi gratuit par lien ou e-mail sans inscription.\n\nÉtapes rapides\n\nOuvrez l'un des sites ci-dessus et sélectionnez votre fichier (ou dossier).\nRéglez éventuellement une expiration ou un mot de passe si le fichier est sensible.\nAttendez la fin du téléversement, copiez le lien généré et envoyez-le à votre destinataire.\n\n(Astuce : si vous avez besoin d'une limite plus élevée ou d'une conservation plus longue, un compte gratuit ou payant est souvent demandé.)\n\nTransferNow Envoi de Gros Fichiers - Partage de Fichiers - TransferNow * Offres et tarifs. * Solutions. * Apps. * Développeurs. * Ressources. ... TransferNow Entreprise – Plan personnaliséPour les moye...\nSwissTransfer SwissTransfer - Envoi sécurisé et gratuit de gros fichiers SwissTransfer: Envoi gratuit et sécurisé de fichiers jusqu'à 50 Go sans inscription ni compte, partage par lien ou e-mail, fichier...",
+          "pages": [
+            {
+              "title": "Envoi de Gros Fichiers - Partage de Fichiers - TransferNow",
+              "url": "https://www.transfernow.net/fr"
+            },
+            {
+              "title": "Comment transférer un gros fichier facilement",
+              "url": "https://www.youtube.com/shorts/lA0JcWtXoYw"
+            },
+            {
+              "title": "Send Large Files for Free",
+              "url": "https://www.youtube.com/shorts/mTq5kDWEQAk"
+            },
+            {
+              "title": "SwissTransfer - Envoi sécurisé et gratuit de gros fichiers",
+              "url": "https://www.swisstransfer.com/fr"
+            },
+            {
+              "title": "Smash | Envoi de gros fichiers – Rapide, Sécurisé, Français",
+              "url": "https://fromsmash.com/fr"
+            },
+            {
+              "title": "GrosFichiers - Envoi gratuit de gros fichiers, transfert de fichiers volumineux",
+              "url": "https://www.grosfichiers.com/"
+            },
+            {
+              "title": "5 outils de transfert de fichiers volumineux",
+              "url": "https://arpeje.fr/5-outils-de-transfert-de-fichiers-volumineux/"
+            },
+            {
+              "title": "4 solutions GRATUITES pour envoyer de gros fichiers 🔥",
+              "url": "https://www.youtube.com/shorts/fzmglJYkpvs"
+            },
+            {
+              "title": "Comment envoyer un fichier volumineux par mail, gratuitement",
+              "url": "https://fromsmash.com/fr/how-to/send-large-files-via-email"
+            }
+          ]
+        },
+        "related": [
+          "Comment envoyer un fichier trop volumineux gratuitement ?",
+          "Comment puis-je envoyer un fichier volumineux par mail gratuitement ?",
+          "Comment puis-je partager un fichier de manière anonyme ?",
+          "Quel est le meilleur site pour envoyer des gros fichiers ?"
+        ],
+        "time": "2026-12-05 13:11:42 UTC"
+      },
+      "ai": {
+        "answer": "To send a large file without registration, you can use services like TransferNow, which offers 5 GB per transfer without the need for an account, with files remaining accessible for 7 days. WeTransfer allows sending up to 2 GB without registration, while Filemail enables sending up to 5 GB per transfer without any account. GrosFichiers provides a free service to send up to 50 GB in total per transfer without registration. These services allow you to upload your file, provide the recipient's email, and send a link for downloading the file.",
+        "pages": [
+          {
+            "title": "Envoyer un gros fichier : 10 solutions gratuites (2026)",
+            "url": "https://www.astuces-aide-informatique.info/7548/envoi-fichier-volumineux"
+          },
+          {
+            "title": "Comment Envoyer un Gros Fichier par Email Envoyer Plusieurs Photos en Un Seul Mail",
+            "url": "https://www.creation-visuelle.com/131/comment-envoyer-un-gros-fichier-par-mail"
+          },
+          {
+            "title": "Top outils GRATUITS pour envoyer des fichiers lourds en 2026",
+            "url": "https://www.codeur.com/blog/envoi-gros-fichier"
+          },
+          {
+            "title": "Comment envoyer un gros fichier ou partager une vidéo",
+            "url": "https://www.grosfichiers.com/fr/mode-d-emploi.html"
+          },
+          {
+            "title": "Comment envoyer un fichier de plus de 5 Go ?",
+            "url": "https://www.pchardwarepro.com/fr/Comment-envoyer-un-fichier-de-plus-de-5-Go"
+          }
+        ]
+      }
+    },
+    "transfert-comparaison": {
+      "panel": "transfert",
+      "angle": "comparaison",
+      "question": "Smash ou SwissTransfer, lequel choisir pour envoyer un gros fichier sans inscription ?",
+      "observed": "2026-12-05T13:12:54.318Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://fromsmash.com/fr/comparison/swisstransfer",
+            "title": "Comparer SwissTransfer vs Smash",
+            "domain": "fromsmash.com"
+          },
+          {
+            "position": 2,
+            "url": "https://www.swisstransfer.com/fr",
+            "title": "SwissTransfer - Envoi sécurisé et gratuit de gros fichiers",
+            "domain": "swisstransfer.com"
+          },
+          {
+            "position": 3,
+            "url": "https://bluefiles.com/fr/blog/article/meilleur-gestionnaire-transfert-fichiers",
+            "title": "Quel est le meilleur gestionnaire de transfert de fichiers en ...",
+            "domain": "bluefiles.com"
+          },
+          {
+            "position": 4,
+            "url": "https://www.lepoint.fr/services/smash-versus-swisstransfer-le-duel-europeen-entre-la-france-et-la-suisse-2PZUZKN3ONBZ3FC2BPR55BD4IQ/",
+            "title": "Smash versus SwissTransfer, le duel européen entre la ...",
+            "domain": "lepoint.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://arpeje.fr/5-outils-de-transfert-de-fichiers-volumineux/",
+            "title": "5 outils de transfert de fichiers volumineux",
+            "domain": "arpeje.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://www.geekjunior.fr/alternative-a-wetransfer-4-services-gratuits-de-transfert-de-fichiers-28645/",
+            "title": "Alternative à WeTransfer : 5 services gratuits de transfert ...",
+            "domain": "geekjunior.fr"
+          },
+          {
+            "position": 7,
+            "url": "https://www.lesnumeriques.com/appli-logiciel/les-meilleures-alternatives-a-wetransfer-pour-envoyer-des-fichiers-a239841.html",
+            "title": "Les meilleures alternatives à WeTransfer pour envoyer des ...",
+            "domain": "lesnumeriques.com"
+          },
+          {
+            "position": 8,
+            "url": "https://www.codeur.com/blog/envoi-gros-fichier/",
+            "title": "Comment envoyer des gros fichiers en ligne",
+            "domain": "codeur.com"
+          },
+          {
+            "position": 9,
+            "url": "https://www.transfernow.net/fr/alternatives/smash",
+            "title": "Smash transfert de fichiers vs TransferNow",
+            "domain": "transfernow.net"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour envoyer un gros fichier sans inscription, SwissTransfer est généralement le meilleur choix jusqu'à 50 Go , tandis que Smash convient mieux si votre fichier dépasse ce seuil .\n\nChoisir SwissTransfer si :\n\nVotre fichier fait jusqu'à 50 Go : c'est généreux, gratuit et sans création de compte .\nVous voulez garder le lien actif longtemps : les fichiers restent disponibles jusqu'à 30 jours .\nVous cherchez des options pratiques gratuitement : protection par mot de passe, limite de téléchargements et hébergement en Suisse chez Infomaniak .\n\nChoisir Smash si :\n\nVotre fichier dépasse 50 Go : Smash n'affiche pas de limite de taille en version gratuite, mais au-delà de 2 Go , l'envoi passe en mode non-prioritaire (plus lent / file d'attente) .\nVous voulez un service français : édité en France, avec un hébergement par défaut en France pour les utilisateurs français .\nVous prévoyez un usage pro à terme : les liens gratuits expirent au bout de 7 jours , mais la plateforme propose des offres payantes (personnalisation, suivi, équipes) si vous en avez besoin plus tard .\n\nEn résumé : SwissTransfer pour la simplicité, la durée (30 jours) et les envois jusqu'à 50 Go sans compte ; Smash uniquement pour dépasser 50 Go ou si vous privilégiez un acteur français avec une perspective pro .\n\nSmash Comparer SwissTransfer vs Smash Smash vs SwissTransfer: Smash offre une taille de fichier illimitée gratuitement (7 jours), Pro (dès 4,80 €/mois, 1 To), Équipe (d...\nLe Point Smash versus SwissTransfer, le duel européen entre la ... 9 juin 2026 — Pour une organisation qui veut diversifier ses outils. Excellente pratique : SwissTransfer gratuit en solution de secours (50 Go s...\nSwissTransfer SwissTransfer - Envoi sécurisé et gratuit de gros fichiers SwissTransfer: Envoi gratuit et sécurisé de fichiers jusqu'à 50 Go sans inscription ni compte, partage par lien ou e-mail, fichier...",
+          "pages": [
+            {
+              "title": "Comparer SwissTransfer vs Smash",
+              "url": "https://fromsmash.com/fr/comparison/swisstransfer"
+            },
+            {
+              "title": "Smash versus SwissTransfer, le duel européen entre la ...",
+              "url": "https://www.lepoint.fr/services/smash-versus-swisstransfer-le-duel-europeen-entre-la-france-et-la-suisse-2PZUZKN3ONBZ3FC2BPR55BD4IQ/"
+            },
+            {
+              "title": "WeTransfer, SwissTransfer, Smash… quel service gratuit pour ...",
+              "url": "https://misi.link/actualite/wetransfer-swisstransfer-smash-quel-service-gratuit-pour-envoyer-de-gros-fichier"
+            },
+            {
+              "title": "SwissTransfer - Envoi sécurisé et gratuit de gros fichiers",
+              "url": "https://www.swisstransfer.com/fr"
+            },
+            {
+              "title": "4 solutions GRATUITES pour envoyer de gros fichiers 🔥 Ta ...",
+              "url": "https://www.instagram.com/reel/DX5_fx8CVt0/"
+            },
+            {
+              "title": "The Best Tools for Sending Large Files Online",
+              "url": "https://www.youtube.com/watch?v=dkq8RV73NAg"
+            },
+            {
+              "title": "4 solutions GRATUITES pour envoyer de gros fichiers 🔥",
+              "url": "https://www.youtube.com/shorts/fzmglJYkpvs"
+            },
+            {
+              "title": "Quel est le top 5 des alternatives à SwissTransfer en 2026 ? - BlueFiles",
+              "url": "https://bluefiles.com/fr/blog/article/alternative-swisstransfer"
+            },
+            {
+              "title": "Envoi de gros fichiers – Rapide, Sécurisé, Français - Smash",
+              "url": "https://fromsmash.com/fr"
+            }
+          ]
+        },
+        "related": [
+          "Comment puis-je envoyer un gros fichier avec SwissTransfer ?",
+          "Comment puis-je envoyer un fichier volumineux sans compte ?",
+          "Comment envoyer des fichiers volumineux avec Smash ?",
+          "Quelle est la taille maximale d'un fichier que SwissTransfer peut envoyer gratuitement ?"
+        ],
+        "time": "2026-12-05 13:12:49 UTC"
+      },
+      "ai": {
+        "answer": "Pour envoyer un gros fichier sans inscription, SwissTransfer est l'une des meilleures options si vous avez besoin d'envoyer des fichiers jusqu'à 50 Go sans attente. Si vous préférez éviter les publicités et que vous n'êtes pas gêné par une file d'attente pour les fichiers plus gros, Smash permet également d'envoyer des fichiers volumineux sans limite, bien que le partage puisse prendre plusieurs heures au-delà de 2 Go. Les deux services sont sans publicité et offrent une protection par mot de passe pour les transferts.",
+        "pages": [
+          {
+            "title": "Solutions gratuites pour envoyer de gros fichiers en ligne - DualMedia",
+            "url": "https://www.dualmedia.fr/solutions-gratuites-pour-envoyer-de-gros-fichiers-en-ligne"
+          },
+          {
+            "title": "WeTransfer, SwissTransfer, Smash… ¿qué servicio gratuito elegir para enviar archivos grandes?",
+            "url": "https://misi.link/actualite/wetransfer-swisstransfer-smash-quel-service-gratuit-pour-envoyer-de-gros-fichier?lang=es"
+          },
+          {
+            "title": "Les 10 meilleurs services de transfert de fichiers (2026)",
+            "url": "https://fromsmash.com/fr/comparison/top-file-transfer-service"
+          },
+          {
+            "title": "Les 11 meilleurs outils d'envoi gratuit de gros fichiers en 2026",
+            "url": "https://www.clubic.com/disque-dur-memoire/stockage-en-ligne/article-880914-1-partage-envoi-fichiers-quels-meilleurs-services-gratuits-ligne.html"
+          },
+          {
+            "title": "Comparer SwissTransfer vs Smash",
+            "url": "https://fromsmash.com/fr/comparison/swisstransfer"
+          }
+        ]
+      }
+    },
+    "repas-besoin": {
+      "panel": "repas",
+      "angle": "besoin",
+      "question": "Quelle box repas choisir ?",
+      "observed": "2026-12-05T13:09:36.889Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.darwin-nutrition.fr/comparatifs/les-8-meilleurs-box-et-paniers-repas-2022/",
+            "title": "Livraison de repas cuisinés : notre comparatif (2026)",
+            "domain": "darwin-nutrition.fr"
+          },
+          {
+            "position": 2,
+            "url": "https://www.saveurs-magazine.fr/guide-d-achat/box-a-cuisiner-notre-top-7-pour-des-repas-maison-sans-prise-de-tete/",
+            "title": "Box à cuisiner : notre top 7 pour des repas maison sans ...",
+            "domain": "saveurs-magazine.fr"
+          },
+          {
+            "position": 3,
+            "url": "https://www.magicmaman.com/box-repas-en-famille-on-a-teste-des-paniers-repas-a-cuisiner,3664585.asp",
+            "title": "Box repas en famille : on a testé des paniers repas à cuisiner",
+            "domain": "magicmaman.com"
+          },
+          {
+            "position": 4,
+            "url": "https://www.quitoque.fr/blog/article/meilleures-box-repas-2026",
+            "title": "Les 7 meilleures box repas en 2026",
+            "domain": "quitoque.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://shop-ta-box.com/categorie/box-alimentaire/repas-et-cuisine/",
+            "title": "Les 5 Meilleures Box Repas à Cuisiner ou Plats Préparés ...",
+            "domain": "shop-ta-box.com"
+          },
+          {
+            "position": 6,
+            "url": "https://www.tchac.co/blog/quelle-box-repas-choisir/",
+            "title": "Quelle box repas choisir",
+            "domain": "tchac.co"
+          },
+          {
+            "position": 7,
+            "url": "https://meilleures-box-repas.fr/",
+            "title": "Les meilleures box et Paniers Repas en 2026 | Comparatifs",
+            "domain": "meilleures-box-repas.fr"
+          },
+          {
+            "position": 8,
+            "url": "https://touteslesbox.fr/category/fiche-de-box/food/box-panier-repas/",
+            "title": "Panier repas : box de recettes et ingrédients livrés à domicile",
+            "domain": "touteslesbox.fr"
+          },
+          {
+            "position": 9,
+            "url": "https://www.leparisien.fr/guide-shopping/maison/cuisine-alimentation/box-repas-equilibree-les-meilleurs-sites-pour-manger-sainement-et-sans-stress-13-02-2026-IEUHLNMQW5CVDPKRXGTSZK6VBY.php",
+            "title": "Box repas équilibrée : les meilleurs sites pour manger ...",
+            "domain": "leparisien.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nLe choix d'une box repas dépend surtout de votre envie de cuisiner ou non, de votre budget et de vos priorités (produits locaux, bio, variété ou gain de temps).\n\n1. Box à cuisiner (ingrédients pré-dosés + recettes)\n\nPour le choix et la flexibilité : HelloFresh est très polyvalent avec un large choix de menus chaque semaine et des options variées (végétarien, rapide, familial).\nPour l'ancrage français et les produits de saison : Quitoque mise sur les produits frais de saison et les producteurs français.\nPour une touche plus gastronomique ou locale : Les Commis propose des recettes plus créatives, tandis que Recettes & Cabas privilégie davantage le local.\n\n2. Box de plats préparés (juste à réchauffer)\n\nPour gagner un max de temps : Seazon ou Aussitôt Bon proposent des plats déjà cuisinés à réchauffer en quelques minutes, pratiques quand vous manquez de temps ou d'envie de cuisiner.\nPour un cadre minceur ou équilibré : Cheef s'oriente vers des plats préparés équilibrés et des programmes minceur avec accompagnement.\n\nÀ vérifier avant de vous lancer\n\nL'engagement : beaucoup d'offres fonctionnent sans engagement ou permettent de mettre en pause, mais vérifiez toujours les délais pour modifier ou annuler une semaine.\nLe prix réel : comparez le coût par portion hors promo et ajoutez les frais de livraison.\nLe format : la plupart démarrent à 2 personnes minimum (pratique aussi pour 1 personne si vous gardez la 2e portion pour le lendemain).\n\nDarwin Nutrition Livraison de repas cuisinés : notre comparatif (2026) On distingue 2 types de paniers repas : * les plats déjà préparés : il s'agit de plat frais et déjà cuisinés. Une fois livrés chez...\nQuitoque Les 7 meilleures box repas en 2026 - Quitoque Table_title: Pourquoi choisir une box repas en 2026 ? Table_content: | Box | Type | Prix par repas | Livraison | Spécialité | Idéa...\nToutes les Box Panier repas : box de recettes et ingrédients livrés à domicile Box et panier repas: box de recettes avec ingrédients prédosés ou plats préparés livrés à domicile, évalués selon contenu, formats...",
+          "pages": [
+            {
+              "title": "Livraison de repas cuisinés : notre comparatif (2026)",
+              "url": "https://www.darwin-nutrition.fr/comparatifs/les-8-meilleurs-box-et-paniers-repas-2022/"
+            },
+            {
+              "title": "Les 7 meilleures box repas en 2026 - Quitoque",
+              "url": "https://www.quitoque.fr/blog/article/meilleures-box-repas-2026"
+            },
+            {
+              "title": "Les 5 Meilleures Box Repas à Cuisiner ou Plats Préparés (2026)",
+              "url": "https://shop-ta-box.com/categorie/box-alimentaire/repas-et-cuisine/"
+            },
+            {
+              "title": "Panier repas : box de recettes et ingrédients livrés à domicile",
+              "url": "https://touteslesbox.fr/category/fiche-de-box/food/box-panier-repas/"
+            },
+            {
+              "title": "HelloFresh : Des Box repas complets livrés chez vous",
+              "url": "https://www.hellofresh.fr/panier-repas"
+            },
+            {
+              "title": "Box repas équilibrée : les meilleurs sites pour manger sainement et sans stress - Le Parisien Guide d'Achat",
+              "url": "https://www.leparisien.fr/guide-shopping/maison/cuisine-alimentation/box-repas-equilibree-les-meilleurs-sites-pour-manger-sainement-et-sans-stress-13-02-2026-IEUHLNMQW5CVDPKRXGTSZK6VBY.php"
+            }
+          ]
+        },
+        "related": [
+          "Quelle est la meilleure box repas ?",
+          "Quelle est la meilleure boîte repas ?",
+          "Qui est le mieux entre Quitoque et HelloFresh ?",
+          "Quels sont les avis sur les box repas ?"
+        ],
+        "time": "2026-12-05 13:09:36 UTC"
+      },
+      "ai": {
+        "answer": "Pour choisir une box repas, considérez vos besoins spécifiques : pour cuisiner frais et local, Quitoque est recommandé ; pour un prix abordable, HelloFresh est la meilleure option ; pour des plats déjà prêts, Seazon ou Aussitôt Bon sont des choix populaires ; pour la perte de poids avec accompagnement, Qilibri est idéal ; pour des produits bruts de saison, Potager City est pertinent. Il n’existe pas une seule « meilleure box alimentaire », mais plusieurs options selon vos priorités telles que le gain de temps, ne plus cuisiner du tout, perdre du poids ou optimiser une nutrition sportive.",
+        "pages": [
+          {
+            "title": "Comment choisir sa box repas en 2026 ? | Quitoque",
+            "url": "https://www.quitoque.fr/blog/article/comment-choisir-sa-box-repas"
+          },
+          {
+            "title": "Quelle est la meilleure box repas ? Classement 2026",
+            "url": "https://meilleure-box-repas.fr/meilleure-box-repas"
+          },
+          {
+            "title": "Seazon ou Qilibri : Quelle box repas choisir ? - Ma Box Repas",
+            "url": "https://ma-box-repas.fr/comparatif/seazon-ou-qilibri"
+          },
+          {
+            "title": "Quelle est la meilleure box repas en 2026 ? - Comparateurs produits et services",
+            "url": "https://nos-comparateurs.fr/quelle-est-la-meilleure-box-repas-en-2026"
+          },
+          {
+            "title": "Quelle box repas choisir ? Hello Fresh ou Click and Cook de chez Delhaize ? - RTBF Actus",
+            "url": "https://www.rtbf.be/article/quelle-box-repas-choisir-hello-fresh-ou-click-and-cook-de-chez-delhaize-9553262"
+          }
+        ]
+      }
+    },
+    "repas-precision": {
+      "panel": "repas",
+      "angle": "precision",
+      "question": "Quelle box repas choisir pour une famille végétarienne ?",
+      "observed": "2026-12-05T13:12:02.502Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://backstage.quitoque.fr/blog/article/meilleure-box-repas-vegetarienne",
+            "title": "Meilleure box repas végétarienne : quel panier veggie choisir",
+            "domain": "backstage.quitoque.fr"
+          },
+          {
+            "position": 2,
+            "url": "https://www.leparisien.fr/guide-shopping/maison/cuisine-alimentation/box-a-cuisiner-vegetarienne-les-meilleures-formules-pour-se-regaler-sans-viande-11-03-2026-IXOKULD2VRFUVJKTNHHFZZBEW4.php",
+            "title": "Box à cuisiner végétarienne : les meilleures formules pour ...",
+            "domain": "leparisien.fr"
+          },
+          {
+            "position": 3,
+            "url": "https://www.hellofresh.fr/panier-repas/box-vegetarienne",
+            "title": "Box végétarienne - Les Box repas veggie c'est Hello Fresh",
+            "domain": "hellofresh.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://foodboxbuddy.fr/box-repas-vegetarienne/",
+            "title": "Box repas végétarienne : comparatif des marques",
+            "domain": "foodboxbuddy.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://meilleures-box-repas.fr/meilleures-box-repas-vegan/",
+            "title": "Les meilleures box repas vegan 2026",
+            "domain": "meilleures-box-repas.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://www.darwin-nutrition.fr/comparatifs/les-8-meilleurs-box-et-paniers-repas-2022/",
+            "title": "Livraison de repas cuisinés : notre comparatif (2026)",
+            "domain": "darwin-nutrition.fr"
+          },
+          {
+            "position": 7,
+            "url": "https://www.lekaba.fr/comparatif/tutos-et-recettes/les-paniers-a-cuisiner",
+            "title": "Comparatif : les meilleurs paniers à cuisiner bio",
+            "domain": "lekaba.fr"
+          },
+          {
+            "position": 8,
+            "url": "https://shop-ta-box.com/categorie/box-alimentaire/repas-et-cuisine/",
+            "title": "Les 5 Meilleures Box Repas à Cuisiner ou Plats Préparés ...",
+            "domain": "shop-ta-box.com"
+          },
+          {
+            "position": 9,
+            "url": "https://www.bougerleslignes.fr/mieux-manger/quelle-box-veggie-choisir",
+            "title": "Quelle box veggie choisir ? – Bouger les lignes",
+            "domain": "bougerleslignes.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour une famille végétarienne, Quitoque et HelloFresh sont les deux options les plus adaptées : elles proposent des formats familiaux (jusqu'à 5 ou 6 personnes), un large choix de recettes sans viande et des abonnements flexibles sans engagement.\n\nLes meilleures box repas familiales végétariennes\n\nQuitoque (Box familiale végétarienne) Idéale si vous privilégiez les légumes de saison et l'origine française, avec des formats adaptés aux familles et des recettes rapides. Comptez environ 4 € par repas hors promotion.\nHelloFresh (Box végétarienne familiale) Convient bien aux familles qui veulent beaucoup de variété (inspirations internationales, options express en moins de 20 minutes) de 2 à 6 personnes. Le tarif démarre autour de 3,50 € à 3,75 € par portion selon les formules et promotions.\nLes Commis Une option plus gastronomique avec des recettes soignées et une forte proportion de produits français, à partir d'environ 4,70 €–4,80 € par repas.\nRecettes & Cabas Intéressante si vous cherchez une démarche locavore et en circuit court pour des paniers familiaux, dès environ 4,50 € le repas.\n\nCritères pour trancher en famille\n\nGoûts des enfants Les recettes très épicées ou à base de substituts peu familiers peuvent freiner les plus jeunes ; privilégiez les formules qui permettent de mixer classiques (pâtes, gratins, currys doux) et recettes express.\nTemps en cuisine Les soirs de semaine, vérifiez la part de plats prêts en 15–20 minutes plutôt que de longues préparations.\nVégétarien vs végétalien De nombreuses recettes végétariennes utilisent œufs et fromages ; si vous visez aussi des plats vegan, vérifiez bien les étiquettes (certains fromages AOP contiennent de la présure animale).\nBudget et flexibilité Comparez le coût par portion selon le nombre de convives et de repas par semaine, et pensez à mettre la box en pause avant la date limite en cas de vacances ou de déplacements.\n\nPour affiner votre choix, le guide Box à cuisiner végétarienne : les meilleures formules pour se régaler sans viande du Parisien et le Comparatif des meilleures box repas pour les familles d' Ouest-France donnent des repères utiles sur les formules disponibles.\n\nwww.hellofresh.fr Box végétarienne - Les Box repas veggie c’est Hello Fresh Box repas végétariennes HelloFresh: recettes végétariennes et vegan hebdomadaires (cuisines française, italienne, asiatique, inter...\nLe Kaba Comparatif : les meilleurs paniers à cuisiner bio | Le Kaba November 19, 2025 — Paniers à cuisiner: Hello Fresh (dès 3,50€, 2-6 personnes, 3-5 repas/semaine, 20 recettes, neutralité carbone); Quitoque (dès 3,67...\nrecette-repas.com Box repas famille : le comparatif 2026 - Recette & Repas 9 nov. 2026 — Les box de paniers-recettes livrent à domicile les ingrédients dosés et une fiche recette détaillée pour chaque plat. Ce comparati...",
+          "pages": [
+            {
+              "title": "Box végétarienne - Les Box repas veggie c’est Hello Fresh",
+              "url": "https://www.hellofresh.fr/panier-repas/box-vegetarienne"
+            },
+            {
+              "title": "Box repas famille : le comparatif 2026 - Recette & Repas",
+              "url": "https://recette-repas.com/recettes/meilleure-box-repas-famille/"
+            },
+            {
+              "title": "Comparatif : les meilleurs paniers à cuisiner bio | Le Kaba",
+              "url": "https://www.lekaba.fr/comparatif/tutos-et-recettes/les-paniers-a-cuisiner"
+            },
+            {
+              "title": "Les 7 meilleures box repas en 2026 - Quitoque",
+              "url": "https://www.quitoque.fr/blog/article/meilleures-box-repas-2026"
+            },
+            {
+              "title": "Meilleure box repas végétarienne : quel panier veggie choisir",
+              "url": "https://backstage.quitoque.fr/blog/article/meilleure-box-repas-vegetarienne"
+            },
+            {
+              "title": "Comparatif des meilleures box repas pour les familles",
+              "url": "https://je-suis-papa.ouest-france.fr/comparatifs/repas/alimentation/comparatif-des-meilleures-box-repas-pour-les-familles/"
+            },
+            {
+              "title": "Nos 15 meilleures recettes végétariennes - Salut Bonjour",
+              "url": "https://www.salutbonjour.ca/2023/10/19/nos-15-meilleures-recettes-vegetariennes"
+            },
+            {
+              "title": "Les 5 Meilleures Box Repas à Cuisiner ou Plats Préparés (2026)",
+              "url": "https://shop-ta-box.com/categorie/box-alimentaire/repas-et-cuisine/"
+            },
+            {
+              "title": "Idées pour des repas sans viande - 50 Recettes végétariennes faciles",
+              "url": "https://tangerinezest.com/idees-pour-des-repas-sans-viande-50-recettes-vegetariennes/"
+            },
+            {
+              "title": "Les meilleures box repas vegan 2026",
+              "url": "https://meilleures-box-repas.fr/meilleures-box-repas-vegan/"
+            },
+            {
+              "title": "Box à cuisiner végétarienne : les meilleures formules pour se ...",
+              "url": "https://www.leparisien.fr/guide-shopping/maison/cuisine-alimentation/box-a-cuisiner-vegetarienne-les-meilleures-formules-pour-se-regaler-sans-viande-11-03-2026-IXOKULD2VRFUVJKTNHHFZZBEW4.php"
+            }
+          ]
+        },
+        "related": [
+          "Quelles sont quelques idées de repas végétariens à faire en famille ?",
+          "Quelle est la meilleure box repas pour cuisiner ?",
+          "Quelles sont quelques idées de repas végétariens pour un groupe ?",
+          "Quel est un bon menu pour une végétarienne ?"
+        ],
+        "time": "2026-12-05 13:12:00 UTC"
+      },
+      "ai": {
+        "answer": "For a vegetarian family, Quitoque stands out as a top choice. It offers a box à cuisiner that adapts from 2 to 6 people, with 40% of its recipes being vegetarian. The box provides fresh, seasonal products, with over 80% of the vegetables being of French origin. Additionally, HelloFresh, Les Commis, and Recettes & Cabas also offer substantial vegetarian options, though none are 100% vegetarian. For a fully vegan option, Foodette is the only box that provides 100% vegan recipes, though it does not offer an abonnement.",
+        "pages": [
+          {
+            "title": "Meilleure box repas végétarienne : quel panier veggie choisir ? | Quitoque",
+            "url": "https://www.quitoque.fr/blog/article/meilleure-box-repas-vegetarienne"
+          },
+          {
+            "title": "Meilleure Box Repas Famille : Quelle Box Choisir pour Toute la Famille ? | Quitoque",
+            "url": "https://www.quitoque.fr/blog/article/meilleure-box-repas-famille"
+          },
+          {
+            "title": "Box repas famille | Quitoque",
+            "url": "https://www.quitoque.fr/nos-paniers/box-repas-famille"
+          },
+          {
+            "title": "Box repas vegan : quelles box proposent du 100 % végétal ? | FoodboxBuddy",
+            "url": "https://foodboxbuddy.fr/box-repas-vegan"
+          },
+          {
+            "title": "Les meilleures box repas pour toute la famille - Le Parisien Guide d'Achat",
+            "url": "https://www.leparisien.fr/guide-shopping/maison/cuisine-alimentation/les-meilleures-box-repas-pour-toute-la-famille-16-02-2026-4CUFS7VRE5H5ZNFXRJUJINRU5I.php"
+          }
+        ]
+      }
+    },
+    "repas-comparaison": {
+      "panel": "repas",
+      "angle": "comparaison",
+      "question": "HelloFresh ou Quitoque, quelle box repas choisir pour une famille végétarienne ?",
+      "observed": "2026-12-05T13:13:11.053Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.leparisien.fr/guide-shopping/maison/cuisine-alimentation/box-a-cuisiner-vegetarienne-les-meilleures-formules-pour-se-regaler-sans-viande-11-03-2026-IXOKULD2VRFUVJKTNHHFZZBEW4.php",
+            "title": "Box à cuisiner végétarienne : les meilleures formules pour ...",
+            "domain": "leparisien.fr"
+          },
+          {
+            "position": 2,
+            "url": "https://lapizzadigio.fr/produits-activites-avis/hellofresh-vs-quitoque/",
+            "title": "HelloFresh vs Quitoque : quelle box repas choisir",
+            "domain": "lapizzadigio.fr"
+          },
+          {
+            "position": 3,
+            "url": "https://backstage.quitoque.fr/blog/article/meilleure-box-repas-vegetarienne",
+            "title": "Meilleure box repas végétarienne : quel panier veggie choisir",
+            "domain": "backstage.quitoque.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://recette-repas.com/recettes/meilleure-box-repas-famille/",
+            "title": "Box repas famille : le comparatif 2026 - Recette & Repas",
+            "domain": "recette-repas.com"
+          },
+          {
+            "position": 5,
+            "url": "https://lescommis.com/comparatif-box-repas/",
+            "title": "Quitoque ou HelloFresh ? Notre comparatif honnête",
+            "domain": "lescommis.com"
+          },
+          {
+            "position": 6,
+            "url": "https://parrainage.co/blog/hellofresh-vs-quitoque-parrainage-box-repas-2026",
+            "title": "HelloFresh vs Quitoque en 2026 : quelle box repas offre le ...",
+            "domain": "parrainage.co"
+          },
+          {
+            "position": 7,
+            "url": "https://www.darwin-nutrition.fr/comparatifs/meilleure-box-repas/",
+            "title": "Meilleure box repas 2026 : l'avis d'un diététicien",
+            "domain": "darwin-nutrition.fr"
+          },
+          {
+            "position": 8,
+            "url": "https://maboxcadeau.fr/hellofresh-ou-quitoque/",
+            "title": "HelloFresh ou Quitoque 2026 : le comparatif des prix",
+            "domain": "maboxcadeau.fr"
+          },
+          {
+            "position": 9,
+            "url": "https://parrainduweb.fr/blog/quitoque-ou-hellofresh",
+            "title": "Quitoque ou HelloFresh : le comparatif des box repas",
+            "domain": "parrainduweb.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour une famille végétarienne, HelloFresh est souvent plus pratique si vous cherchez un large choix et des recettes rapides au quotidien , tandis que Quitoque convient mieux si vous privilégiez l'origine française des produits, les circuits courts et une démarche d'entreprise à mission .\n\nCe qu'offrent les deux box pour une famille végétarienne\n\nHelloFresh — Box Famille (2 à 6 personnes) Choix et variété : Catalogue global très large (plus de 50 recettes par semaine) avec une catégorie végétarienne bien identifiée, pratique pour varier les menus avec des enfants . Temps de préparation : Recettes généralement rapides et accessibles, avec des fiches illustrées claires pour cuisiner en semaine . Budget : Souvent légèrement plus abordable hors promotion à format équivalent (environ 3,50 €–7 € par portion selon la taille de la box et les offres) .\nQuitoque — Box Famille (2 à 6 personnes, jusqu'à 9 recettes) Choix et origine : Plusieurs options végétariennes chaque semaine, avec une forte mise en avant des produits français et des circuits courts, ainsi qu'un statut d'entreprise à mission et des emballages recyclables certifiés FSC . Temps de préparation : Recettes simples et gourmandes, certaines rapides et d'autres demandant un peu plus de temps en cuisine . Budget : Légèrement supérieur à HelloFresh hors réduction sur certains formats (autour de 4 €–6 € par portion selon la formule) .\n\nComment trancher selon votre foyer\n\nChoisissez HelloFresh si vous voulez un grand choix d'options végétariennes chaque semaine et des plats rapides pour les soirs chargés .\nChoisissez Quitoque si la provenance française, l'ancrage local et la démarche engagée comptent davantage que la taille maximale du catalogue .\nAvant de vous engager, jetez un œil aux menus de deux ou trois semaines à venir : l'abonnement reste flexible (pause ou résiliation possibles), mais l'adéquation des recettes avec les goûts de toute la famille reste le critère décisif .\n\nPour comparer les offres actuelles et les formats disponibles, vous pouvez consulter le comparatif Box repas famille : le comparatif 2026 ou la sélection Box à cuisiner végétarienne .\n\nLa Pizza Di GIO HelloFresh vs Quitoque : quelle box repas choisir HELLOFRESH OU QUITOQUE POUR LES VÉGÉTARIENS ? Les deux proposent des recettes végétariennes chaque semaine. HelloFresh dispose d'u...\nJe suis papa Comparatif des meilleures box repas pour les familles April 24, 2024 — Box repas familles: Cheef (plats à réchauffer, petits-déjeuners, collations, préférences/allergies); Seazon (8 à 48 plats/semaine,\nLes Commis Quitoque ou HelloFresh ? Notre comparatif - Les Commis Quitoque ou HelloFresh : lequel choisir ? Si le critère principal est la taille du catalogue et la notoriété, HelloFresh l'emporte...",
+          "pages": [
+            {
+              "title": "Comparatif des meilleures box repas pour les familles",
+              "url": "https://je-suis-papa.ouest-france.fr/comparatifs/repas/alimentation/comparatif-des-meilleures-box-repas-pour-les-familles/"
+            },
+            {
+              "title": "Quitoque ou HelloFresh ? Notre comparatif - Les Commis",
+              "url": "https://lescommis.com/comparatif-box-repas/"
+            },
+            {
+              "title": "Faut-il choisir HelloFresh ou Quitoque ? Comparatif et avis 2026 - Ohmycake",
+              "url": "https://www.ohmycake.fr/hellofresh-quitoque-comparatif-avis/"
+            },
+            {
+              "title": "HelloFresh vs Quitoque : quelle box repas choisir",
+              "url": "https://lapizzadigio.fr/produits-activites-avis/hellofresh-vs-quitoque/"
+            },
+            {
+              "title": "Box repas famille : le comparatif 2026 - Recette & Repas",
+              "url": "https://recette-repas.com/recettes/meilleure-box-repas-famille/"
+            },
+            {
+              "title": "Les 7 meilleures box repas en 2026 - Quitoque",
+              "url": "https://www.quitoque.fr/blog/article/meilleures-box-repas-2026"
+            },
+            {
+              "title": "Hello Fresh Vs Quitoque | Cuisine | Cooking | Famille de 5",
+              "url": "https://www.youtube.com/watch?v=3hueTfcO17U&t=5"
+            },
+            {
+              "title": "Meilleure box repas 2026 : l'avis d'un diététicien",
+              "url": "https://www.darwin-nutrition.fr/comparatifs/meilleure-box-repas/"
+            },
+            {
+              "title": "On a testé la box HelloFresh - Magazine Avantages",
+              "url": "https://www.magazine-avantages.fr/cuisine/bons-plans-cuisine/teste-hellofresh-01a1f8ad-31d1-7cb6-9532-35a21fee5107"
+            },
+            {
+              "title": "HelloFresh ou Quitoque 2026 : le comparatif des prix",
+              "url": "https://maboxcadeau.fr/hellofresh-ou-quitoque/"
+            },
+            {
+              "title": "Les 5 Meilleures Box Repas à Cuisiner ou Plats Préparés (2026)",
+              "url": "https://shop-ta-box.com/categorie/box-alimentaire/repas-et-cuisine/"
+            },
+            {
+              "title": "Box à cuisiner végétarienne : les meilleures formules pour se ...",
+              "url": "https://www.leparisien.fr/guide-shopping/maison/cuisine-alimentation/box-a-cuisiner-vegetarienne-les-meilleures-formules-pour-se-regaler-sans-viande-11-03-2026-IXOKULD2VRFUVJKTNHHFZZBEW4.php"
+            }
+          ]
+        },
+        "related": [
+          "Qui est le mieux entre Quitoque et HelloFresh ?",
+          "Quelles sont quelques idées de menus végétariens pour une famille ?",
+          "Quel panier repas choisir entre Quitoque et Les Commis ?",
+          "Quelle est la meilleure box repas pour cuisiner ?"
+        ],
+        "time": "2026-12-05 13:13:08 UTC"
+      },
+      "ai": {
+        "answer": "Both HelloFresh and Quitoque offer vegetarian options suitable for a family. HelloFresh provides a Veggie category and Quitoque also features several vegetarian recipes each week. HelloFresh has a larger variety of recipes, including express, premium, and family options, while Quitoque emphasizes seasonal and local ingredients. HelloFresh is slightly cheaper per meal but Quitoque offers more benefits for large families and pays more attention to seasonal and local products. HelloFresh's recipes are more varied and quicker, while Quitoque's focus on local and seasonal ingredients makes it a good choice for eco-conscious families.",
+        "pages": [
+          {
+            "title": "HelloFresh vs Quitoque : quelle box repas choisir ? – La Pizza Di GIO",
+            "url": "https://lapizzadigio.fr/produits-activites-avis/hellofresh-vs-quitoque"
+          },
+          {
+            "title": "HelloFresh vs Quitoque en 2026 : quelle box repas offre le meilleur parrainage ? | Parrainage.co",
+            "url": "https://parrainage.co/blog/hellofresh-vs-quitoque-parrainage-box-repas-2026"
+          },
+          {
+            "title": "Quitoque où Hellofresh : On vous aide à choisir le meilleur ! - Box Originale",
+            "url": "https://box-originale.com/blog/quitoque-ou-hellofresh"
+          },
+          {
+            "title": "Meilleure alternative à HelloFresh : le comparatif plus qualitatif | Meilleure Box Repas",
+            "url": "https://meilleure-box-repas.fr/comparatif/meilleure-alternative-hellofresh"
+          },
+          {
+            "title": "Meilleure Box Repas Famille : Quelle Box Choisir pour Toute la Famille ? | Quitoque",
+            "url": "https://www.quitoque.fr/blog/article/meilleure-box-repas-famille"
+          }
+        ]
+      }
+    },
+    "mobilite-besoin": {
+      "panel": "mobilite",
+      "angle": "besoin",
+      "question": "Comment louer une voiture à l’heure ?",
+      "observed": "2026-12-05T13:10:04.543Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.citiz.coop/",
+            "title": "Le réseau d'autopartage CITIZ - Citiz",
+            "domain": "citiz.coop"
+          },
+          {
+            "position": 2,
+            "url": "https://www.free2move.com/fr/fr/car-rental-hourly/",
+            "title": "Location de voiture à l'heure dès 7,99 €/heure",
+            "domain": "free2move.com"
+          },
+          {
+            "position": 3,
+            "url": "https://ucar.fr/fr/tous-nos-services/location-voiture-a-l-heure",
+            "title": "Location de Voiture à l'Heure : Réservez en Ligne !",
+            "domain": "ucar.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://www.europcar.fr/fr-fr/p/location-voiture/par-duree/une-heure",
+            "title": "Location de voiture à l'heure avec Europcar",
+            "domain": "europcar.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://naolib.fr/fr/voitures-et-deux-roues/autopartage",
+            "title": "Location de voiture à Nantes : louer une voiture libre-service",
+            "domain": "naolib.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://www.leoandgo.com/",
+            "title": "Leo&Go - Location voiture Lyon tout inclus dès 1 min ...",
+            "domain": "leoandgo.com"
+          },
+          {
+            "position": 7,
+            "url": "https://www.paris.fr/pages/mobilib-une-voiture-quand-j-en-ai-besoin-17318",
+            "title": "Mobilib' : une voiture quand j'en ai besoin",
+            "domain": "paris.fr"
+          },
+          {
+            "position": 8,
+            "url": "https://www.govirtuo.com/fr",
+            "title": "Virtuo: Location de voiture sans attente au comptoir, 24/7",
+            "domain": "govirtuo.com"
+          },
+          {
+            "position": 9,
+            "url": "https://www.free2move.com/fr/fr/car-sharing/paris/",
+            "title": "Autopartage à Paris à partir de 0,28 € | Free2move",
+            "domain": "free2move.com"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour louer une voiture à l'heure, passez par une application d'autopartage ou une plateforme de location courte durée , créez un compte avec votre permis de conduire et réservez un véhicule disponible à proximité.\n\nÉtapes pour louer à l'heure\n\nChoisissez un service adapté optez pour l'autopartage en libre-service ou la location courte durée.\nInscrivez-vous en ligne téléchargez l'application ou rendez-vous sur le site du service, puis transmettez votre permis de conduire, une pièce d'identité et un moyen de paiement.\nRéservez le véhicule sélectionnez un créneau horaire et la voiture souhaitée près de chez vous ou dans une station.\nDéverrouillez et conduisez ouvrez la voiture via l'application ou un badge, vérifiez l'état du véhicule si demandé, puis roulez.\nRestituez le véhicule ramenez-la à sa station d'origine (autopartage en boucle) ou garez-la dans la zone autorisée selon l'offre, puis clôturez la location sur l'application.\n\nOptions courantes en France\n\nAutopartage en station (en boucle) Citiz propose des voitures en libre-service dans de nombreuses villes et gares, avec retour à la station de départ.\nAutopartage en zone / libre-service Free2move permet de payer à l'heure ou à la minute via l'application dans les zones desservies.\nLocation entre particuliers et professionnels Getaround permet de réserver à l'heure avec déverrouillage autonome via l'application.\nLoueurs traditionnels des enseignes comme Europcar ou UCAR proposent aussi des formules horaires selon les agences et véhicules.\n\nPoints à vérifier avant de réserver\n\nCe qui est inclus l'assurance, l'entretien et le carburant ou la recharge sont souvent compris en autopartage, mais un coût au kilomètre ou une caution peut s'appliquer.\nConditions d'accès un âge minimum ou une ancienneté de permis peut être exigée selon l'opérateur et la catégorie de véhicule.\nRègles de stationnement vérifiez si la voiture doit revenir à une place précise ou rester dans un périmètre défini pour éviter des frais supplémentaires.\n\nFree2move Location de voiture à l'heure dès 7,99 €/heure | Free2move Free2move hourly rental: Pay à l'heure even à la dernière minute via application, selecting hourly rates from 1h to 9h, with voitu...\nCitiz Le réseau d'autopartage CITIZ - Citiz 3 déc. 2026 — Vous avez besoin d'une voiture pour vos escapades, loisirs, déplacements professionnels ? Le réseau Citiz vous permet de louer une...\nEuropcar Location de voiture à l’heure avec Europcar | Europcar Location de voiture à l'heure Europcar: voitures de luxe pour shooting photo, soirée ou aéroport; allers simples; flexibilité hora...",
+          "pages": [
+            {
+              "title": "Location de voiture à l'heure dès 7,99 €/heure | Free2move",
+              "url": "https://www.free2move.com/fr/fr/car-rental-hourly/"
+            },
+            {
+              "title": "Le réseau d'autopartage CITIZ - Citiz",
+              "url": "https://www.citiz.coop/"
+            },
+            {
+              "title": "Location Voiture et Autopartage - Getaround",
+              "url": "https://fr.getaround.com/"
+            },
+            {
+              "title": "Location de voiture à Nantes : louer une voiture libre-service",
+              "url": "https://naolib.fr/fr/voitures-et-deux-roues/autopartage"
+            },
+            {
+              "title": "Autopartage à Paris à partir de 0,27 € | Free2move",
+              "url": "https://www.free2move.com/fr/fr/car-sharing/paris/"
+            },
+            {
+              "title": "Location de voiture à l’heure avec Europcar | Europcar",
+              "url": "https://www.europcar.fr/fr-fr/p/location-voiture/par-duree/une-heure"
+            },
+            {
+              "title": "Connaissez-vous SOS Location de véhicule du FASTT",
+              "url": "https://www.facebook.com/LeFastt/videos/connaissez-vous-sos-location-de-v%C3%A9hicule-du-fastt/623427580835190/"
+            },
+            {
+              "title": "L'autopartage débarque à Nevers",
+              "url": "https://www.facebook.com/journalducentre/videos/lautopartage-d%C3%A9barque-%C3%A0-nevers/2361508660926886/"
+            },
+            {
+              "title": "Location de Voiture à l'Heure : Réservez en Ligne ! - UCAR",
+              "url": "https://ucar.fr/fr/tous-nos-services/location-voiture-a-l-heure"
+            },
+            {
+              "title": "Location de voiture à l'heure et en libre service 24h/24h - Paris-Friendly",
+              "url": "https://www.paris-friendly.fr/location-de-voiture-a-l-heure-et-en-libre-service-24h-24h.html"
+            }
+          ]
+        },
+        "related": [
+          "Est-il possible de louer une voiture pour quelques heures ?",
+          "Quel est le tarif d'un carsharing ?",
+          "Est-il possible de louer une voiture au Leclerc pour 6 € par jour ?",
+          "Comment louer une voiture en tant que particulier ?"
+        ],
+        "time": "2026-12-05 13:09:59 UTC"
+      },
+      "ai": {
+        "answer": "According to the sources, it is possible to rent a car by the hour through several services. Getaround allows you to rent a vehicle at any time of the day and night, with access via a smartphone app. Europcar offers the flexibility to rent any type of vehicle for any number of hours. UCAR also provides hourly car rental services with a wide selection of models and all-inclusive rates. Getaround specifically mentions renting a 7-seater car in Paris starting from 5 euros per hour.",
+        "pages": [
+          {
+            "title": "Location Voiture et Autopartage - Getaround",
+            "url": "https://fr.getaround.com/"
+          },
+          {
+            "title": "Location de voiture à l’heure avec Europcar",
+            "url": "https://www.europcar.be/fr-be/p/location-voiture/par-duree/une-heure"
+          },
+          {
+            "title": "Louer une voiture familiale à Paris dès €25/jour - Getaround",
+            "url": "https://www.drivy.com/location-voiture/paris/type/familiale"
+          },
+          {
+            "title": "Location de Voiture à l'Heure : Réservez en Ligne - UCAR",
+            "url": "https://ucar.fr/fr/tous-nos-services/location-voiture-a-l-heure"
+          },
+          {
+            "title": "Guide pratique pour louer une voiture a la journee",
+            "url": "https://www.voyage-roadtrip.com/guide-pratique-pour-louer-une-voiture-a-la-journee-2"
+          }
+        ]
+      }
+    },
+    "mobilite-precision": {
+      "panel": "mobilite",
+      "angle": "precision",
+      "question": "Comment louer une voiture à l’heure à Lyon ?",
+      "observed": "2026-12-05T13:12:17.546Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://grandlyon.citiz.coop/",
+            "title": "Des voitures en libre-service à votre disposition 24h/24 - Citiz ...",
+            "domain": "grandlyon.citiz.coop"
+          },
+          {
+            "position": 2,
+            "url": "https://www.leoandgo.com/",
+            "title": "Leo&Go - Location voiture Lyon tout inclus dès 1 min ...",
+            "domain": "leoandgo.com"
+          },
+          {
+            "position": 3,
+            "url": "https://www.europcar.fr/fr-fr/places/location-voiture-france/lyon",
+            "title": "Location de voiture à Lyon",
+            "domain": "europcar.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://www.govirtuo.com/fr/car-rental/france/lyon",
+            "title": "Location voiture Lyon - dès 22€/j, sans comptoir 24h/24",
+            "domain": "govirtuo.com"
+          },
+          {
+            "position": 5,
+            "url": "https://www.roadstr.fr/location-voiture-lyon",
+            "title": "Location Voiture Lyon (69) - Dès 20€/j.",
+            "domain": "roadstr.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://fr.getaround.com/location-voiture/lyon",
+            "title": "Location de Voiture à Lyon dès 25€/j - Getaround",
+            "domain": "fr.getaround.com"
+          },
+          {
+            "position": 7,
+            "url": "https://location.carrefour.fr/bien-louer/location-voiture-gare-lyon-part-dieu-tgv",
+            "title": "Location voiture gare Lyon Part-Dieu TGV",
+            "domain": "location.carrefour.fr"
+          },
+          {
+            "position": 8,
+            "url": "https://store.lyonaeroports.com/location-voiture",
+            "title": "Location de voiture à l'aéroport de Lyon dès 16 € par jour",
+            "domain": "store.lyonaeroports.com"
+          },
+          {
+            "position": 9,
+            "url": "https://www.kayak.fr/location-voiture-Lyon.32643.cars.ksp",
+            "title": "Location de voitures à Lyon dès 17 €/jour",
+            "domain": "kayak.fr"
+          },
+          {
+            "position": 10,
+            "url": "https://mairie4.lyon.fr/cadre-de-vie/deplacements/la-voiture-autrement",
+            "title": "La voiture autrement | Lyon Mairie du 4",
+            "domain": "mairie4.lyon.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour louer une voiture à l’heure à Lyon, passez par une application d’autopartage ou de location entre particuliers : téléchargez l’application, créez votre compte avec votre permis et une pièce d’identité, réservez un véhicule à proximité, déverrouillez-le avec votre téléphone et rendez-le selon les règles du service.\n\nLes principales options à Lyon\n\nLeo&Go autopartage en libre-service 24h/24 dans le Grand Lyon (plus de 400 véhicules, surtout hybrides, et des places dédiées à l’aéroport Saint-Exupéry). Sans abonnement, avec carburant, stationnement dans la zone et assurance inclus.\nCitiz plus de 500 véhicules en station dans une trentaine de communes de la Métropole de Lyon. Il faut ramener la voiture à sa station de départ à l’heure prévue ; carburant et assurance sont compris.\nGetaround location à l’heure entre particuliers et pros 24h/24, souvent avec déverrouillage sans contact via l’application et tarifs horaires affichés (par exemple dès quelques euros de l’heure selon le modèle). Vous devez généralement ramener le véhicule au même endroit.\n\nLes étapes rapides\n\nInscrivez-vous à l’avance la validation du permis et des justificatifs peut prendre un peu de temps lors de la première utilisation.\nRepérez et réservez choisissez un véhicule disponible autour de vous ou sur une station.\nFaites le tour du véhicule vérifiez l’état intérieur et extérieur dans l’application avant de partir (prendre des photos horodatées est un bon réflexe).\nRestituez correctement garez la voiture dans la zone autorisée ou à sa station d’origine selon le service, puis clôturez la location sur l’application.\n\nLes agences traditionnelles (Europcar, Sixt, Hertz, etc.) fonctionnent plutôt à la journée ou sur des durées plus longues que quelques heures.\n\nCitiz en autopartage Métropole de Lyon Des voitures en libre-service à votre disposition 24h/24 - Citiz ... 2 déc. 2026 — Comment ça marche ? Je réserve. Réservez votre véhicule jusqu'à 3 mois à l'avance, ou simplement 5 minutes avant votre départ. J'u...\nLeo&Go Leo&Go - Location voiture Lyon tout inclus dès 1 min | Autopartage, réservation & longue durée Leo&Go: service d'autopartage 100% Lyonnais créé en 2021 (initiative de Vulog), Métropole de Lyon, application gratuite sans abonn...\nGetaround Location de Voiture à Lyon dès 25€/j - Getaround Getaround Lyon: autopartage entre particuliers et professionnels 24h/24 dès 25€/j; Getaround Connect déverrouillage sans rencontre...",
+          "pages": [
+            {
+              "title": "Des voitures en libre-service à votre disposition 24h/24 - Citiz ...",
+              "url": "https://grandlyon.citiz.coop/"
+            },
+            {
+              "title": "Location de Voiture à Lyon dès 25€/j - Getaround",
+              "url": "https://fr.getaround.com/location-voiture/lyon"
+            },
+            {
+              "title": "Leo&Go - Location voiture Lyon tout inclus dès 1 min | Autopartage, réservation & longue durée",
+              "url": "https://www.leoandgo.com/"
+            }
+          ]
+        },
+        "related": [
+          "Est-il possible de louer une voiture pour quelques heures ?",
+          "Où puis-je louer une voiture à Lyon à un prix avantageux ?",
+          "Quel est le tarif d'un carsharing ?",
+          "Est-il possible de louer une voiture à Leclerc pour 4 € par jour ?"
+        ],
+        "time": "2026-12-05 13:12:15 UTC"
+      },
+      "ai": {
+        "answer": "To rent a car by the hour in Lyon, consider using Getaround, which allows you to reserve a car instantly, even at the last minute, without waiting in lines or dealing with paperwork. You can unlock the car using the app, and the service is insured by AXA. Prices are available per hour or per day, and you can even add additional drivers at no extra cost. This service is available both near Lyon Perrache Station and at Lyon Saint-Exupéry Airport.",
+        "pages": [
+          {
+            "title": "Lyon : location de voitures à proximité –  Les meilleures offres de location de voiture | Uber",
+            "url": "https://www.uber.com/fr/fr/r/cities/car-rentals/lyon-ara-fr?countryiso2=us%5Cu0022"
+          },
+          {
+            "title": "Leo&Go - Location voiture Lyon tout inclus dès 1 min | Autopartage, réservation & longue durée",
+            "url": "https://www.leoandgo.com/"
+          },
+          {
+            "title": "Location de Voiture à Lyon Perrache dès 25€/j - Getaround",
+            "url": "https://www.drivy.com/location-voiture/gare-lyon-perrache"
+          },
+          {
+            "title": "Louer un utilitaire à Lyon dès €25/jour - Getaround",
+            "url": "https://fr.getaround.com/location-voiture/lyon/type/utilitaire"
+          },
+          {
+            "title": "Location de Voiture à Aéroport Lyon Saint Exupéry dès 25€/j - Getaround",
+            "url": "https://www.drivy.com/location-voiture/aeroport-lyon-st-exupery"
+          }
+        ]
+      }
+    },
+    "mobilite-comparaison": {
+      "panel": "mobilite",
+      "angle": "comparaison",
+      "question": "Getaround ou Citiz, lequel choisir pour louer une voiture à l’heure à Lyon ?",
+      "observed": "2026-12-05T13:13:52.551Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://grandlyon.citiz.coop/",
+            "title": "Des voitures en libre-service à votre disposition 24h/24 - Citiz ...",
+            "domain": "grandlyon.citiz.coop"
+          },
+          {
+            "position": 2,
+            "url": "https://fr.getaround.com/location-voiture/lyon",
+            "title": "Location de Voiture à Lyon dès 25€/j - Getaround",
+            "domain": "fr.getaround.com"
+          },
+          {
+            "position": 3,
+            "url": "https://www.reddit.com/r/Lyon/comments/1s3f20o/autopartage_citiz_vs_leogo/",
+            "title": "autopartage : citiz vs. Leo&Go : r/Lyon",
+            "domain": "reddit.com"
+          },
+          {
+            "position": 4,
+            "url": "https://www.facebook.com/metropole.lyon.citiz/videos/une-voiture-quand-il-faut-l%C3%A0-o%C3%B9-il-faut-pas-besoin-de-poss%C3%A9der-une-voiture-pour-/719139157386954/",
+            "title": "Une voiture quand il faut, là où il faut. Pas besoin de ...",
+            "domain": "facebook.com"
+          },
+          {
+            "position": 5,
+            "url": "https://www.mooncard.co/fr/cas-usage/flotte-auto/autopartage/application",
+            "title": "Top 6 des applications d'autopartage",
+            "domain": "mooncard.co"
+          },
+          {
+            "position": 6,
+            "url": "https://www.facebook.com/outrouverquoiacaen/posts/le-saviez-vous-il-est-possible-de-louer-une-voiture-%C3%A0-lheure-%C3%A0-partir-de-3depuis/1033060905528079/",
+            "title": "[Le saviez-vous ?] Il est possible de louer une voiture à l' ...",
+            "domain": "facebook.com"
+          },
+          {
+            "position": 7,
+            "url": "https://www.lesechos.fr/pme-regions/auvergne-rhone-alpes/a-lyon-lautopartage-et-le-covoiturage-accelerent-2216340",
+            "title": "A Lyon, l'autopartage et le covoiturage accélèrent",
+            "domain": "lesechos.fr"
+          },
+          {
+            "position": 8,
+            "url": "https://fr.trustpilot.com/review/citiz.coop",
+            "title": "Avis de Réseau Citiz | Lisez les avis marchands de citiz.coop",
+            "domain": "fr.trustpilot.com"
+          },
+          {
+            "position": 9,
+            "url": "https://oufaireleplein.fr/articles/autopartage-alternative-voiture.html",
+            "title": "[Guide 2026] Autopartage : l'alternative à la voiture personnelle",
+            "domain": "oufaireleplein.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nChoisissez Citiz pour une location courte et régulière en ville avec station dédiée et carburant inclus, et Getaround pour plus de choix de modèles (utilitaires, électriques, SUV) ou des tarifs horaires ponctuels compétitifs selon le véhicule .\n\nQuand choisir Citiz à Lyon\n\nPlace réservée au retour : chaque véhicule dispose de sa station dédiée dans la Métropole de Lyon (plus de 500 véhicules sur environ 200 stations réparties dans une trentaine de communes), ce qui évite de tourner pour se garer.\nTout compris : le carburant, l'assurance et l'entretien sont inclus dans la location, avec assistance 24h/24.\nUsage régulier : idéal si vous avez une station près de chez vous et faites des allers-retours (courses, rendez-vous, trajets pro) .\n\nQuand choisir Getaround à Lyon\n\nVariété de véhicules : large choix entre citadines, utilitaires, électriques ou SUV (par exemple des locations à l'heure dès ~5–7 €/h sur une Clio, ~8 €/h sur un Kangoo Van, ~9 €/h sur un Peugeot 2008 ou ~13 €/h sur une Tesla Model 3 selon les annonces).\nOuverture à distance : de nombreux véhicules sont équipés du déverrouillage via l'application (Getaround Connect), sans remise des clés en personne.\nRetour au point de départ : comme pour l'autopartage en boucle, la voiture se rend à son lieu de prise en charge.\n\nCe qu'il faut vérifier avant de réserver\n\nConditions du conducteur : sur Getaround, l'ancienneté de permis exigée peut varier selon la gamme (souvent 2 ans en éco et 5 ans en confort).\nCoûts annexes et kilométrage : comparez bien le prix à l'heure, le coût au kilomètre et les éventuelles options/assurances selon la durée exacte de votre trajet.\n\nRetrouvez les stations et modalités locales sur Citiz Métropole de Lyon ou consultez les véhicules disponibles sur Getaround Lyon .\n\nGetaround Location de Voiture à Lyon dès 25€/j - Getaround Getaround Lyon: autopartage entre particuliers et professionnels 24h/24 dès 25€/j; Getaround Connect déverrouillage sans rencontre...\nCitiz en autopartage Métropole de Lyon Des voitures en libre-service à votre disposition 24h/24 - Citiz ... 2 déc. 2026 — Des voitures en libre-service à votre disposition 24h/24. Citiz En autopartage Métropole de Lyon est une solution de mobilité repo...\nReddit · r/Lyon autopartage : citiz vs. Leo&Go : r/Lyon - Reddit 25 mars 2026 — La principale différence est qu'avez Citiz tu dois reposer la voiture dans la station où tu l'as prise, alors qu'avec Leo&Go tu pe...",
+          "pages": [
+            {
+              "title": "Des voitures en libre-service à votre disposition 24h/24 - Citiz ...",
+              "url": "https://grandlyon.citiz.coop/"
+            },
+            {
+              "title": "autopartage : citiz vs. Leo&Go : r/Lyon - Reddit",
+              "url": "https://www.reddit.com/r/Lyon/comments/1s3f20o/autopartage_citiz_vs_leogo/"
+            },
+            {
+              "title": "Location de Voiture à Lyon dès 25€/j - Getaround",
+              "url": "https://fr.getaround.com/location-voiture/lyon"
+            },
+            {
+              "title": "Une voiture quand il faut, là où il faut. 🚗 Pas besoin de ...",
+              "url": "https://www.facebook.com/metropole.lyon.citiz/videos/une-voiture-quand-il-faut-l%C3%A0-o%C3%B9-il-faut-pas-besoin-de-poss%C3%A9der-une-voiture-pour-/719139157386954/"
+            }
+          ]
+        },
+        "related": [
+          "Quel est le loueur de voiture le plus fiable ?",
+          "Quels sont les avis des clients sur Citiz ?",
+          "Quelle est la meilleure plateforme pour louer sa voiture ?",
+          "Où puis-je louer une voiture Citiz à Lyon ?"
+        ],
+        "time": "2026-12-05 13:13:42 UTC"
+      },
+      "ai": {
+        "answer": "For hourly car rentals in Lyon, Getaround offers a variety of vehicles starting from €5/h for a Peugeot 208 and up to €13/h for a Renault Mégane E-tech Hybride, with prices per day starting from €39/day. Citiz provides hourly rates starting from €3/h for a smaller vehicle and up to €4.50/h for larger models, with daily rates beginning at €22/day. Both services offer \"all-inclusive\" packages, but Getaround provides more detailed pricing for specific models and includes additional features like AXA insurance and no extra fees for additional drivers.",
+        "pages": [
+          {
+            "title": "Louer une citadine à Lyon dès €25/jour - Getaround",
+            "url": "https://fr.getaround.com/location-voiture/lyon/type/citadine"
+          },
+          {
+            "title": "Location de Voiture à Lyon dès 25€/j - Getaround",
+            "url": "https://fr.getaround.com/location-voiture/lyon"
+          },
+          {
+            "title": "Les vacances d'hiver arrivent, réservez votre véhicule ! - Citiz en autopartage Métropole de Lyon",
+            "url": "https://grandlyon.citiz.coop/2026/01/15/les-vacances-dhiver-arrivent-reservez-votre-vehicule"
+          },
+          {
+            "title": "Citiz en autopartage Métropole de Lyon",
+            "url": "https://grandlyon.citiz.coop/feed"
+          },
+          {
+            "title": "Location de Voiture à Lyon dès 25€/j - Getaround",
+            "url": "https://fr.getaround.com/location-voiture/lyon/citroen-c3-1278960"
+          }
+        ]
+      }
+    },
+    "sport-besoin": {
+      "panel": "sport",
+      "angle": "besoin",
+      "question": "Où acheter des chaussures de trail ?",
+      "observed": "2026-12-05T13:10:53.449Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.newbalance.fr/fr/running/activite/trail/",
+            "title": "Équipement de trail",
+            "domain": "newbalance.fr"
+          },
+          {
+            "position": 2,
+            "url": "https://denivele-outdoor.fr/collections/chaussures-trail-running",
+            "title": "Chaussures trail running",
+            "domain": "denivele-outdoor.fr"
+          },
+          {
+            "position": 3,
+            "url": "https://blog.therunningcollective.fr/chaussure-trail-large-choix-avis-et-grandes-marques/",
+            "title": "Chaussure trail 2025 : large choix, avis et grandes marques",
+            "domain": "blog.therunningcollective.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://www.snowleader.com/outdoor/chaussures-trail.html",
+            "title": "achat chaussures trail homme et femme",
+            "domain": "snowleader.com"
+          },
+          {
+            "position": 5,
+            "url": "https://www.jdsports.fr/homme/chaussures-homme/chaussures-de-trail/",
+            "title": "Chaussures de trail Homme - Baskets et Sport",
+            "domain": "jdsports.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://www.courir-mieux.fr/test-materiel/chaussures-trail/",
+            "title": "Chaussures trail",
+            "domain": "courir-mieux.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nVous pouvez acheter des chaussures de trail dans des boutiques spécialisées en course à pied ou outdoor en Géorgie, ainsi que sur des sites en ligne spécialisés .\n\nEn magasin en Géorgie\n\nEssayer ses chaussures en boutique reste idéal pour vérifier le maintien sur les sentiers et le volume de la boîte à orteils, surtout avec l'aide d'une analyse de foulée ou d'un scan du pied.\n\npropose un large choix de modèles route et trail avec un accompagnement personnalisé et un scan du pied en magasin.\n\noffre un grand inventaire de chaussures de trail, des analyses de foulée et des programmes d'essai.\n\ndes adresses indépendantes comme Trailful Outdoor Co. à Hiawassee (proche des sentiers des montagnes du nord de la Géorgie), Athens Running Company à Athens, SoleRoots Running Co. à Carrollton ou NEWSole Running à McDonough mettent en avant des conseils de proximité et des sélections ciblées.\n\nEn ligne\n\nAcheter en ligne permet de comparer facilement les drops, l'accroche et les versions imperméables, ou de profiter de fins de série.\n\nGrande sélection outdoor et running REI Co-op rassemble de nombreuses marques de trail (HOKA, Salomon, Altra, La Sportiva, Brooks) avec des fiches détaillées sur l'amorti, le drop et l'imperméabilité.\nSpécialistes running et bons plans Running Warehouse propose un vaste catalogue et des rayons de déstockage intéressants sur les modèles des saisons précédentes, tandis que Fleet Feet permet aussi de commander en ligne avec une politique d'échange.\nSites directs des marques commander directement chez les fabricants (comme HOKA, Altra, The North Face ou La Sportiva) facilite l'accès aux coloris récents et aux versions GORE-TEX.\n\nREI Trail-Running Shoes | REI Co-op REI Co-op Trail-Running Shoes: 304 products across men's, women's, and unisex lines, with 15 expert advice items. Brands & Lines: ...\nRunning Warehouse Men's Clearance Trail Running Shoes - Running Warehouse Men's Clearance Trail Running Shoes: Running Warehouse clearance trail running shoes across brands including La Sportiva, The Nort...\nRunning Warehouse Running Warehouse - The Home of Running's Best Shop the largest selection of men's running shoes, clothing, and gear at Running Warehouse. Dedicated to providing the best shoppi...",
+          "pages": [
+            {
+              "title": "Trail-Running Shoes | REI Co-op",
+              "url": "https://www.rei.com/c/trail-running-shoes"
+            },
+            {
+              "title": "Running Warehouse - The Home of Running's Best",
+              "url": "https://www.runningwarehouse.com/"
+            },
+            {
+              "title": "Men's Clearance Trail Running Shoes - Running Warehouse",
+              "url": "https://www.runningwarehouse.com/catpage-MRSSALETR.html"
+            },
+            {
+              "title": "Trail Running Shoes | Free Shipping On Orders Over $99",
+              "url": "https://www.fleetfeet.com/browse/shoes/trail"
+            },
+            {
+              "title": "runningwarehouse.com",
+              "url": "https://www.runningwarehouse.com/"
+            },
+            {
+              "title": "Men's Trail Running Shoes for All Terrains | Altra Running US",
+              "url": "https://www.altrarunning.com/en-us/collections/mens-trail-running-shoes"
+            },
+            {
+              "title": "Men's Trail Running Shoes | The North Face",
+              "url": "https://www.thenorthface.com/en-us/c/mens/mens-footwear/mens-trail-run-213281"
+            },
+            {
+              "title": "Trail Running Shoes | HOKA®",
+              "url": "https://www.hoka.com/en/us/trail/"
+            },
+            {
+              "title": "La Sportiva North America - Achetez des chaussures de course",
+              "url": "https://www.lasportivausa.com/fr/collections/footwear-running"
+            }
+          ]
+        },
+        "related": [
+          "Quelle paire de trail choisir ?",
+          "Quel est le meilleur site pour acheter des chaussures en ligne ?",
+          "Quelle est la chaussure la plus confortable pour marcher ?",
+          "Quels sont les meilleurs chaussures de trail running ?"
+        ],
+        "time": "2026-12-05 13:10:50 UTC"
+      },
+      "ai": {
+        "answer": "To buy trail shoes, you can visit i-Run for a range of brands including ASICS, and check Decathlon for their own Evadict line. The Running Collective blog suggests looking for sales at Salomon, HOKA, Raidlight, and Dynafit, especially for 2024 models. Alltricks is currently offering a 20% discount on the Asics Trabuco 14 trail shoe using the code SPRINGRUN20.",
+        "pages": [
+          {
+            "title": "Chaussures de trail : marques et où les acheter | outdoordirectory.eu",
+            "url": "https://outdoordirectory.eu/fr/trail-running/chaussures-de-trail"
+          },
+          {
+            "title": "Soldes été 2026 : quelles chaussures de trail sont en promotion ? - Blog | The Running Collective",
+            "url": "https://blog.therunningcollective.fr/soldes-ete-2026-quelles-chaussures-de-trail-sont-en-promotion"
+          },
+          {
+            "title": "Chaussures trail homme | i-Run",
+            "url": "https://www.i-run.fr/chaussures_homme/Trail_c15"
+          },
+          {
+            "title": "Acheter son équipement trail chez Décathlon : bien ou pas ? - u-Trail",
+            "url": "https://www2.u-trail.com/equipement-trail-decathlon"
+          },
+          {
+            "title": "Une des chaussures de trail les plus fiables du marché est à -20% - u-Trail",
+            "url": "https://www2.u-trail.com/une-des-chaussures-de-trail-les-plus-fiables-du-marche-est-a-20"
+          }
+        ]
+      }
+    },
+    "sport-precision": {
+      "panel": "sport",
+      "angle": "precision",
+      "question": "Où acheter des chaussures de trail pour terrain boueux ?",
+      "observed": "2026-12-05T13:12:27.004Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://lecomparatifdutrail.fr/10-chaussures-de-trail-pour-courir-dans-la-boue/",
+            "title": "10 Chaussures de Trail pour courir dans la Boue",
+            "domain": "lecomparatifdutrail.fr"
+          },
+          {
+            "position": 2,
+            "url": "https://www.sportsshoes.com/fr-fr/advice/trail-hub/kit-technology/meilleures-chaussures-de-trail-pour-terrains-gras-et-boueux",
+            "title": "Les meilleures chaussures de trail pour terrains boueux et ...",
+            "domain": "sportsshoes.com"
+          },
+          {
+            "position": 3,
+            "url": "https://www.reddit.com/r/trailrunning/comments/1huc2ya/shoes_that_can_handle_mud_and_long_distance/?tl=fr",
+            "title": "Des chaussures qui peuvent gérer la boue ET les longues ...",
+            "domain": "reddit.com"
+          },
+          {
+            "position": 4,
+            "url": "https://top4running.fr/pg/chaussures-de-trail-pour-la-boue",
+            "title": "Chaussures de course adaptées aux terrains boueux",
+            "domain": "top4running.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://www.decathlon.fr/tous-les-sports/trail-running/chaussures-trail",
+            "title": "Chaussures Trail",
+            "domain": "decathlon.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://blog.ekosport.fr/chaussures-trail-salomon-boue/",
+            "title": "3 chaussures trail Salomon pour la boue",
+            "domain": "blog.ekosport.fr"
+          },
+          {
+            "position": 7,
+            "url": "https://www2.u-trail.com/meilleures-chaussures-de-trail-pour-la-boue-2025-test-avis-et-comparatif/",
+            "title": "Meilleures chaussures de trail pour la boue (2025)",
+            "domain": "www2.u-trail.com"
+          },
+          {
+            "position": 8,
+            "url": "https://www.i-run.fr/chaussures_homme/Trail_c15/",
+            "title": "Chaussures trail homme",
+            "domain": "i-run.fr"
+          },
+          {
+            "position": 9,
+            "url": "https://www.alltricks.fr/v/chaussure-trail-columbia",
+            "title": "Chaussure trail columbia",
+            "domain": "alltricks.fr"
+          },
+          {
+            "position": 10,
+            "url": "https://www.facebook.com/groups/trailaddict/posts/2582282242154504/",
+            "title": "Bonjour, j'aimerai avoir des conseils pour des modèles de ...",
+            "domain": "facebook.com"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nVous pouvez acheter des chaussures de trail pour terrain boueux chez des enseignes spécialisées en course à pied et outdoor comme i-Run i-Run , Alltricks Alltricks , Top4Running Top4Running , SportsShoes SportsShoes ou Decathlon Decathlon .\n\nOù acheter : en ligne ou en magasin ?\n\nBoutiques spécialisées running & trail (en ligne et en magasin) : Idéales pour trouver des modèles très techniques à crampons profonds (souvent 5 mm à 8 mm ou plus) et comparer des marques spécialisées.\nGrandes enseignes multisports (comme Decathlon) : Pratiques pour essayer en magasin, comparer différents niveaux d'accroche et profiter de retours ou échanges faciles.\nBoutiques physiques locales : Utiles si vous voulez tester le maintien du pied et la pointure avant de courir dans la boue, car un chaussant trop lâche fait vite déchausser dans un sol collant.\n\nModèles repérés pour la boue\n\ntaillée pour la boue épaisse et l'herbe mouillée avec des crampons très marqués (8 mm) qui mordent bien dans les sols meubles .\n\nun grand classique des sentiers gras et glissants, apprécié pour son accroche et sa tenue du pied.\n\npensée pour les terrains boueux avec des crampons profonds et des rainures qui aident à évacuer la boue.\n\nsouvent citée par des traileurs sur terrain très boueux pour son accroche et son chaussant enveloppant.\n\nCe qu'il faut regarder avant d'acheter\n\nDes crampons profonds et espacés : Visez généralement au moins 5 mm pour accrocher dans la boue sans que la semelle ne bourre trop vite.\nLa distance prévue : Les crampons très longs sont redoutables dans la boue grasse, mais peuvent se faire sentir si vous enchaînez de longues portions sur terrain plus dur ou roulant.\nLa pointure : Prévoyez un peu de marge à l'avant du pied (souvent une demi-pointure au-dessus de votre taille de ville), tout en gardant un bon maintien au médio-pied et au talon pour ne pas glisser dans la chaussure en descente.\n\nSi vous me dites votre ville ou votre département, je peux aussi regarder des boutiques près de chez vous.\n\n- Le Comparatif du Trail 10 Chaussures de Trail pour courir dans la Boue 15 déc. 2020 — 10 Chaussures de Trail pour courir dans la Boue. Publié le 15 décembre 2020 6 novembre 2026 par Julian. L'hiver et l'automne sont ...\nReddit · r/trailrunning Des chaussures qui peuvent gérer la boue ET les longues ... 5 janv. 2025 — Des chaussures qui peuvent gérer la boue ET les longues distances ? Je sais, je sais, encore une question sur les chaussures. Est-\nTop4Running.fr Chaussures de course adaptées aux terrains boueux 1) Salomon Supercross. Des chaussures de trail légendaires pour des terrains sans compromis, avec des crampons encore plus grands ...",
+          "pages": [
+            {
+              "title": "Chaussures trail homme | i-Run",
+              "url": "https://www.i-run.fr/chaussures_homme/Trail_c15/"
+            },
+            {
+              "title": "Chaussure trail columbia - Large choix sur Alltricks",
+              "url": "https://www.alltricks.fr/v/chaussure-trail-columbia"
+            },
+            {
+              "title": "Chaussures de course adaptées aux terrains boueux",
+              "url": "https://top4running.fr/pg/chaussures-de-trail-pour-la-boue"
+            },
+            {
+              "title": "Les meilleures chaussures de trail pour terrains boueux et ...",
+              "url": "https://www.sportsshoes.com/fr-fr/advice/trail-hub/kit-technology/meilleures-chaussures-de-trail-pour-terrains-gras-et-boueux"
+            },
+            {
+              "title": "Chaussures Trail - Decathlon",
+              "url": "https://www.decathlon.fr/tous-les-sports/trail-running/chaussures-trail"
+            },
+            {
+              "title": "10 Chaussures de Trail pour courir dans la Boue",
+              "url": "https://lecomparatifdutrail.fr/10-chaussures-de-trail-pour-courir-dans-la-boue/"
+            },
+            {
+              "title": "🥾 En trail, la bonne paire peut faire toute la différence. ...",
+              "url": "https://www.facebook.com/decathlon.reunion/posts/en-trail-la-bonne-paire-peut-faire-toute-la-diff%C3%A9rence-accroche-amorti-confort/1758566976312402/"
+            },
+            {
+              "title": "Meilleures chaussures de trail pour la boue (2025) : test, avis ...",
+              "url": "https://www2.u-trail.com/meilleures-chaussures-de-trail-pour-la-boue-2025-test-avis-et-comparatif/"
+            },
+            {
+              "title": "Comment bien choisir ses chaussures de trail ? Le guide i-Run",
+              "url": "https://www.i-run.fr/trail/comment-choisir-chaussures-trail.html"
+            },
+            {
+              "title": "Des chaussures qui peuvent gérer la boue ET les longues ...",
+              "url": "https://www.reddit.com/r/trailrunning/comments/1huc2ya/shoes_that_can_handle_mud_and_long_distance/?tl=fr"
+            },
+            {
+              "title": "3 chaussures trail Salomon pour la boue - Ekosport le blog",
+              "url": "https://blog.ekosport.fr/chaussures-trail-salomon-boue/"
+            },
+            {
+              "title": "Bonjour, j'aimerai avoir des conseils pour des modèles de ...",
+              "url": "https://www.facebook.com/groups/trailaddict/posts/2582282242154504/"
+            }
+          ]
+        },
+        "related": [
+          "Quelle chaussure de trail pour la boue ?",
+          "Quelles chaussures sont recommandées pour marcher dans la boue ?",
+          "Quelle est la meilleure chaussure trail pour un terrain technique ?",
+          "Où puis-je trouver des chaussures de trail en promotion ?"
+        ],
+        "time": "2026-12-05 13:12:24 UTC"
+      },
+      "ai": {
+        "answer": "Pour acheter des chaussures de trail adaptées aux terrains boueux, vous pouvez vous tourner vers des marques comme Salomon et NewBalance. La Salomon Supercross et les modèles de la collection Hierro sont recommandés pour leur semelle Mud Contagrip® et Vibram® offrant une adhérence maximale sur les surfaces non pavées et boueuses. De plus, les chaussures INOV8 Mudtalon Speed v2 et la SCOTT Supertrac Speed RC sont également mentionnées pour leur performance dans les terrains techniques et boueux. Pour des promotions, le site The Running Collective propose des réductions sur des modèles comme la Salomon Speedcross 6 et la HOKA Speedgoat 6. Vous pouvez acheter ces chaussures chez RunningXpert, qui propose une variété de marques et de modèles adaptés à différents terrains.",
+        "pages": [
+          {
+            "title": "Chaussures de course adaptées aux terrains boueux - Top4Running.fr",
+            "url": "https://top4running.fr/pg/chaussures-de-trail-pour-la-boue"
+          },
+          {
+            "title": "Les meilleures chaussures de trail pour terrains boueux et sols meubles | SportsShoes.com",
+            "url": "https://www.sportsshoes.com/fr-fr/advice/trail-hub/kit-technology/meilleures-chaussures-de-trail-pour-terrains-gras-et-boueux-en-2025"
+          },
+          {
+            "title": "Les meilleures chaussures de trail pour terrains boueux et sols meubles | SportsShoes.com",
+            "url": "https://www.sportsshoes.com/fr-fr/advice/trail-hub/kit-technology/meilleures-chaussures-de-trail-pour-terrains-gras-et-boueux"
+          },
+          {
+            "title": "Soldes été 2026 : quelles chaussures de trail sont en promotion ? - Blog | The Running Collective",
+            "url": "https://blog.therunningcollective.fr/soldes-ete-2026-quelles-chaussures-de-trail-sont-en-promotion"
+          },
+          {
+            "title": "Chaussures de trail pour chaque coureur - Achetez chez RunningXpert",
+            "url": "https://www.runningxpert.com/fr/alle/chaussures-running/chaussures-trail.html"
+          }
+        ]
+      }
+    },
+    "sport-comparaison": {
+      "panel": "sport",
+      "angle": "comparaison",
+      "question": "i-Run ou Snowleader, où acheter des chaussures de trail pour terrain boueux ?",
+      "observed": "2026-12-05T13:14:22.154Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.snowleader.com/outdoor/trail-running/chaussures.html",
+            "title": "Chaussures de trail pour homme et femme",
+            "domain": "snowleader.com"
+          },
+          {
+            "position": 2,
+            "url": "https://www.snowleader.com/outdoor/trail-running/chaussures.html?p=3",
+            "title": "Chaussures de trail pour homme et femme",
+            "domain": "snowleader.com"
+          },
+          {
+            "position": 3,
+            "url": "https://www.i-run.fr/trail/",
+            "title": "Trail : Chaussures, vêtements, accessoires & conseils | i-Run",
+            "domain": "i-run.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://www.snowleader.com/outdoor/chaussures-trail.html",
+            "title": "achat chaussures trail homme et femme",
+            "domain": "snowleader.com"
+          },
+          {
+            "position": 5,
+            "url": "https://www.snowleader.com/soldes/outdoor/soldes-trail-running/materiel-trail-running/chaussures.html",
+            "title": "Déstockage - Chaussures trail et running – Jusqu'à -60%",
+            "domain": "snowleader.com"
+          },
+          {
+            "position": 6,
+            "url": "https://www2.u-trail.com/speciale-boue-trois-paires-de-chaussures-de-trail-pas-cheres-pour-courir-sur-terrain-glissant/",
+            "title": "Spéciale boue : trois paires de chaussures de trail pas ...",
+            "domain": "www2.u-trail.com"
+          },
+          {
+            "position": 7,
+            "url": "https://www.widermag.com/matos-top-5-des-chaussures-de-trail-courir-dans-la-boue",
+            "title": "Les meilleures chaussures de Trail pour courir dans la boue",
+            "domain": "widermag.com"
+          },
+          {
+            "position": 8,
+            "url": "https://www.snowleader.com/on-running.html",
+            "title": "On Running : chaussures de trail et course à pied",
+            "domain": "snowleader.com"
+          },
+          {
+            "position": 9,
+            "url": "https://www.sportsshoes.com/fr-fr/advice/trail-hub/kit-technology/meilleures-chaussures-de-trail-pour-terrains-gras-et-boueux-en-2025",
+            "title": "Les meilleures chaussures de trail pour terrains boueux et ...",
+            "domain": "sportsshoes.com"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nLes deux boutiques sont solides, mais Snowleader est souvent plus orienté montagne, outdoor technique et déstockage outdoor, tandis qu' i-Run couvre très large sur le running, le trail et les promos régulières . Sur un terrain boueux, l'essentiel reste le choix de la chaussure (crampons profonds de 5 mm et plus, semelle qui débourre bien, tige drainante plutôt que trop chaude).\n\nPourquoi choisir Snowleader\n\nSpécialisation outdoor et montagne Catalogue très fourni sur les marques techniques et de montagne (Salomon, La Sportiva, Hoka, etc.).\nBons plans et retours Déstockage régulier et retours gratuits sous 60 jours sur une large sélection.\nIdéal si tu cherches Une approche très orientée terrain accidenté, alpage, sentiers techniques et promotions saisonnières.\n\nTu peux consulter la sélection Chaussures de trail Snowleader pour comparer les modèles disponibles.\n\nPourquoi choisir i-Run\n\nSpécialiste course à pied et trail Très grand choix de chaussures, d'équipements et d'accessoires dédiés à la course.\nPromotions fréquentes Remises importantes régulières sur de nombreuses marques (Salomon, Hoka, La Sportiva, Saucony, etc.).\nIdéal si tu cherches Un large choix de pointures et de modèles orientés entraînement ou compétition trail sur des parcours variés.\n\nCe qu'il faut regarder pour la boue\n\nCrampons Privilégie des crampons marqués (souvent à partir de 5 mm jusqu'à 7–8 mm pour la boue profonde) et bien espacés pour éviter que la boue ne reste collée.\nÉvacuation de l'eau Une membrane imperméable garde l'eau froide dehors au début, mais un mesh respirant et drainant sèche plus vite quand on traverse de vraies bourbiers ou des ruisseaux.\nPointure Prévois un peu de marge à l'avant du pied (environ une demi-pointure) pour les descentes et les longues sorties.\n\nModèles souvent cités pour la boue et les terrains meubles\n\nSalomon Speedcross 6 Un classique très connu pour l'accroche sur terrain meuble et glissant.\nInov-8 Mudtalon Speed v2 Conçue pour la boue profonde et l'herbe mouillée avec des crampons très prononcés.\nLa Sportiva Mutant pensée pour les terrains techniques, instables et humides.\nNNormal Kjerag Brut Orientée dynamisme et accroche sur sols meubles et techniques.\n\nEn pratique, compare d'abord le prix exact avec frais de port, la disponibilité de ta pointure et les conditions de retour sur le modèle précis que tu vises, car les stocks et les promos varient vite entre les deux sites.\n\nSnowleader Chaussures de trail pour homme et femme - Snowleader Chaussures de trail Snowleader: 768 produits pour homme, femme, unisexe et enfant chez Salomon, Hoka One One, La Sportiva, Adidas,\nSnowleader Déstockage - Chaussures trail et running – Jusqu'à -60% Chaussures de trail et running en déstockage : s'équiper à prix réduit. Le déstockage chaussures de trail, c'est le bon moment pou...\n- Le Comparatif du Trail 10 Chaussures de Trail pour courir dans la Boue - Le Comparatif du Trail December 15, 2020 — Chaussures de trail pour courir dans la boue: sélection de modèles pour conditions humides et terrains meubles, dotés d'un excelle...",
+          "pages": [
+            {
+              "title": "snowleader.com",
+              "url": "https://www.snowleader.com/soldes/outdoor/soldes-trail-running/materiel-trail-running/chaussures.html"
+            },
+            {
+              "title": "Déstockage - Chaussures trail et running – Jusqu'à -60%",
+              "url": "https://www.snowleader.com/soldes/outdoor/soldes-trail-running/materiel-trail-running/chaussures.html"
+            },
+            {
+              "title": "Chaussures de trail pour homme et femme - Snowleader",
+              "url": "https://www.snowleader.com/outdoor/trail-running/chaussures.html"
+            },
+            {
+              "title": "Trail : Chaussures, vêtements, accessoires & conseils | i-Run",
+              "url": "https://www.i-run.fr/trail/"
+            },
+            {
+              "title": "10 Chaussures de Trail pour courir dans la Boue - Le Comparatif du Trail",
+              "url": "https://lecomparatifdutrail.fr/10-chaussures-de-trail-pour-courir-dans-la-boue/"
+            },
+            {
+              "title": "Les meilleures chaussures de trail pour terrains boueux et sols meubles",
+              "url": "https://www.sportsshoes.com/fr-fr/advice/trail-hub/kit-technology/meilleures-chaussures-de-trail-pour-terrains-gras-et-boueux"
+            },
+            {
+              "title": "Chaussures de trail homme - Snowleader",
+              "url": "https://www.snowleader.com/outdoor/trail-running/chaussures/homme.html"
+            },
+            {
+              "title": "sportsshoes.com",
+              "url": "https://www.sportsshoes.com/fr-fr/advice/trail-hub/kit-technology/meilleures-chaussures-de-trail-pour-terrains-gras-et-boueux"
+            }
+          ]
+        },
+        "related": [
+          "Quelles sont les meilleures chaussures de trail pour les terrains boueux ?",
+          "Quelle est la meilleure chaussure trail pour un terrain technique ?",
+          "Où puis-je trouver des chaussures de trail en promotion ?",
+          "Quelles sont les meilleures chaussures pour combiner le trail et la route ?"
+        ],
+        "time": "2026-12-05 13:14:19 UTC"
+      },
+      "ai": {
+        "answer": "Snowleader offers a wide range of trail running shoes designed for various terrains, including muddy conditions, with technical soles featuring multidirectional crampons for reliable grip. They stock brands like Salomon, Merrell, and La Sportiva, known for their technical models and Gore-Tex membranes for impermeability. i-Run also provides a selection of trail running shoes, emphasizing stability, protection, and deep lugs for muddy terrains, featuring brands such as Salomon, Hoka, and Merrell. While both sources highlight the importance of choosing shoes with deep lugs for muddy trails, Snowleader's emphasis on technical soles and crampons, and i-Run's focus on stability and protection, provide options for purchasing trail running shoes suited for muddy terrain.",
+        "pages": [
+          {
+            "title": "Chaussures de randonnée et de trek - Snowleader",
+            "url": "https://www.snowleader.com/outdoor/chaussure-randonnee.html"
+          },
+          {
+            "title": "Snowleader Paris | Ski - Snowboard - Trail - Running et Outdoor",
+            "url": "https://blog.snowleader.com/snowleader-boutique-paris"
+          },
+          {
+            "title": "Soldes running, trail & rando : promos jusqu' -50% | i-Run",
+            "url": "https://www.i-run.fr/promos/soldes"
+          },
+          {
+            "title": "Comment bien choisir ses chaussures de trail ? Le guide i-Run",
+            "url": "https://www.i-run.fr/trail/comment-choisir-chaussures-trail.html"
+          },
+          {
+            "title": "Top 10 des meilleures chaussures de trail 2026 - Blog Snowleader",
+            "url": "https://blog.snowleader.com/top-10-chaussures-trail"
+          }
+        ]
+      }
+    },
+    "solidarite-besoin": {
+      "panel": "solidarite",
+      "angle": "besoin",
+      "question": "Où donner des vêtements en bon état ?",
+      "observed": "2026-12-05T13:11:18.203Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://www.croix-rouge.fr/je-donne/je-donne-mes-vetements",
+            "title": "Vous souhaitez faire un don de vêtements ? Offrez ...",
+            "domain": "croix-rouge.fr"
+          },
+          {
+            "position": 2,
+            "url": "https://www.secours-catholique.org/soutenir/faire-un-don/don-de-vetements-au-secours-catholique",
+            "title": "Don de vêtements au Secours Catholique",
+            "domain": "secours-catholique.org"
+          },
+          {
+            "position": 3,
+            "url": "https://www.secourspopulaire.fr/agir-avec-nous/faire-un-don/dons-materiels/",
+            "title": "Dons matériels : don de vêtements, jouets, livres, meubles, ...",
+            "domain": "secourspopulaire.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://quefairedemesdechets.ademe.fr/categories/vetements/",
+            "title": "Que faire de ses vêtements usagés ? Donner, réparer ou ...",
+            "domain": "quefairedemesdechets.ademe.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://www.paris.fr/pages/donnez-une-seconde-vie-a-vos-jeux-jouets-et-vetements-grace-aux-collectes-solidaires-24787",
+            "title": "Grâce aux collectes solidaires, donnez une seconde",
+            "domain": "paris.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://lerelais.org/oudonner.php",
+            "title": "Où donner ? Trouver un conteneur près de chez vous",
+            "domain": "lerelais.org"
+          },
+          {
+            "position": 7,
+            "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association/",
+            "title": "Où donner ses vêtements ? Associations et points de collecte",
+            "domain": "labonnecause.fr"
+          },
+          {
+            "position": 8,
+            "url": "https://lilleaddict.fr/green-eco-friendly/friperies/dons-de-vetements-lille.html",
+            "title": "Où donner des vêtements à Lille et dans la métropole ...",
+            "domain": "lilleaddict.fr"
+          },
+          {
+            "position": 9,
+            "url": "https://refashion.fr/trouver-un-point-de-collecte",
+            "title": "Trouver un point de collecte près de chez moi",
+            "domain": "refashion.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nVous pouvez donner vos vêtements en bon état aux grandes associations caritatives, dans des boutiques solidaires, des recycleries ou dans les bornes de collecte textile .\n\nGrandes associations caritatives\n\nCroix-Rouge française accepte vêtements, chaussures, linge de maison et accessoires propres et secs dans ses points de collecte et vestiboutiques.\nSecours Catholique récupère des vêtements en bon état, accessoires et linge de maison pour les redistribuer ou les vendre à petits prix.\nSecours Populaire reçoit des vêtements et du linge de maison en très bon état pour ses vestiaires et braderies solidaires.\nEmmaüs et Le Relais : trient, réemploient ou revendent les textiles à prix solidaire tout en soutenant l'insertion .\nAssociations spécialisées par exemple La Cravate Solidaire pour les tenues professionnelles d'entretien d'embauche, ou des associations locales d'aide aux sans-abri.\n\nBornes textiles et recycleries\n\nConteneurs dédiés et déchèteries retrouvez les points de dépôt proches de chez vous via la carte de Refashion ou le service de l' ADEME .\nRecycleries et ressourceries elles récupèrent souvent des vêtements propres et en bon état pour les revendre à petit prix.\n\nBonnes pratiques avant de déposer\n\nPropre et sec mettez vos affaires dans un sac fermé (souvent 30 litres maximum) pour éviter l'humidité.\nChaussures par paire attachez ou assemblez les chaussures par paire.\nNe laissez rien au sol si une borne est pleine ou fermée, ne déposez pas de sac sur la voie publique et signalez-le ou cherchez un autre point.\nVérifiez les consignes locales les besoins et horaires varient selon les antennes, surtout pour un gros volume.\n\nSi vous me précisez votre ville ou votre région, je peux vous aider à cibler des options locales.\n\nCroix-Rouge française Vous souhaitez faire un don de vêtements ? Offrez une seconde vie à vos textiles en les déposant dans nos points de collecte. | Croix-Rouge française June 26, 2025 — Croix-Rouge française: 1 800 points de collecte et boutiques solidaires en France pour vêtements, chaussures, linge de maison et a...\nSecours Catholique Don de vêtements au Secours Catholique : guide et points de collecte Don de vêtements au Secours Catholique * Envie de vider votre dressing tout en faisant une bonne action ? Donner une seconde vie à...\nquefairedemesdechets.ademe.fr Que faire de ses vêtements usagés ? Donner, réparer ou déposer dans un conteneur dédié October 16, 2026 — Que faire de ses vêtements usagés ? Donner, réparer ou déposer dans un conteneur dédié ... Offrez une nouvelle vie à vos vêtements...",
+          "pages": [
+            {
+              "title": "Vous souhaitez faire un don de vêtements ? Offrez une seconde vie à vos textiles en les déposant dans nos points de collecte. | Croix-Rouge française",
+              "url": "https://www.croix-rouge.fr/je-donne/je-donne-mes-vetements"
+            },
+            {
+              "title": "Don de vêtements au Secours Catholique : guide et points de collecte",
+              "url": "https://www.secours-catholique.org/soutenir/faire-un-don/don-de-vetements-au-secours-catholique"
+            },
+            {
+              "title": "Dons matériels : don de vêtements, jouets, livres, meubles, linge",
+              "url": "https://www.secourspopulaire.fr/agir-avec-nous/faire-un-don/dons-materiels/"
+            },
+            {
+              "title": "Grâce aux collectes solidaires, donnez une seconde",
+              "url": "https://www.paris.fr/pages/donnez-une-seconde-vie-a-vos-jeux-jouets-et-vetements-grace-aux-collectes-solidaires-24787"
+            },
+            {
+              "title": "Vendre, donner, recycler... que faire de ses vieux vêtements ? | Nantes, ville et métropole",
+              "url": "https://metropole.nantes.fr/actualites/vendre-donner-recycler-que-faire-de-ses-vieux-vetements"
+            },
+            {
+              "title": "Où donner ses vêtements ? Associations et points de collecte",
+              "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association/"
+            },
+            {
+              "title": "Où donner ? Trouver un conteneur près de chez vous - le Relais",
+              "url": "https://lerelais.org/oudonner.php"
+            },
+            {
+              "title": "Où donner des vêtements à Lille et dans la métropole ...",
+              "url": "https://lilleaddict.fr/green-eco-friendly/friperies/dons-de-vetements-lille.html"
+            },
+            {
+              "title": "Trouver un point de collecte près de chez moi | Refashion",
+              "url": "https://refashion.fr/trouver-un-point-de-collecte"
+            },
+            {
+              "title": "Que faire de ses vêtements usagés ? Donner, réparer ou déposer dans un conteneur dédié",
+              "url": "https://quefairedemesdechets.ademe.fr/categories/vetements/"
+            }
+          ]
+        },
+        "related": [
+          "Où donner ses vêtements gratuitement ?",
+          "Comment se débarrasser de beaucoup de vêtements ?",
+          "Est-il interdit de jeter des vêtements à la poubelle ?",
+          "À quelle association peut-on donner des vêtements ?"
+        ],
+        "time": "2026-12-05 13:11:16 UTC"
+      },
+      "ai": {
+        "answer": "Pour donner des vêtements en bon état, vous pouvez les déposer dans des ressourceries, recycleries, vestiboutiques de la Croix-Rouge, ou boutiques solidaires comme celles d'Emmaüs, du Secours populaire français, ou du Secours catholique. Les vêtements sont triés, étiquetés et revendus à petit prix pour financer les activités sociales de ces structures. À Lyon, les ressourceries locales, Emmaüs, le Foyer Notre-Dame des Sans-Abri, la Croix-Rouge, et les boutiques solidaires acceptent les vêtements propres et secs. À Lille, les dons sont acceptés à la Halte Saint Jean (Emmaüs) et à la Boutique solidaire aux carrés. Les vêtements en bon état sont revendus à petits prix pour soutenir les actions sociales de ces organisations.",
+        "pages": [
+          {
+            "title": "Où donner ses vêtements ? Ressourceries, bornes, associations : le guide",
+            "url": "https://www.ressourcerie-a-proximite.fr/ou-donner-ses-vetements.html"
+          },
+          {
+            "title": "Où donner ses vêtements et objets en bon état ?",
+            "url": "https://www.eelink.net/engagement-alternatives/don-vetements-objets-associations-solidaires-france"
+          },
+          {
+            "title": "Où donner ses vêtements à Lyon : conteneurs et associations",
+            "url": "https://lyondebarras.com/donner-vetements-lyon"
+          },
+          {
+            "title": "Où donner des vêtements à Lille et dans la métropole (associations, ...) - Lille Addict",
+            "url": "https://lilleaddict.fr/green-eco-friendly/friperies/dons-de-vetements-lille.html"
+          },
+          {
+            "title": "Où donner ses vêtements ? Associations et points de collecte",
+            "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association"
+          }
+        ]
+      }
+    },
+    "solidarite-precision": {
+      "panel": "solidarite",
+      "angle": "precision",
+      "question": "Où donner des vêtements en bon état pour un entretien d’embauche ?",
+      "observed": "2026-12-05T13:12:44.776Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://quefairedemesdechets.ademe.fr/categories/vetements/",
+            "title": "Que faire de ses vêtements usagés ? Donner, réparer ou ...",
+            "domain": "quefairedemesdechets.ademe.fr"
+          },
+          {
+            "position": 2,
+            "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association/",
+            "title": "Où donner ses vêtements ? Associations et points de collecte",
+            "domain": "labonnecause.fr"
+          },
+          {
+            "position": 3,
+            "url": "https://metropole.nantes.fr/actualites/vendre-donner-recycler-que-faire-de-ses-vieux-vetements",
+            "title": "Vendre, donner, recycler... que faire de ses vieux vêtements",
+            "domain": "metropole.nantes.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://www.mois-ess.org/donnez-une-seconde-vie-a-vos-vetements-avec-la-cravate-solidaire",
+            "title": "Donnez une seconde vie à vos vêtements avec La Cravate ...",
+            "domain": "mois-ess.org"
+          },
+          {
+            "position": 5,
+            "url": "https://mairie11.paris.fr/pages/textile-ou-donner-vos-vetements-25464",
+            "title": "Textile : où donner vos vêtements ? - Mairie du 11ᵉ",
+            "domain": "mairie11.paris.fr"
+          },
+          {
+            "position": 6,
+            "url": "https://refashion.fr/trouver-un-point-de-collecte",
+            "title": "Trouver un point de collecte près de chez moi",
+            "domain": "refashion.fr"
+          },
+          {
+            "position": 7,
+            "url": "https://www.facebook.com/france3picardie/videos/ce-vestiaire-solidaire-aide-les-demandeurs-demploi-%C3%A0-shabiller-pour-leurs-entret/1720301625283630/",
+            "title": "Ce vestiaire solidaire aide les demandeurs d'emploi à s'habiller ...",
+            "domain": "facebook.com"
+          },
+          {
+            "position": 8,
+            "url": "https://www.croix-rouge.fr/je-donne/je-donne-mes-vetements",
+            "title": "Vous souhaitez faire un don de vêtements ? Offrez ...",
+            "domain": "croix-rouge.fr"
+          },
+          {
+            "position": 9,
+            "url": "https://www.grandlyon.com/mes-services-au-quotidien/gerer-ses-dechets/donner-ses-vetements",
+            "title": "Donner ses vêtements - La Métropole de Lyon",
+            "domain": "grandlyon.com"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nVous pouvez donner vos vêtements professionnels en bon état à des associations spécialisées dans l’insertion et l’aide à l’entretien d’embauche , comme La Cravate Solidaire , ou à des vestiaires solidaires et grandes associations caritatives.\n\nAssociations dédiées aux tenues d’entretien\n\nLa Cravate Solidaire récupère vestes, hauts, pantalons, robes, jupes et chaussures professionnelles en bon état pour préparer des demandeurs d’emploi et étudiants à leurs entretiens. L’association compte 15 antennes en France (par exemple à Nantes).\nVestiaires solidaires d’insertion certaines structures locales, comme Vest Emploi , collectent des tenues destinées spécifiquement aux personnes en recherche d’emploi qui préparent un entretien.\n\nAutres associations et points de collecte\n\nCroix-Rouge française accepte vêtements, chaussures et accessoires propres et secs dans ses boutiques solidaires et points de collecte (environ 1 800 points en France).\nSecours Populaire et Secours Catholique : collectent des vêtements propres et en bon état dans leurs antennes et boutiques solidaires.\nEmmaüs et Le Relais : reprennent les textiles et chaussures via leurs boutiques, recycleries, conteneurs ou collectes. Vous pouvez aussi repérer un point de dépôt via Refashion .\n\nBonnes pratiques avant le dépôt\n\nVérifiez que les vêtements sont propres, secs et en bon état .\nPlacez-les dans un sac fermé (souvent 30 litres maximum selon les points de collecte) et liez les chaussures par paire.\nConsultez les horaires ou modalités de dépôt de l’antenne choisie avant de vous déplacer, car certaines structures demandent un rendez-vous ou ont des besoins ciblés selon la saison.\n\nSi vous me précisez votre ville ou votre région, je peux vous aider à cibler des adresses plus proches.\n\nLa Bonne Cause Où donner ses vêtements ? Associations et points de collecte September 15, 2026 — Refashion: Vêtements, linge, chaussures (propres/secs, même troués/usés; dépôt carte nationale). Croix-Rouge: Vêtements, linge, ch...\nMois de l'ESS Donnez une seconde vie à vos vêtements avec La Cravate ... 10 oct. 2023 — Ce que vous pouvez déposer : vestes, hauts, pantalons, robes, jupes,. Implantée à Nantes depuis septembre 2020, La Cravate Solidai...\nNantes, ville et métropole Vendre, donner, recycler... que faire de ses vieux vêtements ? | Nantes, ville et métropole April 24, 2025 — Vieux vêtements (Nantes et agglomération): options pour donner, insérer, recycler, upcycler ou vendre. Dons aux personnes démunies...",
+          "pages": [
+            {
+              "title": "Donnez une seconde vie à vos vêtements avec La Cravate ...",
+              "url": "https://www.mois-ess.org/donnez-une-seconde-vie-a-vos-vetements-avec-la-cravate-solidaire"
+            },
+            {
+              "title": "Où donner ses vêtements ? Associations et points de collecte",
+              "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association/"
+            },
+            {
+              "title": "Ce vestiaire solidaire aide les demandeurs d'emploi à s'habiller ...",
+              "url": "https://www.facebook.com/france3picardie/videos/ce-vestiaire-solidaire-aide-les-demandeurs-demploi-%C3%A0-shabiller-pour-leurs-entret/1720301625283630/"
+            },
+            {
+              "title": "👔 La bonne tenue, le bon entretien… et les mêmes chances ...",
+              "url": "https://www.facebook.com/france3provencealpes/videos/la-bonne-tenue-le-bon-entretien-et-les-m%C3%AAmes-chances-pour-tous-la-cravate-solida/2881398398908525/"
+            },
+            {
+              "title": "Vous souhaitez faire un don de vêtements ? Offrez une seconde vie à vos textiles en les déposant dans nos points de collecte. | Croix-Rouge française",
+              "url": "https://www.croix-rouge.fr/je-donne/je-donne-mes-vetements"
+            },
+            {
+              "title": "Don de vêtements au Secours Catholique",
+              "url": "https://www.secours-catholique.org/soutenir/faire-un-don/don-de-vetements-au-secours-catholique"
+            },
+            {
+              "title": "Trouver un point de collecte près de chez moi | Refashion",
+              "url": "https://refashion.fr/trouver-un-point-de-collecte"
+            },
+            {
+              "title": "Vendre, donner, recycler... que faire de ses vieux vêtements ? | Nantes, ville et métropole",
+              "url": "https://metropole.nantes.fr/actualites/vendre-donner-recycler-que-faire-de-ses-vieux-vetements"
+            },
+            {
+              "title": "Où donner ? Trouver un conteneur près de chez vous - le Relais",
+              "url": "https://lerelais.org/oudonner.php"
+            },
+            {
+              "title": "Donner ses vêtements - La Métropole de Lyon",
+              "url": "https://www.grandlyon.com/mes-services-au-quotidien/gerer-ses-dechets/donner-ses-vetements"
+            }
+          ]
+        },
+        "related": [
+          "À quelle association puis-je donner des vêtements ?",
+          "Où mettre des vêtements à donner ?",
+          "Comment marche le relais don de vêtements ?",
+          "Où mettre les vêtements qu'on ne veux plus ?"
+        ],
+        "time": "2026-12-05 13:12:42 UTC"
+      },
+      "ai": {
+        "answer": "Pour donner des vêtements en bon état pour un entretien d’embauche, vous pouvez les déposer dans des ressourceries, recycleries, vestiboutiques (Croix-Rouge), ou boutiques solidaires (Emmaüs, Secours populaire, Secours catholique). Ces structures trient et revendent les vêtements à petit prix, et la recette finance leurs activités sociales. La Cravate Solidaire et le Secours Catholique sont également des options pour des vêtements adaptés à un entretien. Les vêtements doivent être en bon état et propres pour ces dépôts.",
+        "pages": [
+          {
+            "title": "Où donner ses vêtements ? Ressourceries, bornes, associations : le guide",
+            "url": "https://www.ressourcerie-a-proximite.fr/ou-donner-ses-vetements.html"
+          },
+          {
+            "title": "Où donner des vêtements usagés à une association ? — TWOKII",
+            "url": "https://www.twokii.com/donner/vetements"
+          },
+          {
+            "title": "Où donner ses vêtements ? Associations et points de collecte",
+            "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association"
+          },
+          {
+            "title": "Comment choisir les bons vêtements pour un entretien d'embauche ? | Hellowork",
+            "url": "https://www.hellowork.com/fr-fr/medias/vetements-entretien-embauche.html"
+          },
+          {
+            "title": "Où donner ses vêtements en France (et quoi revendre) | Friptadium",
+            "url": "https://friptadium.com/blogs/actualites/ou-donner-ses-vetements"
+          }
+        ]
+      }
+    },
+    "solidarite-comparaison": {
+      "panel": "solidarite",
+      "angle": "comparaison",
+      "question": "Emmaüs ou La Cravate Solidaire, où donner des vêtements pour un entretien d’embauche ?",
+      "observed": "2026-12-05T13:15:02.090Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://lacravatesolidaire.org/",
+            "title": "La Cravate Solidaire | L'habit ne fait pas le moine mais il y ...",
+            "domain": "lacravatesolidaire.org"
+          },
+          {
+            "position": 2,
+            "url": "https://www.jeveuxaider.gouv.fr/missions-benevolat/44418/benevolat-economie-circulaire-la-cravate-solidaire",
+            "title": "J'aide La Cravate Solidaire à trier les dons de vêtements !",
+            "domain": "jeveuxaider.gouv.fr"
+          },
+          {
+            "position": 3,
+            "url": "https://www.lormont.fr/annuaires/actualites/detail/la-cravate-solidaire-habille-les-demandeurs-demploi",
+            "title": "La Cravate Solidaire habille les demandeurs d'emploi",
+            "domain": "lormont.fr"
+          },
+          {
+            "position": 4,
+            "url": "https://www.facebook.com/jerome.coumet/posts/-une-aide-pr%C3%A9cieuse-aux-entretiens-dembauche-la-cravate-solidaire-est-un-r%C3%A9seau-/10161379915428816/",
+            "title": "🔵 Une aide précieuse aux entretiens d'embauche ...",
+            "domain": "facebook.com"
+          },
+          {
+            "position": 5,
+            "url": "https://despetitshauts.com/blogs/infos/des-petits-hauts-x-la-cravate-solidaire-grande-collecte-de-vetements",
+            "title": "La Cravate Solidaire - grande collecte de vêtements",
+            "domain": "despetitshauts.com"
+          },
+          {
+            "position": 6,
+            "url": "https://info.lenord.fr/avec-la-cravate-solidaire-relookes-et-motives-pour-lemploi",
+            "title": "Avec La Cravate Solidaire, coachés et motivés pour l'emploi",
+            "domain": "info.lenord.fr"
+          },
+          {
+            "position": 7,
+            "url": "https://www.mois-ess.org/donnez-une-seconde-vie-a-vos-vetements-avec-la-cravate-solidaire",
+            "title": "Donnez une seconde vie à vos vêtements avec La Cravate ...",
+            "domain": "mois-ess.org"
+          },
+          {
+            "position": 8,
+            "url": "https://www.youtube.com/watch?v=mTvQ7sgSIe4",
+            "title": "Faciliter l'accès à l'emploi - La Cravate solidaire",
+            "domain": "youtube.com"
+          },
+          {
+            "position": 9,
+            "url": "https://travail-emploi.gouv.fr/la-cravate-solidaire-tord-le-cou-aux-prejuges",
+            "title": "La Cravate solidaire tord le cou aux préjugés",
+            "domain": "travail-emploi.gouv.fr"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nPour des vêtements destinés à un entretien d’embauche, privilégiez La Cravate Solidaire , spécialement dédiée aux tenues professionnelles pour les personnes en insertion ou en recherche d’emploi.\n\nQuand choisir La Cravate Solidaire\n\nType de pièces costumes, blazers, vestes, chemises, pantalons, jupes, robes et chaussures de ville en bon état et propres.\nObjectif les vêtements sont offerts gratuitement lors d’ateliers d’accompagnement et de coaching pour préparer l’entretien, directement aux candidats qui en ont besoin.\nLimite à connaître l’association compte un réseau d’antennes limité en France, il faut donc vérifier la présence d’un point de dépôt près de chez vous sur La Cravate Solidaire .\n\nQuand choisir Emmaüs\n\nType de pièces tous types de vêtements du quotidien, linge, chaussures et objets variés, y compris des pièces de bureau qui ne rentrent pas dans les critères ou les tailles de La Cravate Solidaire.\nObjectif les dons alimentent les communautés, boutiques solidaires et ressourceries, souvent revendus à petit prix pour financer l’action sociale et l’insertion.\nAtout pratique maillage territorial très large et possibilités de dépôt en point relais/communauté ou d’enlèvement selon les structures.\n\nEn résumé : donnez vos belles pièces « entretien » à La Cravate Solidaire si vous avez une antenne à proximité, et tournez-vous vers Emmaüs pour le reste de votre garde-robe ou si aucun local n’est accessible.\n\nLa Cravate Solidaire La Cravate Solidaire | L'habit ne fait pas le moine mais il y ... La Cravate Solidaire collecte en entreprises et auprès de particuliers des tenues professionnelles pour homme et femme.\nLa Bonne Cause Où donner ses vêtements ? Associations et points de collecte September 15, 2026 — Refashion: Vêtements, linge, chaussures (propres/secs, même troués/usés; dépôt carte nationale). Croix-Rouge: Vêtements, linge, ch...\nFacebook · Jérôme Coumet Une aide précieuse aux entretiens d'embauche La ... - Facebook 8 févr. 2024 — Emmaüs Défi débarque dans le 13e arrondissement avec une toute nouvelle boutique solidaire ! La Boutique Emmaüs Campüs se situe au...",
+          "pages": [
+            {
+              "title": "La Cravate Solidaire | L'habit ne fait pas le moine mais il y ...",
+              "url": "https://lacravatesolidaire.org/"
+            },
+            {
+              "title": "La Cravate Solidaire - grande collecte de vêtements",
+              "url": "https://despetitshauts.com/blogs/infos/des-petits-hauts-x-la-cravate-solidaire-grande-collecte-de-vetements"
+            },
+            {
+              "title": "Où donner ses vêtements ? Associations et points de collecte",
+              "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association/"
+            },
+            {
+              "title": "Avec La Cravate Solidaire, coachés et motivés pour l'emploi",
+              "url": "https://info.lenord.fr/avec-la-cravate-solidaire-relookes-et-motives-pour-lemploi"
+            },
+            {
+              "title": "Donnez une seconde vie à vos vêtements avec La Cravate ...",
+              "url": "https://www.mois-ess.org/donnez-une-seconde-vie-a-vos-vetements-avec-la-cravate-solidaire"
+            },
+            {
+              "title": "Faciliter l'accès à l'emploi - La Cravate solidaire",
+              "url": "https://www.youtube.com/watch?v=mTvQ7sgSIe4"
+            },
+            {
+              "title": "L'habit ne fait pas le moine, mais il y contribue... 👔 La cravate ...",
+              "url": "https://www.facebook.com/TF1/posts/lhabit-ne-fait-pas-le-moine-mais-il-y-contribue-la-cravate-solidaire-%C3%A0-pour-obje/10162128925137575/"
+            },
+            {
+              "title": "👔 La bonne tenue, le bon entretien… et les mêmes chances ...",
+              "url": "https://www.facebook.com/france3provencealpes/videos/la-bonne-tenue-le-bon-entretien-et-les-m%C3%AAmes-chances-pour-tous-la-cravate-solida/2881398398908525/"
+            },
+            {
+              "title": "Une aide précieuse aux entretiens d'embauche La ... - Facebook",
+              "url": "https://www.facebook.com/jerome.coumet/posts/-une-aide-pr%C3%A9cieuse-aux-entretiens-dembauche-la-cravate-solidaire-est-un-r%C3%A9seau-/10161379915428816/"
+            }
+          ]
+        },
+        "related": [
+          "Est-ce que Emmaüs prend les vêtements ?",
+          "Comment donner à la cravate solidaire ?",
+          "À quelle association puis-je donner des vêtements ?",
+          "Où mettre des vêtements à donner ?"
+        ],
+        "time": "2026-12-05 13:14:59 UTC"
+      },
+      "ai": {
+        "answer": "Emmaüs ou La Cravate Solidaire, où donner des vêtements pour un entretien d’embauche ? La Cravate Solidaire aide les personnes en insertion à se préparer aux entretiens d’embauche grâce à des ateliers et des vêtements professionnels. L’association recherche des vêtements professionnels surtout de grande taille, des vestes, hauts unis, pantalons et jupes de couleurs simples, et des chaussures, baskets de ville ou chaussures à talons (pas trop hauts). Vous pouvez déposer vos vêtements directement dans les locaux des associations locales présentes dans plus de 10 grandes villes françaises (Paris, Lyon, Marseille, Lille, Bordeaux…).",
+        "pages": [
+          {
+            "title": "Où donner ses vêtements ? Associations et points de collecte",
+            "url": "https://labonnecause.fr/guide-du-don/don-en-nature/donner-des-vetements-association"
+          },
+          {
+            "title": "J'aide la Cravate Solidaire à trier les dons de vêtements !",
+            "url": "https://www.jeveuxaider.gouv.fr/missions-benevolat/35254/benevolat-la-cravate-solidaire-lille-5"
+          },
+          {
+            "title": "Entretiens d’embauche : la Cravate solidaire aide à donner une bonne première impression - Le Parisien",
+            "url": "https://www.leparisien.fr/seine-maritime-76/entretiens-dembauche-la-cravate-solidaire-aide-a-donner-une-bonne-premiere-impression-05-04-2025-3KLBAXXMBBF43BNVAUUWTFS34M.php"
+          },
+          {
+            "title": "Serious game et entretien d'embauche : La Cravate Solidaire | Vous! par Macif",
+            "url": "https://vousparmacif.macif.fr/cravate-solidaire-association-stylee-qui-rhabille-entretien-d-embauche"
+          },
+          {
+            "title": "La Cravate Solidaire | l'habit ne fait pas le moine mais il y contribue",
+            "url": "https://lacravatesolidaire.org/devenir-benevole"
+          }
+        ]
+      }
+    },
+    "solidarite-controle": {
+      "panel": "solidarite",
+      "angle": "controle",
+      "question": "Où trouver les points de collecte d’Emmaüs France ?",
+      "observed": "2026-12-05T13:16:25.881Z",
+      "google": {
+        "rows": [
+          {
+            "position": 1,
+            "url": "https://emmaus-france.org/donner/",
+            "title": "Donner",
+            "domain": "emmaus-france.org"
+          },
+          {
+            "position": 2,
+            "url": "https://emmaus-defi.org/nos-points-de-collecte/",
+            "title": "Nos points de collecte à Paris",
+            "domain": "emmaus-defi.org"
+          },
+          {
+            "position": 3,
+            "url": "https://emmaus-france.org/ou-donner-ou-acheter/",
+            "title": "Où donner ? Où acheter",
+            "domain": "emmaus-france.org"
+          },
+          {
+            "position": 4,
+            "url": "https://www.emmaus-paris.fr/donner/",
+            "title": "Don de vetements paris - Faire un don - emmaus collecte",
+            "domain": "emmaus-paris.fr"
+          },
+          {
+            "position": 5,
+            "url": "https://www.emmauscollecte.com/",
+            "title": "Emmaus Collecte",
+            "domain": "emmauscollecte.com"
+          },
+          {
+            "position": 6,
+            "url": "https://emmaus-france.org/",
+            "title": "Emmaüs France",
+            "domain": "emmaus-france.org"
+          },
+          {
+            "position": 7,
+            "url": "https://emmaus-defi.org/donner-a-emmaus-defi/",
+            "title": "Donner à Emmaüs Défi",
+            "domain": "emmaus-defi.org"
+          },
+          {
+            "position": 8,
+            "url": "https://www.ressourcerie-a-proximite.fr/ressourcerie/rennes-communaute-emmaus--emmaus-recyclerie.html",
+            "title": "Communauté Emmaüs Rennes (Emmaüs Recyclerie)",
+            "domain": "ressourcerie-a-proximite.fr"
+          },
+          {
+            "position": 9,
+            "url": "https://reparer-donner-trier.ecomaison.com/ile-de-france/val-de-marne/ivry-sur-seine/emmaus-paris",
+            "title": "EMMAÜS PARIS",
+            "domain": "reparer-donner-trier.ecomaison.com"
+          }
+        ],
+        "overview": {
+          "answer": "Aperçu IA\n\nVous pouvez localiser tous les points de collecte et communautés Emmaüs sur la carte interactive d' Emmaüs France en filtrant par type d'objet, dépôt sur place ou enlèvement à domicile.\n\nAutres moyens de donner selon votre situation\n\nConteneurs textiles : Pour les vêtements, vous pouvez utiliser les conteneurs Le Relais Emmaüs répartis sur le territoire.\nÀ Paris et petite couronne : Emmaüs Défi propose des dépôts directs (notamment à Riquet dans le 19e, Forum des Halles, Césure dans le 5e, Montreuil ou les bornes Amistocks pour les petits objets) ainsi qu'une collecte à domicile dès 2 m³ . Emmaüs Paris accepte de petits dépôts (2 à 3 sacs maximum, hors meubles et gros électroménager) dans ses boutiques, un dépôt à l'entrepôt d'Ivry-sur-Seine, ou un enlèvement à domicile.\nEnlèvement à domicile en Île-de-France : La plateforme Emmaus Collecte met en relation avec des communautés partenaires pour les objets volumineux ou lorsque le déplacement n'est pas possible.\n\nSi vous me précisez votre ville ou votre département (ainsi que le type d'objets à donner), je peux vous indiquer les adresses et horaires les plus adaptés.\n\nEmmaüs France Donner - Emmaüs France Trouvez l'Emmaüs le plus proche de chez vous. Donner ou acheter à Emmaüs ? Vous retrouverez - en deux temps trois mouvements - tou...\nEmmaüs Défi Nos points de collecte à Paris - Emmaüs Défi Emmaüs Défi collecte à Paris: 5 tonnes quotidiennes collectées, triées et revendues par des salarié.e.s en insertion sur l'ancien ...",
+          "pages": [
+            {
+              "title": "Donner - Emmaüs France",
+              "url": "https://emmaus-france.org/donner/"
+            },
+            {
+              "title": "Nos points de collecte à Paris - Emmaüs Défi",
+              "url": "https://emmaus-defi.org/nos-points-de-collecte/"
+            },
+            {
+              "title": "Don de vetements paris - Faire un don - emmaus collecte | Emmaus Paris",
+              "url": "https://www.emmaus-paris.fr/donner/"
+            },
+            {
+              "title": "Emmaus Collecte",
+              "url": "https://www.emmauscollecte.com/"
+            }
+          ]
+        },
+        "related": [
+          "Est-ce que Emmaüs reprend tout ?",
+          "Comment déposer des objets chez Emmaüs ?",
+          "Qu'est-ce que Emmaüs ne prend pas ?",
+          "Où donner des objets dont on ne se sert plus ?"
+        ],
+        "time": "2026-12-05 13:16:14 UTC"
+      },
+      "ai": {
+        "answer": "To find Emmaüs France collection points, visit the Emmaüs France website as the sources indicate that the Emmaüs movement is present throughout France with 291 communities and collection points. Specific locations include the Emmaüs Campüs Westfield Forum des Halles, Emmaüs Campüs Césure in Paris, and Emmaüs Défi à la Venelle in Montreuil, all open Wednesday to Saturday. For the Hauts-de-Seine department, the unique Emmaüs boutique is in Nanterre. For more details, visit the Emmaüs France website.",
+        "pages": [
+          {
+            "title": "Nos points de collecte à Paris - Emmaüs Défi",
+            "url": "https://emmaus-defi.org/nos-points-de-collecte"
+          },
+          {
+            "title": "Nos points de collecte à Paris - Emmaüs Défi",
+            "url": "https://emmaus-defi.org/?p=5136"
+          },
+          {
+            "title": "Où nous trouver |",
+            "url": "https://www.lafriperiesolidaire.com/ou-nous-trouver"
+          },
+          {
+            "title": "Emmaüs Défi 104 (Paris) : Contact, adresse...",
+            "url": "https://ou-jeter.fr/emmaus-paris-75019"
+          },
+          {
+            "title": "Les Emmaüs dans les Hauts-de-Seine (92) : adresse, horaires et points de don",
+            "url": "https://ile-de-france.evous.fr/seine-saint-denis/saint-denis/stade-de-france/seine-saint-denis/saint-denis/stade-de-france/sports-et-loisirs/hauts-de-seine/emmaus-adresse-horaires"
+          }
+        ]
+      }
+    }
+  }
+}

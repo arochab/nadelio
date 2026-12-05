@@ -26,6 +26,9 @@ window.addEventListener('hashchange', () => {
 });
 
 function clearReading() {
+  el('peer').hidden=true;
+  el('word-change').hidden=true;
+  el('peer-result').textContent='';
   snapshot = null;
   el('saved-match').hidden=true;
   el('save-live').disabled = true;
@@ -68,6 +71,8 @@ async function searchTavily(question, options = {}) {
 }
 
 function failure(error) {
+  if (error.message==='no-overview') return t('Google n’a renvoyé aucun aperçu IA pour cette recherche.','Google returned no AI Overview for this search.');
+  if (error.message==='overview-unavailable') return t('La page de résultats Google est indisponible.','The Google search results are unavailable.');
   if (error.message==='not-requested') return t('Tavily n’a pas été interrogé pour ce relevé.','Tavily was not queried for this reading.');
   return error.message === 'quota'
     ? t('Le quota gratuit de Tavily est atteint. Réessayez plus tard.', 'Tavily’s free quota has been reached. Try again later.')
@@ -98,17 +103,22 @@ let sitePages = [];
 let lookupCompleted = false;
 let snapshot = null;
 let activeGoogle;
-let enginePreference = '';
+let enginePreference = ['overview','tavily'].includes(query.get('moteur')) ? query.get('moteur') : '';
 function currentEngine() {
+  if (enginePreference) return enginePreference;
   if (!snapshot?.google?.overview?.answer) return 'tavily';
   return enginePreference || (snapshot.ai?.answer ? 'tavily' : 'overview');
 }
 function engineName() { return currentEngine()==='overview' ? t('Aperçu IA Google','Google AI Overview') : 'Tavily'; }
-function engineAnswer() { return currentEngine()==='overview' ? snapshot.google.overview : snapshot.ai; }
-function engineError() { return currentEngine()==='overview' ? null : snapshot.aiError; }
+function engineAnswer() { return currentEngine()==='overview' ? snapshot.google?.overview : snapshot.ai; }
+function engineError() {
+  if (currentEngine()!=='overview') return snapshot.aiError;
+  if (snapshot.googleError) return new Error('overview-unavailable');
+  return snapshot.google && !snapshot.google.overview?.answer ? new Error('no-overview') : null;
+}
 el('engine').addEventListener('change',()=>{
   enginePreference=el('engine').value;
-  renderAnswer(); updateProgress();
+  renderRank(); renderAnswer(); updateProgress();
 });
 
 function renderRank() {
@@ -167,6 +177,8 @@ function renderRank() {
   replay.searchParams.delete('exemple');
   replay.searchParams.delete('releve');
   replay.searchParams.delete('serie');
+  replay.searchParams.delete('domaine');
+  if (enginePreference) replay.searchParams.set('moteur',enginePreference);
   if (archive) replay.searchParams.set('lang','fr');
   const fields = new URLSearchParams({marque:brand,question:snapshot.question});
   if (site) fields.set('site',site);
@@ -234,7 +246,7 @@ function sourceLink(row) {
 function renderAnswer() {
   const {question}=snapshot;
   const ai=engineAnswer(), aiError=engineError(), engine=engineName();
-  el('engine-choice').hidden=!snapshot.google?.overview?.answer;
+  el('engine-choice').hidden=!snapshot.google?.overview?.answer && currentEngine()!=='overview';
   el('engine').value=currentEngine();
   const options=el('engine').options;
   options[0].textContent=t('Aperçu IA Google','Google AI Overview');
@@ -244,10 +256,12 @@ function renderAnswer() {
   el('answer-engine').textContent=engine;
   const answer = ai?.answer || '';
   const matches = brandMatches(brand,answer);
+  const echoOnly=querySignals(snapshot,brand,site,currentEngine()).echoOnly;
   const questionNamesBrand = brandMatches(brand,question).length > 0;
   el('verdict').textContent = aiError?.message==='not-requested' ? t('Non interrogé','Not queried') :
     aiError || (ai && !answer) ? t('Indisponible','Unavailable') :
     !ai ? t('Recherche…','Searching…') : matches.length ? t('Marque citée','Brand mentioned') : t('Non citée','Not mentioned');
+  if (echoOnly && !aiError) el('verdict').textContent=t('Question reprise','Question echoed');
   showAnswer(el('response'),answer,matches);
   const sentences = answer && typeof Intl.Segmenter === 'function' ?
     Array.from(new Intl.Segmenter(english?'en':'fr',{granularity:'sentence'}).segment(answer),s=>s.segment.trim()) : [];
@@ -295,6 +309,9 @@ function updateProgress() {
   if (complete) {
     el('progress').textContent = '';
     renderInsight();
+    renderPeer();
+    el('word-change').hidden=!baseline || !site || archive || baseline.question===snapshot.question;
+    el('word-result').textContent=wordNotes().join('\n');
     return;
   }
   if ((ai || aiError) && !(google || googleError)) {
@@ -380,9 +397,20 @@ function stampReading() {
   return now;
 }
 
+let lastPair=null, baseline=null;
+function wordNotes() {
+  if (!baseline || !snapshot?.complete || !site || archive || baseline.question===snapshot.question) return [];
+  return [t('Comparaison des formulations','Search wording comparison')+' · '+engineName(),
+    ...[baseline,snapshot].map(r=>r.question+'\n'+signalSummary(querySignals(r,brand,site,currentEngine()),english)+' · '+r.finished),
+    t('Un essai par formulation. Le pays, l’appareil, le domaine et le moteur comparés sont identiques.',
+      'One reading per query, comparing the same country, device, domain and engine.')];
+}
 function completeReading() {
   snapshot.complete = true;
   const now = stampReading();
+  snapshot.finished=now.toISOString();
+  if (lastPair && lastPair.question!==snapshot.question) baseline=lastPair;
+  if (snapshot.google?.rows?.length && (snapshot.ai?.answer || snapshot.google.overview?.answer)) lastPair=snapshot;
   el('report-type').textContent = t('Relevé du ','Observed ')+now.toLocaleString(english?'en-GB':'fr-FR',{dateStyle:'short',timeStyle:'short'});
   el('edit-question').hidden = false;
   updateProgress();
@@ -392,6 +420,11 @@ function completeReading() {
 async function offerSavedReading(current) {
   const slug=brand.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   if (!slug) return;
+  if(selectedSource?.panel && current.origin===selectedSource && current.question===selectedSource.original && new URL(selectedSource.url).searchParams.get('domaine')===site) {
+    const link=el('saved-match');
+    link.href=selectedSource.url;link.textContent=t('Ouvrir le relevé vérifié du 5 décembre','Read the verified 5 December observation');link.hidden=false;
+    return;
+  }
   const sets=[['comparaisons','complet'],['lecture','http'],['terrain','']];
   for (const [file,series] of sets) {
     try {
@@ -454,6 +487,32 @@ function channelNotes(label, result, error) {
     error ? failure(error) : t('Aucun texte reçu','No text received')),
     ...(result?.pages || []).map(page=>page.title+'\n'+page.url)];
 }
+let peer=null;
+function peerNotes() {
+  if (!peer || !snapshot?.complete) return [];
+  return [engineName()+' · '+snapshot.question,...[{name:brand,site},peer].map(subject=>{
+    const signals=querySignals(snapshot,subject.name,subject.site,currentEngine());
+    return subject.name+' ('+subject.site+') · '+signalSummary(signals,english);
+  })];
+}
+function renderPeer() {
+  el('peer').hidden=!(snapshot?.google?.rows?.length && site);
+  el('peer-result').textContent=peerNotes().join('\n');
+}
+el('peer-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const field=el('peer-domain');
+  const domain=domainOf(field.value.trim()), name=el('peer-brand').value.trim();
+  if (!domain || !name) {
+    const invalid=domain ? el('peer-brand') : field;
+    invalid.setCustomValidity(t('Précisez la marque et son domaine.','Enter a brand and its domain.'));
+    invalid.reportValidity(); return;
+  }
+  peer={name,site:domain};
+  renderPeer();
+});
+for (const id of ['peer-brand','peer-domain']) el(id).addEventListener('input',()=>el(id).setCustomValidity(''));
+
 function noteText() {
   const {question,ai,google} = snapshot;
   return [brand,question,...(snapshot.complete ? [] : [t('Relevé partiel','Partial reading')]),el('record-meta').textContent,'',
@@ -465,7 +524,7 @@ function noteText() {
     ...channelNotes('Tavily',ai,snapshot.aiError),ai?.observedAt || '',ai?.id || '',
     ...(google && Object.hasOwn(google,'overview') ? channelNotes(t('Aperçu IA Google','Google AI Overview'),google.overview) : []),
     ...(google?.related?.length ? ['',t('Questions associées sur Google','Related questions on Google'),...google.related] : []),
-    '',...decisionNotes(),'',
+    '',...decisionNotes(),'',...peerNotes(),'',...wordNotes(),'',
     ...(snapshot.origin ? [t('Origine de la question','Question source'),snapshot.origin.original,snapshot.origin.url,
       citation(snapshot.origin).credit,citation(snapshot.origin).meta,citation(snapshot.origin).date,snapshot.origin.productPage || ''] : []),
     siteSearch,...sitePages.map(p=>p.title+'\n'+p.url)].join('\n');
@@ -516,7 +575,6 @@ async function identifySite(version) {
 
 async function measure(question, version) {
   clearReading();
-  enginePreference='';
   snapshot = {question,origin:selectedSource};
   el('source-insight').hidden=true;
   el('source-insight').replaceChildren();
@@ -525,13 +583,17 @@ async function measure(question, version) {
   el('question-credit').hidden=false;
   el('question-credit').textContent = question === brand ? t('Recherche du nom seul','Brand name search') : t('Question saisie','Your question');
   if (selectedSource) {
-    const label=selectedSource.google ? t('Question associée sur Google','Related question on Google') : selectedSource.official ? t('Question publiée par ','Question published by ')+domainOf(selectedSource.url) :
+    const label=selectedSource.panel ? t('Question testée par Nadelio · ','Question tested by Nadelio · ')+selectedSource.checked : selectedSource.google ? t('Question associée sur Google','Related question on Google') : selectedSource.official ? t('Question publiée par ','Question published by ')+domainOf(selectedSource.url) :
       (selectedSource.fr && !english ? t('Question traduite de ','Question translated from ') : t('Question de ','Question from '))+selectedSource.forum;
     el('question-credit').replaceChildren(sourceLink({url:selectedSource.url,title:label}));
   }
   showQuestion(question);
   el('edit-question').hidden = true;
   el('report-type').textContent = t('Recherche en direct','Live search');
+  if (selectedSource?.panel) {
+    const saved=el('saved-match');
+    saved.href=selectedSource.url;saved.textContent=t('Lire le relevé du 5 décembre','Read the 5 December observation');saved.hidden=false;
+  }
   stampReading();
   el('observation').hidden = false;
   el('progress').textContent = t('La même question est envoyée à Google et à Tavily…','Sending the same question to Google and Tavily…');
@@ -625,6 +687,7 @@ const questionChoices = [];
 
 function citation(row) {
   const title = english || !row.fr ? row.original : row.fr;
+  if (row.panel) return {title,meta:t('Formulation du test de mots-clés','Wording from the keyword study'),credit:'Nadelio',date:row.checked};
   if (row.google) return {title,meta:t('Question associée dans les résultats Google','Related question in Google results'),credit:'Google',date:row.checked};
   const source = row.official ? domainOf(row.url) : row.forum;
   const date = row.checked;
@@ -691,7 +754,7 @@ function addQuestionGroup(rows, label, caption) {
     const detail=document.createElement('div');
     detail.className='source-line';
     const statistic=document.createElement('span');
-    statistic.textContent=row.official ? site : meta;
+    statistic.textContent=row.panel ? 'Nadelio' : row.official ? site : meta;
     detail.append(statistic,sourceDetails(row));
     card.append(detail);
     (index < 2 ? group : more).append(card);
@@ -724,6 +787,17 @@ async function discover() {
     }
   } catch { /* Live identification remains available. */ }
   if (version!==revision) return;
+  if (verified?.panel) {
+    site=verified.site;
+    siteSource='https://'+site;
+    el('brand-evidence').textContent=site;
+    const rows=Object.entries(verified.questions).map(([angle,original])=>({
+      original,panel:verified.panel,checked:verified.checked,
+      url:new URL('/analyse.html?'+new URLSearchParams({lang:'fr',serie:'intentions',releve:verified.panel+'-'+angle,domaine:site}),location.origin).href
+    }));
+    addQuestionGroup(rows,t('Formulations du test','Study queries'),t('Besoin seul, besoin précisé ou marques nommées.','Need only, specific need, or named brands.'));
+    await runChoice(rows[0]); return;
+  }
   if (verified) {
     site=verified.site;
     sitePages=[{...verified.product,snippet:''}];
@@ -831,6 +905,7 @@ el('save-live').addEventListener('click', () => {
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
 function archiveFile(series) {
+  if (series==='intentions') return '/exemple/intentions-20261205.json';
   if (series==='complet') return '/exemple/comparaisons-20261204.json';
   if (series==='http') return '/exemple/lecture-20261204.json';
   return '/exemple/terrain-20261204.json';
@@ -842,7 +917,7 @@ async function sharedOrigin(question) {
     const response=await fetch(archiveFile(params.get('serie')));
     if (!response.ok) return null;
     const data=await response.json();
-    const prior=Object.hasOwn(data,key) && data[key];
+    const prior=params.get('serie')==='intentions' ? panelReading(data,key,site) : Object.hasOwn(data,key) && data[key];
     if (prior && prior.brand===brand && prior.site===site && prior.google?.related?.includes(question)) {
       return googleQuestion(question,prior.question,prior.observed);
     }
@@ -857,8 +932,15 @@ async function openArchive() {
     const res = await fetch(recordId ? archiveFile(query.get('serie')) : '/exemple/blablacar-20261204.json');
     if (!res.ok) throw Error();
     const contents = await res.json();
-    if (recordId && !Object.hasOwn(contents,recordId)) throw Error('record');
-    const data = recordId ? contents[recordId] : contents;
+    const panel=query.get('serie')==='intentions';
+    const data=panel ? panelReading(contents,recordId,query.get('domaine')) :
+      recordId ? (Object.hasOwn(contents,recordId) && contents[recordId]) : contents;
+    if (!data) throw Error('record');
+    if (panel) {
+      el('report-type').textContent=t('Relevé enregistré · ','Saved reading · ')+new Date(data.observed).toLocaleDateString(english?'en-GB':'fr-FR',{timeZone:'Europe/Paris'});
+      enginePreference=query.get('moteur')==='overview' ? 'overview' : 'tavily';
+      el('back-home').insertAdjacentElement('beforebegin',sourceLink({url:'/mots-cles.html#'+data.panel,title:t('Comparer les formulations','Compare queries')}));
+    }
     if (recordId) brand=data.brand;
     el('live-brand').textContent=brand;
     document.title='Nadelio | '+brand;
@@ -868,7 +950,7 @@ async function openArchive() {
     for (const key of ['googleError','aiError']) if (snapshot[key]) snapshot[key]=new Error(snapshot[key]);
     if (recordId) {
       el('question-credit').hidden=false;
-      el('question-credit').textContent=data.question===brand ? t('Recherche du nom seul','Brand name search') : '';
+      el('question-credit').textContent=panel ? t('Question du protocole Nadelio · France','Nadelio test question · France') : data.question===brand ? t('Recherche du nom seul','Brand name search') : '';
       if (data.origin) el('question-credit').replaceChildren(sourceLink({url:data.origin.url,title:t('Question publiée sur ','Question published on ')+domainOf(data.origin.url)}));
     }
     showQuestion(data.question);

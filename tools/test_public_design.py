@@ -35,7 +35,7 @@ def exercise(base, output, executable):
                     for selector in ("#brand", "#continue"):
                         box = page.locator(selector).bounding_box()
                         assert box and 0 <= box["y"] and box["y"]+box["height"] <= page.viewport_size["height"], (width, selector, box)
-                    assert page.locator("#try-example").get_attribute("href") == "/terrain.html"
+                    assert page.locator("#try-example").get_attribute("href") == "/mots-cles.html"
                     assert "releve=ikea&serie=complet" in page.locator("#cover-title").get_attribute("href")
                 if path == "/atlas.html?lang=fr":
                     page.locator("#query:enabled").wait_for()
