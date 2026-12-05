@@ -1,7 +1,9 @@
 'use strict';
 
 function brandMatches(brand, answer) {
-  const escaped = brand.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&').split(/\s+/).join('\\s+');
+  if (!brand.trim()) return [];
+  const escaped = brand.trim().replace(/[.*+?^\${}()|[\]\\]/g, '\\$&').split(/\s+/).join('\\s+')
+    .replace(/(?<=\p{L})['’ʼ](?=\p{L})/gu, "['’ʼ]?");
   const pattern = new RegExp('(?<![\\p{L}\\p{M}\\p{N}])' + escaped + '(?![\\p{L}\\p{M}\\p{N}])', 'giu');
   const urls = Array.from(answer.matchAll(/(?:https?:\/\/|www\.)[^\s<>]+|(?:[\p{L}\d-]+\.)+[\p{L}]{2,}(?:\/[^\s<>]*)?/giu));
   return Array.from(answer.matchAll(pattern)).filter(match =>

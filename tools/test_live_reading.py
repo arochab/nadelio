@@ -133,6 +133,13 @@ def exercise(base, output, browser_path, brand, live, counter_question):
         p.wait_for_url("**/analyse.html*")
         expect(p.locator("#live-brand")).to_have_text(brand)
         expect(p.locator("#question-drawer")).to_be_hidden()
+        if not live:
+            variants = p.evaluate("""() => {
+                const text = "DeLonghi, De'Longhi, De’Longhi ; pas XDeLonghi, DeLonghissimo ou https://delonghi.com.";
+                return brandMatches("De’Longhi",text).map(m => [m[0],text.slice(m.index,m.index+m[0].length)]);
+            }""")
+            assert variants == [[s,s] for s in ("DeLonghi","De'Longhi","De’Longhi")]
+            assert p.evaluate("""() => brandMatches("L'Oréal","LOréal").length === 1 && !brandMatches("","texte").length""")
 
         def record(label):
             p.locator("#observation[data-state=complete]").wait_for(timeout=133000)
