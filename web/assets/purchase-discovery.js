@@ -232,13 +232,15 @@ const buyingStudy = (() => {
         const phrase=part.match(/^(?:guide d['’]achat\s*(?:des?|du|pour les|pour|[:])?\s+|comparatif des?\s+)([\p{L}][\p{L}\s’'-]{3,90})/iu)?.[1] ||
           (brandMatches(name,part).length && /\b(?:guide|choisir|comparatif)\b/i.test(heading) ? part.match(/^(.{4,70}?)\s*:\s*/u)?.[1] : '');
         if (!phrase) continue;
-        const noun=withoutBrand(phrase).replace(/^(?:les|des|du|un|une|le|la)\s+/iu,'').replace(/\s+(?:en 20\d\d|pour tous les|dans ce guide).*$/iu,'').trim();
+        const noun=withoutBrand(phrase).replace(/^guide (?:des|du|de la|de l[’']|de)\s*/iu,'').replace(/^(?:les|des|du|un|une|le|la)\s+/iu,'').replace(/\s+(?:en 20\d\d|pour tous les|dans ce guide).*$/iu,'').trim();
         if (!noun || noun.split(/\s+/).length>8 || !words(noun).some(w=>w.length>=4 && !ignored.has(w)) ||
             /(?:[A-ZÀ-Þ][\p{L}-]+.*[A-ZÀ-Þ]|[0-9…|]|comment|meilleur|guide|d'achat|\btests?\b)/u.test(noun) ||
             !cleanTopic(noun,name,site)) continue;
         const join=/^[aeiouyàâéèêëîïôùûü]/iu.test(noun)?'d’':'de ';
         const q='Que me conseillez-vous pour l’achat '+join+noun.toLocaleLowerCase('fr')+' ?';
-        choices.push({question:q,origin:{kind:'Question construite depuis un guide',url:page.url,title:page.title,original:heading},score:2});
+        const nouns=words(noun).filter(w=>w.length>=4 && !ignored.has(w));
+        const ownPage=pages.find(p=>belongsToSite(domainOf(p.url),site) && nouns.some(w=>words(p.title).map(stem).includes(stem(w))));
+        choices.push({question:q,origin:{kind:'Question construite depuis un guide',url:page.url,title:page.title,original:heading},score:2+Number(Boolean(ownPage))});
       }
     }
     return choices.sort((a,b)=>b.score-a.score).slice(0,1);
@@ -262,7 +264,12 @@ const buyingStudy = (() => {
     });
     const corroborated=options.filter(c=>pages.some(p=>belongsToSite(domainOf(p.url),c.domain)));
     const matches=corroborated.length?corroborated:options;
-    return new Set(matches.map(c=>c.domain)).size===1?matches[0]:null;
+    if (new Set(matches.map(c=>c.domain)).size===1) return matches[0];
+    if (new Set(matches.map(c=>c.entity)).size!==1) return null;
+    const market=matches.filter(c=>c.domain.endsWith('.fr'));
+    const global=matches.filter(c=>c.domain.endsWith('.com') && namedDomain(name,c.domain));
+    const selected=market.length?market:global;
+    return new Set(selected.map(c=>c.domain)).size===1?selected[0]:null;
   }
   return {topics,collect,variants,cleanTopic,shortlist,documentedOffer,narrow,guideQuestions,brandEntitySite};
 })();

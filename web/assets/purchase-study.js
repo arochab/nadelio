@@ -7,7 +7,7 @@ async function runPurchaseStudy() {
   el('purchase-title').textContent=brand;
   document.querySelector('.skip').href='#purchase-title';
   const date=new Date().toISOString();
-  const report={brand,started:date,site:'',discovery:[],readings:[],state:'loading'};
+  const report={brand,started:date,site:'',discovery:[],readings:[],consumerAssistants:{ChatGPT:'not_measured',Gemini:'not_measured'},state:'loading'};
   const create=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
   const link=(row,label)=>sourceLink({url:row.url,title:label || row.title});
   function addLinks(parent,items) {
@@ -42,7 +42,7 @@ async function runPurchaseStudy() {
     const metrics=create('div','');metrics.className='purchase-metrics';
     const rank=s.total ? signalRank(s)+' sur '+s.total+' résultats' : row.googleError==='quota'?'Quota gratuit atteint':'Indisponible';
     const mention=s.text?'Marque '+mentionText(s).toLowerCase():row.aiError==='quota'?'Quota gratuit atteint':'Réponse indisponible';
-    for (const [label,value] of [['Google France',rank],[engine+' · réponse IA',mention]]) {
+    for (const [label,value] of [['Google France · '+site,rank],[engine+' · réponse IA',mention]]) {
       const box=create('div','');box.append(create('small',label),create('strong',value));metrics.append(box);
     }
     article.append(create('small',row.form),create('h3',row.question),metrics);
@@ -254,7 +254,7 @@ async function runPurchaseStudy() {
       if (plan.target?.url) action.append(link(plan.target,'Ouvrir la page de '+site));
       else action.append(link({url:'https://'+site},'Ouvrir le site de '+brand));
       if (plan.comparison?.url) action.append(link(plan.comparison,'Comparer avec '+domainOf(plan.comparison.url)));
-      if (s.text) action.append(create('p','Après la vérification, rejouez les mêmes formulations et comparez séparément les rangs et les mentions.'));
+      if (s.text) action.append(create('p',row.engine==='horde'?'Llama a répondu sans consulter le Web. Suivez les impressions et les clics de votre page dans Search Console pour évaluer vos changements.':'Après la vérification, rejouez les mêmes formulations et comparez séparément les rangs et les mentions.'));
     }
     finish(complete===tests.length?'complete':'partial',complete+' / '+tests.length+' formulations avec résultats Google et réponse IA indépendante · '+new Date(date).toLocaleDateString('fr-FR')+'.');
   } catch(e) {finish('partial',report.readings.length?'Recherche interrompue. Les relevés reçus restent consultables.':'La recherche n’a pas pu aboutir. Aucun résultat de visibilité établi.');}

@@ -108,6 +108,7 @@ def verify(base, browser_path):
                 page.locator("#purchase-export").click()
             record = json.loads(job.value.path().read_text(encoding="utf-8"))
             assert record["state"] == state and record["site"] == domain, record
+            assert record["consumerAssistants"]=={"ChatGPT":"not_measured","Gemini":"not_measured"}
             if scenario == "empty":
                 assert not any(calls.values()) and not record["readings"]
             else:
@@ -159,6 +160,12 @@ def verify(base, browser_path):
                 finally:
                     sibling.close()
             if scenario=="documented":
+                assert page.evaluate("""() => {
+                    const guides=[{title:'Guide des parfums Dorémia : comment choisir',url:'https://guide.example/parfums',snippet:'Dorémia'},
+                      {title:'Chaussures Dorémia : guide pour bien les choisir',url:'https://guide.example/paires',snippet:'Dorémia'},
+                      {title:'Polos, chaussures et maroquinerie',url:'https://doremia.fr',snippet:''}];
+                    return buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr')[0].question==='Que me conseillez-vous pour l’achat de chaussures ?';
+                }""")
                 assert page.evaluate("""() => {
                     const guides=[{title:"Guide d'achat de synthétiseurs pour débutants - Magasin",url:'https://guide.example/synthes',snippet:'Dorémia'}];
                     const [found]=buyingStudy.guideQuestions(guides,'Dorémia','doremia.fr');
