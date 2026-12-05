@@ -116,7 +116,7 @@ async function runPurchaseStudy() {
         catalogueQuestions=buyingStudy.collect({query:lookup,url,related:found.related,pages:context},topic,brand,site);
         report.discovery.push({service:'Google',query:lookup,related:found.related,pages:context.map(({title,url})=>({title,url})),count:catalogueQuestions.length});
       } catch(e) {report.discovery.push({service:'Google',query:lookup,error:noteError('Google',e)});}
-      if (!topic.anchors) topic=buyingStudy.narrow(topic,context,brand,site);
+      if (topic.kind==='wikidata' && !topic.anchors) topic=buyingStudy.narrow(topic,context,brand,site);
     }
     if (!topic && !errors.has('Google')) {
       const lookup='site:'+site+' (inurl:collections OR inurl:produits OR inurl:products OR inurl:services OR inurl:solutions OR inurl:catalogue) -inurl:/en/';

@@ -169,9 +169,8 @@ const buyingStudy = (() => {
     return next?[first,next]:[first];
   }
   function narrow(topic,pages,name,site) {
-    const catalogue=topics(pages,topic.seed,name,site);
-    const selected=catalogue || topic;
-    const material=pages.filter(p=>p.url && belongsToSite(domainOf(p.url),site)).map(p=>p.title).join(' ');
+    const own=pages.filter(p=>p.url && belongsToSite(domainOf(p.url),site));
+    const material=own.map(p=>p.title).join(' ');
     const stop=new Set(words('même nom suisse créée située ancienne entreprise française marque commerciale industrie société collection page nouvelle questions fréquentes aide livraison retours produit produits nom officielle officiel France comment choisir quand utilisation utilisations tous nos meilleur bien nouvelle grandes grands marques monde dans avec elles elle leurs entre avant quels quelles achat quelle quelles meilleures des plus prix propose marques après'));
     const usable=w=>w.length>=4 && !ignored.has(w) && !stop.has(w) && !words(name).includes(w);
     const witnesses=new Map();
@@ -182,11 +181,18 @@ const buyingStudy = (() => {
       }
     }
     const repeated=[...witnesses].filter(([k,hosts])=>!topic.keys.includes(k) && hosts.size>=2).sort((a,b)=>b[1].size-a[1].size).map(([k])=>k);
+    const confirmed=repeated.find(k=>own.some(p=>words(p.title).map(stem).includes(k)));
+    const consistent=own.filter(p=>words(p.title).map(stem).includes(confirmed));
+    const wordIn=(list,key)=>list.flatMap(p=>p.title.match(/[\p{L}]+/gu) || []).find(w=>stem(fold(w))===key);
+    if (confirmed) {
+      const vocabulary=new Set(words(consistent.map(p=>p.title).join(' ')));
+      const category=topics(consistent,wordIn(consistent,confirmed),name,site);
+      if (category?.keys[0]===confirmed) return category;
+      return {seed:wordIn(consistent,confirmed),keys:[confirmed],vocabulary,evidence:consistent[0]};
+    }
     const anchors=[...words(material+' '+topic.qualifier),...topic.vocabulary].filter(usable).map(stem).concat(repeated);
-    const primary=selected.keys[0];
-    const commonWord=pages.flatMap(p=>p.title.match(/[\p{L}]+/gu) || []).find(w=>stem(fold(w))===repeated[0]);
-    return {...selected,anchors:new Set(anchors.filter(k=>k!==primary)),
-      seed:catalogue?catalogue.seed:[topic.seed,commonWord || topic.qualifier].filter(Boolean).join(' ')};
+    return {...topic,anchors:new Set(anchors.filter(k=>!topic.keys.includes(k))),
+      seed:[topic.seed,wordIn(pages,repeated[0]) || topic.qualifier].filter(Boolean).join(' ')};
   }
   return {topics,collect,variants,cleanTopic,shortlist,documentedOffer,narrow};
 })();

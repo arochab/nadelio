@@ -124,6 +124,11 @@ def verify(base, browser_path):
                     const triangulated=buyingStudy.narrow(product,titles,'Dorémia','doremia.fr');
                     if (!triangulated.seed.includes('décaféinées')) throw Error('missing catalogue context');
                     if (buyingStudy.narrow(product,[titles[0],titles[0]],'Dorémia','doremia.fr').seed.includes('décaféinées')) throw Error('duplicate source');
+                    const sources=[{url:'https://doremia.fr/fr',title:'Dorémia capsules de café en dosettes'},
+                      {url:'https://guide.example/cafe',title:'Dosettes Dorémia pour le café'},
+                      {url:'https://doremia.fr/produits/tasses',title:'Dorémia | Nos tasses en verre'}];
+                    const supported=buyingStudy.narrow(product,sources,'Dorémia','doremia.fr');
+                    if (supported.seed.toLowerCase().includes('tasses') || !supported.evidence.url.startsWith('https://doremia.fr/fr')) throw Error('unrelated catalogue line');
                     const related=['Quelles capsules de lessive choisir ?', 'Quelles capsules pour un espresso choisir ?'];
                     return buyingStudy.collect({related,query:'capsules café',url:'https://www.google.fr/'},scoped,'Dorémia','doremia.fr').map(x=>x.question);
                 }""")
