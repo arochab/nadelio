@@ -89,7 +89,7 @@ def verify(base, executable):
         # A rephrased live query can still compare AI answers when Google is unavailable.
         page.route("https://mcp.litescrape.com/**", lambda route: route.fulfill(status=429, json={"error":"quota"}))
         page.route("https://api.tavily.com/**", lambda route: route.fulfill(json={"answer":"Getaround.", "results":[]}))
-        page.goto(base + "/?lang=fr")
+        page.goto(base + "/?lang=fr&mode=sources")
         page.locator("#brand").fill("Citiz")
         page.locator("#continue").click()
         page.locator("#observation[data-state=complete]").wait_for()

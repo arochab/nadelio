@@ -17,7 +17,7 @@ const questionMode = document.getElementById('question-mode');
 const questionToggle = document.getElementById('question-toggle');
 function describeQuestion() {
   const question = questionField.value.trim();
-  questionMode.textContent = question || (english ? 'One question for both channels' : 'Une question pour les deux canaux');
+  questionMode.textContent = question || (english ? 'One question for both channels' : 'Questions d’achat trouvées automatiquement');
   document.querySelector('#continue span').textContent = english ? 'Compare' : 'Comparer';
   questionMode.title = question;
   questionToggle.textContent = question
@@ -53,5 +53,6 @@ document.getElementById('brand-start').addEventListener('submit', event => {
   const fields = new URLSearchParams({marque:name});
   const question = questionField.value.trim();
   if (question) fields.set('question',question);
-  location.assign('/analyse.html?lang='+lang+'#'+fields);
+  const automatic=!question && !english && new URLSearchParams(location.search).get('mode')!=='sources';
+  location.assign('/analyse.html?lang='+lang+(automatic?'&mode=achat':'')+'#'+fields);
 });

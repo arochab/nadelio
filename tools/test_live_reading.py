@@ -123,7 +123,7 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             return route.fulfill(content_type="text/event-stream", body="event: message\ndata: "+json.dumps(packet)+"\n\n")
 
         p.route("**/*", protect)
-        assert p.goto(base+"/?lang=fr").ok
+        assert p.goto(base+"/?lang=fr&mode=sources").ok
         cover = p.locator("#cover-question")
         expect(cover).to_be_visible()
         expect(cover).to_contain_text("Google")
@@ -233,7 +233,7 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             expect(p.locator("#verdict")).to_have_text(previous)
             assert counts == {k:len(v) for k,v in requests.items()}
             mode["tavily"] = "forum"
-            p.goto(base+"/?lang=fr")
+            p.goto(base+"/?lang=fr&mode=sources")
             p.locator("#brand").fill("Solenia")
             p.locator("#continue").click()
             p.locator("#observation[data-state=complete]").wait_for()
@@ -247,14 +247,14 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             expect(p.locator("#rank")).to_have_text("Nº 7")
             assert requests["google"][-1] == requests["tavily"][-1] == "Does Solenia support offline maps?"
             mode["tavily"] = "native-reader"
-            p.goto(base+"/?lang=fr")
+            p.goto(base+"/?lang=fr&mode=sources")
             p.locator("#brand").fill("Solenia")
             p.locator("#continue").click()
             p.locator("#observation[data-state=complete]").wait_for()
             assert requests["google"][-1] == requests["tavily"][-1] == "Which Solenia bike fits on the train?"
             expect(p.locator("#question-credit")).to_contain_text("Reader · superuser.com · 2021-01-01")
             mode["tavily"] = "directory"
-            p.goto(base+"/?lang=fr")
+            p.goto(base+"/?lang=fr&mode=sources")
             p.goto(base+"/analyse.html?lang=fr#marque=Solenia")
             p.locator("#observation[data-state=complete]").wait_for()
             p.locator("#observation[data-state=complete]").wait_for()
@@ -325,7 +325,7 @@ def exercise(base, output, browser_path, brand, live, counter_question):
             assert len(requests["google"]) == counts["google"] + 1
             assert requests["google"][-1] == records[0]["question"]
             counts = {k:len(v) for k,v in requests.items()}
-            p.goto(base+"/?lang=fr")
+            p.goto(base+"/?lang=fr&mode=sources")
             p.locator("#brand").fill("Salomon")
             p.get_by_role("button", name="Comparer", exact=True).click()
             p.locator("#observation[data-state=complete]").wait_for()

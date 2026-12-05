@@ -19,7 +19,7 @@ if (english) {
 el('back-home').href = '/?lang=' + (english ? 'en' : 'fr');
 document.querySelector('.skip').addEventListener('click', event => {
   event.preventDefault();
-  el('report-title').focus();
+  (el('purchase-study').hidden ? el('report-title') : el('purchase-title')).focus();
 });
 window.addEventListener('hashchange', () => {
   if (new URLSearchParams(location.hash.slice(1)).toString() !== params.toString()) location.reload();
@@ -99,6 +99,7 @@ let site = '';
 let siteEdited = false;
 let siteSearch = '';
 let siteSource = '';
+let identifyError = '';
 let sitePages = [];
 let lookupCompleted = false;
 let snapshot = null;
@@ -571,7 +572,7 @@ async function identifySite(version) {
       }
     }
     if (snapshot) renderRank();
-  } catch { /* The ranked list is independent of the domain lookup. */ }
+  } catch (error) { identifyError=error.message; }
   if (site || siteEdited || revision !== version) return;
   try {
     const known = await wikidataSite(brand,language,region,AbortSignal.timeout(8500));
@@ -995,7 +996,8 @@ else if (brand) {
       selectedSource=origin;
       return measure(sharedQuestion,version);
     }).finally(()=>finish(version));
-  } else discover();
+  } else if (query.get('mode')==='achat' && !english) runPurchaseStudy();
+  else discover();
 } else {
   el('progress').textContent = t('Saisissez une marque sur l’accueil pour lancer la recherche.', 'Enter a brand on the homepage to start.');
   el('live-question').disabled = true;
